@@ -24,12 +24,16 @@ all: $(TARGET).nro
 $(BUILD):
 	mkdir -p $@
 
-SOURCES := main ui model util gfx nsp plat_switch font_data compat_game crypto dlcpkg dumpcheck users aoc dlc_game ncz pkg stage fixes compat_words convert mods hosts klfs home home_prebuild vfs_split wb nup nupkg titleinfo stand nup_stream
+SOURCES := main ui model util gfx nsp plat_switch font_data compat_game crypto dlcpkg dumpcheck users aoc dlc_game ncz pkg stage fixes compat_words convert mods hosts klfs home home_prebuild vfs_split wb nup nupkg titleinfo stand nup_stream shortcut shortcut_ui
+FORWARDER := nsp_core lz4_min sha256
+# (compat/nsofile.c has functions of the same names)
+FORWARDER_NAMES := $(foreach f,init update final oneshot,-Dsha256_$(f)=fwd_sha256_$(f))
 COMPAT := a64 nsofile cmpt compat
 HAZE_SOURCES := async_usb_server device_properties event_reactor haze ptp_object_database ptp_object_heap \
     ptp_responder_mtp_operations ptp_responder_ptp_operations ptp_responder usb_session threaded_file_transfer log
 OBJS := $(addprefix $(BUILD)/,$(addsuffix .o,$(SOURCES))) $(addprefix $(BUILD)/compat_,$(addsuffix .o,$(COMPAT))) \
-    $(BUILD)/stb_impl.o $(BUILD)/zbic.o $(BUILD)/sigplugin.o $(BUILD)/standinmod.o $(BUILD)/mtp_install.o \
+    $(BUILD)/stb_impl.o $(BUILD)/zbic.o $(BUILD)/sigplugin.o $(BUILD)/standinmod.o $(BUILD)/shortcutmod.o \
+    $(addprefix $(BUILD)/fwd_,$(addsuffix .o,$(FORWARDER))) $(BUILD)/mtp_install.o \
     $(addprefix $(BUILD)/haze_,$(addsuffix .o,$(HAZE_SOURCES)))
 HEADERS := $(wildcard source/*.h) $(wildcard source/compat/*.h)
 HAZE_HEADERS := $(shell find source/vendor/libhaze/include -name '*.h' -o -name '*.hpp')
@@ -50,6 +54,14 @@ $(BUILD)/sigplugin.o: source/sigplugin.S plugin/seedswap-sig.nso | $(BUILD)
 	$(PREFIX)gcc $(ARCH) -c $< -o $@
 
 $(BUILD)/standinmod.o: source/standinmod.S standin/standin.nso | $(BUILD)
+	$(PREFIX)gcc $(ARCH) -c $< -o $@
+
+# nx2-flow's icons: ImDella's package maker (../forwarder/nsp, with SeedSwap's copy of stb) and the loader it puts in them.
+$(BUILD)/shortcut.o: $(wildcard ../forwarder/nsp/*.h)
+$(BUILD)/fwd_%.o: ../forwarder/nsp/%.c $(wildcard ../forwarder/nsp/*.h) | $(BUILD)
+	$(PREFIX)gcc $(CFLAGS) -Isource/vendor -include source/stb_cfg.h $(FORWARDER_NAMES) -c $< -o $@
+
+$(BUILD)/shortcutmod.o: source/shortcutmod.S forwarder/loader_main | $(BUILD)
 	$(PREFIX)gcc $(ARCH) -c $< -o $@
 
 $(BUILD)/stb_impl.o: source/stb_impl.c source/stb_cfg.h | $(BUILD)

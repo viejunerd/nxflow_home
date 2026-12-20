@@ -12,6 +12,14 @@ On a Switch 1 the menu is called nxflow, and both programs go in `/switch/nxflow
 ## On the card
 
 ```
+/switch/nx2-icons/<title id>.nro   a game's program for an icon on the HOME menu (its options, Library, HOME icon): opens the menu
+                                   with "start=<title id>". Not shown on the shelf
+/switch/nx2-icons/<title id>.ini   "home=<title id>": the title installed for it. donor.ini: "donor=<title id>", the Switch 2 game
+                                   the icons take their permissions from
+/switch/nx2-icons/<title id>.from  where its game was the last time: sd, usb or pc. Its icon looks there first, then in the others
+/nx2-flow/nx2-home.nro             the program that installs them (menu/homeput), written by the menu. Started with
+                                   "icons=<title id>,..." (may be empty) and "menu=<the menu's path>", which it starts as it ends.
+                                   Its settings and log are SeedSwap's: /switch/seedswap, /config/seedswap
 /nx2-flow/menu.cfg                 the menu's settings, lines of key=value
 /nx2-flow/games/                   the games (the default; menu.cfg's "games" names another folder): NUP files, NSP files,
                                    and game folders (below)
@@ -196,6 +204,18 @@ The detailed log is not a key: it is the file `debug` in the game's folder.
 
 A slot's name, as the menu makes them: letters, digits, spaces, `-`, `_` and `.`, at most 32 characters, never `default` (that
 is `save/`). A `save` that names a folder that isn't there is the loader's to make.
+
+## Starting the menu
+
+The menu takes one argument, `start=<title id>` (16 hex digits): it opens, reads its games, selects that one and starts it as A
+would, asking first whatever it would ask. Its games are those of where `<title id>.from` says, then of the other sources turned on;
+menu.cfg's `source` isn't changed. It is what the icons, and the programs in `/switch/nx2-icons/`, give it. When the game is closed the
+game loader starts the menu again without it.
+
+```
+argv[0]   sdmc:/switch/nx2-flow/nx2-flow.nro
+argv[1]   start=0400f00000001000
+```
 
 ## Starting a game
 

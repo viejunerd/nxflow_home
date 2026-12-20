@@ -28,7 +28,7 @@ jobs:
 
       - name: Build the other host tests
         working-directory: menu
-        run: make nacptest copytest diagtest healthtest lz4btest
+        run: make nacptest copytest diagtest healthtest lz4btest hometest
 
       - name: Run the other host tests
         working-directory: menu
@@ -70,7 +70,7 @@ jobs:
 
       - name: Build the other host tests
         working-directory: menu
-        run: make nacptest copytest diagtest healthtest lz4btest
+        run: make nacptest copytest diagtest healthtest lz4btest hometest
 
       - name: Run the other host tests
         working-directory: menu

@@ -17,7 +17,7 @@
 #   make clean
 
 # The PC programs and their tests build with the PC's compiler; only the console program needs devkitPro.
-HOST_GOALS := clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest font stylecheck
+HOST_GOALS := clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest hometest font stylecheck
 ifeq ($(strip $(DEVKITPRO)),)
 ifneq ($(filter-out $(HOST_GOALS),$(or $(MAKECMDGOALS),all)),)
 $(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>/devkitpro")
@@ -30,9 +30,9 @@ endif
 
 TARGET   := nx2-flow
 TITLE    := nx2-flow
-VERSION  := 0.9.1
+VERSION  := 0.9.1-home.1
 OUT      := out
-SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin banner ctr
+SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr
 # The rules for a NUP file kept in parts are the game loader's own header: one place for both.
 PARTS    := ../loader/runtime
 HEADERS  := $(wildcard source/*.h) $(PARTS)/nupparts.h $(PARTS)/nup_title.h $(PARTS)/lz4b.h $(PARTS)/nup_toc.h
@@ -93,7 +93,8 @@ USB_O    += $(foreach s,$(SHADERS),$(OUT)/shaders/$(s)_dksh.o)
 endif
 # (both consoles: the 32-bit module, rom32, put in a 32-bit game: its files from its NSP and its saves from the card)
 USB_O    += $(OUT)/rom32_nso.o $(OUT)/ovl32_nso.o
-OBJECTS  := $(foreach s,$(SOURCES),$(OUT)/$(s).o) $(OUT)/standin_nro.o $(OUT)/lfs_run.o $(OUT)/compat_core.o $(USB_O) $(foreach z,$(ZSTD_C),$(OUT)/zstd/$(z).o) $(foreach q,$(QJS_C),$(OUT)/qjs/$(q).o)
+HOMEPUT_O := $(if $(filter switch1,$(CONSOLE)),,$(OUT)/homeput_nro.o)
+OBJECTS  := $(foreach s,$(SOURCES),$(OUT)/$(s).o) $(OUT)/standin_nro.o $(OUT)/homeicon_nro.o $(HOMEPUT_O) $(OUT)/lfs_run.o $(OUT)/compat_core.o $(USB_O) $(foreach z,$(ZSTD_C),$(OUT)/zstd/$(z).o) $(foreach q,$(QJS_C),$(OUT)/qjs/$(q).o)
 HEADERS  += $(wildcard source/lfs/*.h) $(wildcard source/usb/*.h)
 .DEFAULT_GOAL := all
 
@@ -113,6 +114,18 @@ $(STANDIN_NRO): standin/source/main.c standin/Makefile
 
 $(OUT)/standin_nro.o: source/standin_nro.S $(STANDIN_NRO) | $(OUT)
 	$(CC) $(ARCH) -DSTANDIN_NRO='"$(STANDIN_NRO)"' -c $< -o $@
+
+# The launcher behind a game's icon on the HOME menu (homeicon/, its own program), built in: homeicon.cpp writes copies of it.
+HOMEICON_NRO := homeicon/$(OUT)/homeicon.nro
+$(HOMEICON_NRO): homeicon/source/main.c homeicon/Makefile
+	$(MAKE) -C homeicon CONSOLE=$(CONSOLE)
+
+$(OUT)/homeicon_nro.o: source/homeicon_nro.S $(HOMEICON_NRO) | $(OUT)
+	$(CC) $(ARCH) -DHOMEICON_NRO='"$(HOMEICON_NRO)"' -c $< -o $@
+
+# The program that puts those icons on the HOME menu (homeput/README.md says what it is made of and how), built in: Switch 2.
+$(OUT)/homeput_nro.o: source/homeput_nro.S homeput/nx2-home.nro | $(OUT)
+	$(CC) $(ARCH) -c $< -o $@
 
 # (the 32-bit module that gives a 32-bit game its files from its NSP and its saves from the card, ../loader/rom32, built by its
 # build.py with devkitARM and built in: extract.cpp writes it into a prepared game's exefs/ (Switch 1), lfs_run.c into a 32-bit
@@ -178,7 +191,7 @@ $(OUT)/zstd/%.o: $(ZSTD)/%.c
 HOSTCXX  ?= g++
 PYTHON   ?= python
 
-.PHONY: all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest plugintest bannertest
+.PHONY: all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest hometest plugintest bannertest
 all: $(OUT)/$(TARGET).nro
 
 # The test of the table of contents is built with the address and undefined-behaviour sanitizers, as the C side of the loader
@@ -196,12 +209,12 @@ $(OUT)/$(TARGET).elf: $(OBJECTS)
 
 # (made again when the version here changes: the homebrew menu shows it)
 $(OUT)/$(TARGET).nacp: Makefile | $(OUT)
-	$(TOOLS)/nacptool --create "$(TITLE)" "Olmectron" "$(VERSION)" $@
+	$(TOOLS)/nacptool --create "$(TITLE)" "Olmectron, viejunerd" "$(VERSION)" $@
 
 $(OUT)/$(TARGET).nro: $(OUT)/$(TARGET).elf $(OUT)/$(TARGET).nacp icon.jpg
 	$(TOOLS)/elf2nro $< $@ --nacp=$(OUT)/$(TARGET).nacp --icon=icon.jpg
 
-PREVIEW_SOURCES := preview/main.cpp source/app.cpp source/covers.cpp source/diagnostics.cpp source/images.cpp source/library.cpp source/nup.cpp source/nup_health.cpp source/style.cpp source/sound.cpp source/parts.cpp source/media.cpp source/plugins.cpp source/standin.cpp source/banner.cpp source/ctr.cpp
+PREVIEW_SOURCES := preview/main.cpp source/app.cpp source/covers.cpp source/diagnostics.cpp source/images.cpp source/library.cpp source/nup.cpp source/nup_health.cpp source/style.cpp source/sound.cpp source/parts.cpp source/media.cpp source/plugins.cpp source/standin.cpp source/homeicon.cpp source/banner.cpp source/ctr.cpp
 HOSTCC   ?= gcc
 PREVIEW_QJS := $(foreach q,$(QJS_C),$(OUT)/preview/qjs/$(q).o)
 # (the zstd that reads RVZ files, for a disc's banner: its decompression only)
@@ -296,6 +309,12 @@ kindtest:
 	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Wextra -Isource preview/kind_test.cpp -o $(OUT)/preview/kind_test$(EXE)
 	$(OUT)/preview/kind_test$(EXE)
 
+# Host unit tests for the games' programs for the HOME menu (source/homeicon.cpp): made, read back, and their argument.
+hometest:
+	mkdir -p $(OUT)/preview
+	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Wextra -Isource -I$(PARTS) preview/homeicon_test.cpp source/homeicon.cpp source/library.cpp source/nup.cpp source/images.cpp -o $(OUT)/preview/homeicon_test$(EXE)
+	$(OUT)/preview/homeicon_test$(EXE) $(HOMEICON)
+
 # Plugins (source/plugins.cpp) on a pretend card: their files, their games' disc images in each form, their arguments.
 # A disc image's banner icon, on the computer: `make bannertest DISC_DIR=<folder> DISC=<file>` writes out/preview/banner.pam
 # (eight of its frames side by side); WHAT=banner: its banner, four frames one below another, and how long one takes.
@@ -316,4 +335,4 @@ stylecheck:
 	$(PYTHON) tools/embed_styles.py --check
 
 clean:
-	rm -rf $(OUT) standin/out
+	rm -rf $(OUT) standin/out homeicon/out

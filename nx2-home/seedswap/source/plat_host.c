@@ -53,6 +53,9 @@ bool plat_init(void) {
 
 void plat_exit(void) { free(g_script); }
 
+void plat_sd_path(const char *path, char *out, size_t n) { host_path(VFS_SD, path, out, n); }
+bool plat_run_next(const char *path) { printf("next: %s\n", path); return true; }
+
 static uint64_t parse_btn(const char *t) {
     static const struct { const char *n; uint64_t b; } map[] = {
         {"A", BTN_A}, {"B", BTN_B}, {"X", BTN_X}, {"Y", BTN_Y}, {"L", BTN_L}, {"R", BTN_R}, {"ZL", BTN_ZL},

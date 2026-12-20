@@ -79,6 +79,15 @@ static uint64_t map_buttons(uint64_t b) {
     return o;
 }
 
+// (nx2-flow's icons, shortcut.c: a path of the card for stdio, and the program to run after this one)
+void plat_sd_path(const char *path, char *out, size_t n) { snprintf(out, n, "sdmc:%s", path); }
+bool plat_run_next(const char *path) {
+    char at[600], args[620];
+    plat_sd_path(path, at, sizeof(at));
+    snprintf(args, sizeof(args), "\"%s\"", at);
+    return envHasNextLoad() && R_SUCCEEDED(envSetNextLoad(at, args));
+}
+
 static bool g_exit;
 
 bool plat_loop(void) {

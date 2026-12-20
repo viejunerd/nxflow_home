@@ -22,10 +22,12 @@
 #include <cstring>
 #include <filesystem>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "compat_extract.h"
 #include "app.h"
+#include "homeicon.h"
 #include "platform.h"
 #include "transfer.h"
 
@@ -119,6 +121,8 @@ void EndNow() {
 // (no USB drive on a PC, and no console's network: pretend ones when the pictures of them are made, with game folders of
 // games that don't exist)
 bool g_pretend_drive = false, g_pretend_pc = false, g_pretend_wifi = false;
+int g_pretend_late = 0;       // (the drive doesn't answer the first times it is opened)
+int g_pretend_opens = 0;
 bool g_pretend_stock = false; // (a card whose kaiHEN reads games from the SD card only)
 const char* const kPretendGames[] = {"Lantern Harbor", "Paper Comet", "Quiet Tides"};
 std::vector<UsbEntry> PretendList(const std::string& path) {
@@ -148,6 +152,12 @@ bool PretendCopy(const std::string& from, const std::string& to_card_path) {
     return true;
 }
 bool UsbOpen(std::string& why) {
+    ++g_pretend_opens;
+    if (g_pretend_late > 0) {
+        --g_pretend_late;
+        why = "no USB drive answered";
+        return false;
+    }
     why = g_pretend_drive ? "" : "no USB drive on a PC";
     return g_pretend_drive;
 }
@@ -930,12 +940,228 @@ int PointerEveryStyle(Run& run, const std::string& card) {
     return failed;
 }
 
+/// A game started from its icon on the HOME menu (PREVIEW_HOMEICON): StartAtOnce, as main_switch.cpp calls it, on a card whose
+/// views hide the game in different ways; and the row of its options that makes the icon's program.
+int HomeIcons(const std::string& card, const std::string& out) {
+    int failed = 0;
+    const auto check = [&](bool ok, const std::string& what) {
+        std::printf("%s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+        failed += !ok;
+    };
+    const std::string views = card + "/nx2-flow/views.txt", cfg = card + "/nx2-flow/menu.cfg";
+    const auto write = [](const std::string& path, const std::string& text) {
+        if (std::FILE* f = std::fopen(path.c_str(), "wb")) {
+            std::fwrite(text.data(), 1, text.size(), f);
+            std::fclose(f);
+        }
+    };
+    /// The menu opened for `id`: what it asks of its caller in its first second, and how often it asks for a start.
+    const auto opened = [&](Run& run, const std::string& id, int& starts) {
+        run.out = out;
+        run.app.StartAtOnce(id);
+        run.app.Start();
+        Flow::Request asked;
+        starts = 0;
+        for (int k = 0; k < 60; ++k) {
+            const Flow::Request r = run.app.Update({}, 1.0f / 60);
+            run.app.Draw(run.canvas);
+            if (r.kind != Flow::Request::Kind::None) {
+                asked = starts++ ? asked : r;
+            }
+        }
+        return asked;
+    };
+    const std::string id = "0400f00000021000";
+    std::string path;
+    for (const auto& e : std::filesystem::directory_iterator(card + "/nx2-flow/games")) {
+        if (e.path().filename().string().find("[0400F00000021000]") != std::string::npos) {
+            path = "/nx2-flow/games/" + e.path().filename().string();
+        }
+    }
+    check(!path.empty(), "the pretend game is there");
+    std::error_code ec;
+    std::filesystem::remove_all(card + "/nx2-flow/" + id, ec);
+    const struct {
+        const char* what;
+        std::string views;
+    } cases[] = {
+        {"a view with all the games", "view\tGames\tgames\n"},
+        {"a view open that doesn't have it", "view\tHomebrew\thomebrew\nview\tGames\tgames\n"},
+        {"it is in a folder of the view", "view\tGames\tgames\t\nfolder\tMine\npick-in-folder\n"},
+    };
+    for (const auto& c : cases) {
+        std::string text = c.views;
+        if (const std::size_t at = text.find("pick-in-folder"); at != std::string::npos) {
+            text.replace(at, 14, "in\t" + path);
+        }
+        write(views, text);
+        Run run;
+        int starts = 0;
+        const Flow::Request r = opened(run, id, starts);
+        check(r.kind == Flow::Request::Kind::Launch && r.nup == path && starts == 1, std::string{"started, once: "} + c.what);
+    }
+    write(views, "view\tGames\tgames\n");
+    {
+        Run run;
+        int starts = 0;
+        opened(run, "0400f0000fff1000", starts);
+        check(starts == 0, "a game that isn't on the card: nothing started");
+        run.Shot("homeicon-1-not-found");
+    }
+    {
+        // (a question first: the host isn't a Switch 2 game. Its answer starts the icon's game, not the first of the shelf)
+        const Flow::HostInfo was = g_host;
+        g_host.program_id = 0x0100AABB00001000ull;
+        g_host.total_memory = 6900ull << 20;
+        Run run;
+        int starts = 0;
+        opened(run, id, starts);
+        check(starts == 0, "what is asked before a start is asked");
+        run.Shot("homeicon-2-question");
+        run.last = run.app.Update(Key('a'), 1.0f / 60);
+        check(run.last.kind == Flow::Request::Kind::Launch && run.last.nup == path, "and its yes starts that game");
+        g_host = was;
+    }
+    {
+        Run run;
+        int starts = 0;
+        opened(run, "", starts);
+        check(starts == 0, "opened with no game asked for: nothing started");
+        run.Act(("select:" + id).c_str(), 60);
+        run.Act("options", 60);
+        run.ToRow("HOME icon", 10);
+        run.Shot("homeicon-3-option");
+        run.Press(Key('a'), 20); // (the preview has no launcher in it: said)
+        run.Shot("homeicon-4-no-launcher");
+    }
+    {
+        // a game of a USB drive, with the SD card as the shelf's source: read there, started from there, the source left as it was
+        using namespace Platform;
+        const std::string comet = [] {
+            char text[24];
+            std::snprintf(text, sizeof text, "0100aabb%08x", static_cast<unsigned>(std::hash<std::string>{}("Paper Comet") & 0xfffff000u));
+            return std::string{text};
+        }();
+        const std::string from = card + "/switch/nx2-icons/" + comet + ".from", icon_from = card + "/switch/nx2-icons/" + id + ".from";
+        std::filesystem::create_directories(card + "/switch/nx2-icons", ec);
+        std::string cfg_was;
+        if (std::FILE* f = std::fopen(cfg.c_str(), "rb")) {
+            for (int c; (c = std::fgetc(f)) != EOF;) {
+                cfg_was += static_cast<char>(c);
+            }
+            std::fclose(f);
+        }
+        const auto source_now = [&] { return Flow::ReadSettings("/nx2-flow/menu.cfg")["source"]; };
+        const auto wait = [&](Run& run, const std::string& want, float dt, int most) {
+            run.out = out;
+            run.app.StartAtOnce(want);
+            run.app.Start();
+            Flow::Request got;
+            for (int k = 0; k < most && got.kind == Flow::Request::Kind::None && !run.app.Asking(); ++k) {
+                got = run.app.Update({}, dt);
+                run.app.Draw(run.canvas);
+                std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            }
+            return got;
+        };
+        std::filesystem::create_directories(card + "/nx2-flow/" + comet, ec);
+        write(card + "/nx2-flow/" + comet + "/game.cfg", "start=loader\n");
+        write(cfg, "source=sd\nusb=on\nnetwork=on\nstart=loader\nstart_switch=loader\n");
+        g_pretend_drive = true;
+        std::filesystem::create_directories(card + "/nx2-flow/compat", ec); // (the Switch's modules, as taken out before)
+        for (const char* file : {"compat0", "compat1", "compat2"}) {
+            write(card + "/nx2-flow/compat/" + file + ".nso.zst", "pretend");
+        }
+        const auto usb_start = [&](const char* what, int late, float dt, int most) {
+            g_pretend_late = late;
+            Run run;
+            const Flow::Request r = wait(run, comet, dt, most);
+            check(r.kind == Flow::Request::Kind::Launch && r.nup == "usb:/Paper Comet", std::string{"USB drive: started from it: "} + what);
+            if (r.kind != Flow::Request::Kind::Launch) {
+                run.Shot("homeicon-7-usb-not-started");
+            }
+            run.app.Finish();
+            check(source_now() == "sd", std::string{"USB drive: the shelf's own source is still the SD card: "} + what);
+        };
+        write(from, "usb\n");
+        usb_start("its icon says so", 0, 1.0f / 60, 600);
+        write(from, "usb\n");
+        usb_start("the disk answers the third time", 2, 0.1f, 600);
+        write(from, "sd\n");
+        usb_start("moved there from the card", 0, 1.0f / 60, 600);
+        check(Flow::HomeIcon::WhereIs(comet) == 1, "USB drive: where it was found is remembered");
+        std::filesystem::remove(from, ec);
+        usb_start("its icon doesn't say where", 0, 1.0f / 60, 600);
+        {
+            write(icon_from, "usb\n"); // (and the other way: it says the drive, and is on the card)
+            Run run;
+            const Flow::Request r = wait(run, id, 1.0f / 60, 600);
+            check(r.kind == Flow::Request::Kind::Launch && r.nup == path, "moved from the drive to the card: started from the card");
+            check(Flow::HomeIcon::WhereIs(id) == 0, "and the card is remembered");
+        }
+        {
+            write(cfg, "source=usb\nusb=on\nstart=loader\nstart_switch=loader\n"); // (the shelf on the drive, the icon's game on the card)
+            Run run;
+            const Flow::Request r = wait(run, id, 1.0f / 60, 600);
+            check(r.kind == Flow::Request::Kind::Launch && r.nup == path, "the shelf on the drive, its game on the card: started");
+            run.app.Finish();
+            check(source_now() == "usb", "and the shelf's own source is still the drive");
+        }
+        write(cfg, "source=sd\nusb=on\nstart=loader\nstart_switch=loader\n");
+        {
+            g_pretend_drive = false;
+            write(from, "usb\n");
+            const int opens = g_pretend_opens;
+            Run run;
+            const Flow::Request r = wait(run, comet, 0.25f, 2000);
+            check(r.kind == Flow::Request::Kind::None && run.app.Asking() && g_pretend_opens - opens == 7, "no drive: waited for, then said");
+            run.Shot("homeicon-5-no-drive");
+            run.Press(Key('a'), 60);
+            run.app.Finish();
+            check(source_now() == "sd", "no drive: back to the SD card");
+        }
+        {
+            write(from, "usb\n");
+            Run run;
+            run.out = out;
+            run.app.StartAtOnce(comet);
+            run.app.Start();
+            for (int k = 0; k < 40; ++k) {
+                run.app.Update({}, 1.0f / 60);
+                run.app.Draw(run.canvas);
+                std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            }
+            run.Shot("homeicon-6-waiting");
+            run.Press(Key('b'), 60);
+            check(!run.app.Asking() && run.app.SourceInUse() == 0, "B while it waits: the shelf, on the SD card");
+        }
+        {
+            write(cfg, "source=sd\nusb=off\nstart=loader\nstart_switch=loader\n");
+            g_pretend_drive = true;
+            const int opens = g_pretend_opens;
+            Run run;
+            const Flow::Request r = wait(run, comet, 1.0f / 60, 600);
+            check(r.kind == Flow::Request::Kind::None && run.app.Asking() && g_pretend_opens == opens, "USB drive turned off in Settings: left alone, and said");
+        }
+        g_pretend_drive = false;
+        write(cfg, cfg_was);
+        std::filesystem::remove(from, ec);
+        std::filesystem::remove(icon_from, ec);
+    }
+    std::filesystem::remove(views, ec);
+    std::printf("home icons: %d failed\n", failed);
+    return failed;
+}
+
 int main(int argc, char** argv) {
     if (argc != 3) {
         std::printf("preview <card folder> <output folder>\n");
         return 1;
     }
     Flow::SetCardRoot(argv[1]);
+    if (std::getenv("PREVIEW_HOMEICON")) {
+        return HomeIcons(argv[1], argv[2]); // (that part alone)
+    }
     Run run;
     run.out = argv[2];
     if (std::getenv("PREVIEW_POINTER")) {

@@ -45,6 +45,7 @@ WiiFlow, and starts them. On a Switch 1 with Atmosphère it is called **nxflow**
 - Shows other programs' games with [plugins](../plugins.md) (experimental): GameCube and Wii with dolphin-nx, 3DS with Toronja or
   Toronja Loader.
 - Downloads covers and background pictures, and draws each console's case in its size and colour.
+- Puts a game's [icon on the HOME menu](HOME-icons.md) of a Switch 2 (experimental).
 - Keeps each game's options: mods, slots of saved data, the title it runs in place of, and more.
 - Backs up the game card in the slot, to an XCI file or straight to a game folder.
 - Receives files from a computer over the local network.

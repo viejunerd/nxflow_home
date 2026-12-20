@@ -85,6 +85,8 @@ public:
     void SetFrameRate(float fps) { frame_rate = fps; }
     /// This menu's own path (`sdmc:/...nro`), as the homebrew loader gave it: a plugin's {menu}.
     void SetSelf(const std::string& path) { self_nro = path; }
+    /// A game to start as soon as the games are read, by its title id (its icon on the HOME menu: homeicon.h).
+    void StartAtOnce(const std::string& id) { start_wanted = id; }
     /// What the Joy-Con mouse is doing (main_switch.cpp), shown under the frame rate when that is shown.
     void SetPointerNote(const char* note) { pointer_note = note ? note : ""; }
     /// The right stick turns the game brought forward, by hand: its directions are not the cursor's then.
@@ -93,6 +95,9 @@ public:
     /// its game (-1: an empty place); and the game selected now.
     std::vector<std::array<int, 3>> PointerTargets() const;
     int SelectedGame() const { return selected; }
+    /// For the PC's previews: a question is up; and the source read now (0 the SD card, 1 a USB drive, 2 a PC).
+    bool Asking() const { return ask != Ask::None; }
+    int SourceInUse() const { return Source(); }
     /// For the PC's previews: the game drawn under the pointer now, on top (-1: none, or a button).
     int GameUnderPointer() const;
     /// A button's work, as if it were chosen on the shelf (the PC's previews).
@@ -188,6 +193,15 @@ private:
     bool GiveName(const Game& game, const std::string& name); // (empty, or its own: its own name back)
     /// A press of A on the shelf: the game started, or what it needs first asked.
     Request StartGame(Game& game);
+    /// The game StartAtOnce asked for: shown selected, then started as by A. Nothing while the games are still being read.
+    Request StartWanted(float dt);
+    /// Its game isn't in the source read: the next one read, or the drive waited for. False: nowhere left to look.
+    bool LookElsewhere(float dt);
+    /// A source read for an icon's game alone: the one chosen in the settings stays the settings'.
+    void BorrowSource(int which);
+    void GiveSourceBack();
+    /// The programs for the HOME menu of this game (null: of every game), then nx2-home, which puts them there (homeicon.h).
+    Request HomeIcons(const Game* only);
     Platform::LayeredStart LayeredFor(const Game& game) const;
     void DoLayeredStart();
     void AskUnpack(const Game& game);
@@ -378,6 +392,12 @@ private:
     // The settings (menu.cfg).
     std::string renderer{"auto"};
     std::string self_nro;
+    std::string start_wanted; // (StartAtOnce's, until it is started or can't be)
+    int start_from{-1};       // (where its icon says the game is: HomeIcon::WhereIs)
+    unsigned start_seen{};    // (the sources looked in already: 1 the SD card, 2 a USB drive, 4 a PC)
+    float start_wait{};       // (seconds waited for its USB drive since it was read last)
+    int start_tries{};        // (how often that drive was tried again)
+    int source_own{-1};       // (the source the settings say, while another is borrowed; -1: the one in use is theirs)
     bool gpu_now{};
     std::string gpu_why_not;
     bool show_fps{};

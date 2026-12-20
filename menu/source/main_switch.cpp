@@ -25,6 +25,7 @@
 #include "covers.h"
 #include "nup.h"
 #include "platform.h"
+#include "homeicon.h"
 #include "standin.h"
 #include "transfer.h"
 
@@ -1009,6 +1010,11 @@ int main(int argc, char** argv) {
     auto canvas = std::make_unique<Canvas>();
     auto app = std::make_unique<Flow::App>();
     app->SetSelf(self);
+    for (int k = 1; k < argc; ++k) { // (a game's icon on the HOME menu: that game, started at once)
+        if (const std::string id = Flow::HomeIcon::Asked(argv[k] ? argv[k] : ""); !id.empty()) {
+            app->StartAtOnce(id);
+        }
+    }
     app->PreStart(); // (the settings: the renderer is one of them. Start, which may put back a start's work, once it can be shown)
 
     // The GPU, unless the settings say software, or "Automatic" and it failed before. Anything wrong: software, as before.

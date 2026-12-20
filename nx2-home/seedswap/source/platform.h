@@ -15,6 +15,8 @@ typedef struct {
 bool plat_init(void);
 void plat_exit(void);
 bool plat_loop(void);
+void plat_sd_path(const char *path, char *out, size_t n);
+bool plat_run_next(const char *path);
 Canvas *plat_frame_begin(void);
 void plat_frame_end(void);
 uint64_t plat_buttons_down(void);

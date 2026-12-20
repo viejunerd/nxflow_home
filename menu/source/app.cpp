@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "app.h"
+#include "homeicon.h"
 #include "standin.h"
 #include "banner.h"
 #include "sound.h"
@@ -17,6 +18,7 @@
 #include <mutex>
 #include <set>
 #include <thread>
+#include <utility>
 
 #include <sys/stat.h>
 
@@ -49,6 +51,8 @@ constexpr int kSheetCoverNow = 161;   // (its cover: what there is)
 constexpr int kSheetCoverCode = 162;  // (GameTDB's code for it, in covers/ids.txt)
 constexpr int kSheetCoverGet = 163;   // (its cover downloaded, if it has none)
 constexpr int kSheetCoverForce = 164; // (its cover downloaded again)
+constexpr int kSheetHomeIcon = 165;   // (its icon on the HOME menu: homeicon.h)
+constexpr int kSheetHomeIcons = 166;  // (every game's, to choose among, and those there already)
 // The categories of a game's options, in their order: how it starts first.
 // Performance and Overlay are the game loader's: listed only for a game it starts.
 enum SheetCat { kCatStart, kCatPerf, kCatOverlay, kCatMods, kCatSaves, kCatTrouble, kCatLibrary, kCatCovers, kCatCount };
@@ -320,7 +324,7 @@ constexpr int kSheetGpu = 152;      // (graphics memory, main.npdm's word 0x10: 
 constexpr int kSheetIds[] = {kSheetLog, kSheetModsOn, kSheetMods, kSheetHooks, kSheetSaves, kSheetStart, kSheetDonor, kSheetSelf, kSheetWhole,
                              kSheetAdvanced, kSheetViewLog, kSheetPlace, kSheetGo, kSheetSdSaves, kSheetStandin, kSheetGpu, kSheetLanguage,
                              kSheetDlc, kSheetPerfReset, kSheetOverlay, kSheetCheck, kSheetNoPatches, kSheetName, kSheetCoverNow,
-                             kSheetCoverCode, kSheetCoverGet, kSheetCoverForce};
+                             kSheetCoverCode, kSheetCoverGet, kSheetCoverForce, kSheetHomeIcon, kSheetHomeIcons};
 constexpr bool SheetIdsApart() {
     for (int a : kSheetIds) {
         int same = 0;
@@ -712,6 +716,14 @@ void App::Start() {
     if (games_folder == kDefaultGames) {
         MakeFolders(kDefaultGames); // (so that there is somewhere to put the first game)
     }
+    if (!start_wanted.empty()) { // (a HOME icon's game: where it is, read at once, in place of the source of the settings)
+        start_from = HomeIcon::WhereIs(start_wanted);
+        if (start_from >= 0 && start_from != Source() && SourceOn(start_from)) {
+            source_own = Source();
+            source_usb = start_from == 1;
+            source_pc = start_from == 2;
+        }
+    }
     Rescan();
     if (source_usb || source_pc) {
         StartUsbScan(); // (the drive's games, or the PC's: listed when its thread has read it)
@@ -838,7 +850,8 @@ void App::SaveSettings() {
     } else {
         cfg["language"] = game_language;
     }
-    cfg["source"] = source_pc ? "pc" : source_usb ? "usb" : "sd";
+    const int own = source_own >= 0 ? source_own : Source(); // (not one borrowed for a HOME icon's game)
+    cfg["source"] = own == 2 ? "pc" : own == 1 ? "usb" : "sd";
     cfg["pc_host"] = pc_host;
     if (sources_known) {
         cfg["usb"] = use_usb ? "on" : "off";
@@ -2022,6 +2035,7 @@ void App::SetSource(int which, int step) {
         StopViewScan(); // (the drive may be let go below)
     }
     const bool was_usb = source_usb;
+    source_own = -1; // (chosen: the settings' from now on. BorrowSource says otherwise after this)
     source_usb = which == 1;
     source_pc = which == 2;
     settings_changed = true;
@@ -2587,6 +2601,14 @@ Request App::UpdateInner(const Input& in, float dt) {
             }
             return {};
         }
+    }
+    if (!start_wanted.empty() && mode == Mode::Shelf) {
+        if (in.b) {
+            start_wanted.clear(); // (not waited for: the shelf, as ever)
+            GiveSourceBack();
+            return {};
+        }
+        return StartWanted(dt);
     }
     switch (mode) {
     case Mode::Shelf:
@@ -3312,6 +3334,156 @@ bool App::CompatReady(const Game&) {
         ask_x = "Use LayeredFS";
     }
     return false;
+}
+
+void App::BorrowSource(int which) {
+    const int own = source_own >= 0 ? source_own : Source();
+    SetSource(which);
+    source_own = own;
+}
+
+void App::GiveSourceBack() {
+    if (source_own >= 0) {
+        SetSource(source_own);
+    }
+}
+
+bool App::LookElsewhere(float dt) {
+    start_seen |= 1u << Source();
+    // (its drive isn't there, or doesn't answer yet: a hard disk takes a while to spin up. Tried again a few times; one put in
+    // meanwhile is read at once, as on the shelf)
+    if (source_usb && start_from == 1 && !usb_why.empty() && start_tries < 6) {
+        Notice("Waiting for this game's USB drive... (B: don't wait)");
+        if ((start_wait += dt) >= 3.0f) {
+            start_wait = 0;
+            ++start_tries;
+            StartUsbScan();
+        }
+        return true;
+    }
+    for (int which = 0; which < 3; ++which) {
+        if (!(start_seen & (1u << which)) && SourceOn(which)) {
+            BorrowSource(which); // (the game was moved, or its icon doesn't say where it is)
+            return true;
+        }
+    }
+    return false;
+}
+
+Request App::StartWanted(float dt) {
+    if (usb_scanning || view_scanning || view_pending || source_pending) {
+        return {}; // (the games of the card, the drive or the PC are still being read)
+    }
+    const std::string id = start_wanted;
+    const Game* found = nullptr;
+    for (const Game& g : library) {
+        if (g.IsGame() && g.id == id && (!found || (!found->error.empty() && g.error.empty()))) {
+            found = &g;
+        }
+    }
+    if (!found && LookElsewhere(dt)) {
+        return {};
+    }
+    start_wanted.clear();
+    if (!found) {
+        std::string looked = "the SD card";
+        looked += start_seen & 2 ? (start_seen & 4 ? ", the USB drive" : " and the USB drive") : "";
+        looked += start_seen & 4 ? " and the PC" : "";
+        PutQuestion(Ask::Told, "The icon's game wasn't found",
+                    "The game " + id + " isn't on " + looked + "." +
+                        (start_from == 1 ? std::string{" It was on a USB drive: plug it in"} + (SourceOn(1) ? "" : ", turn on USB drive in Settings") +
+                                               " and open the icon again."
+                         : start_from == 2 ? std::string{" It was on a PC: it has to be on and serving"} +
+                                                 (SourceOn(2) ? "." : ", and PC turned on in Settings.")
+                                           : ""),
+                    "OK", "Back", true);
+        GiveSourceBack();
+        return {};
+    }
+    HomeIcon::SetWhere(id, Source()); // (looked for here first the next time)
+    // (selected first: what is asked before a start, and its answer, is about the game selected. The view in use when it has
+    // it, else the first that does; in one of the view's folders too. Not a view with folders of its own: they are read anew)
+    const std::string path = found->path;
+    const auto there = [&] { return Selected() && Selected()->path == path; };
+    const auto look = [&] {
+        open_group.clear();
+        BuildView(path);
+        if (there() || views.empty()) {
+            return there();
+        }
+        for (const ViewDef::Folder& fo : views[static_cast<std::size_t>(view)].folders) {
+            if (std::find(fo.members.begin(), fo.members.end(), path) != fo.members.end()) {
+                open_group = fo.name;
+                BuildView(path);
+                if (there()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+    const int had = view;
+    bool shown = look();
+    for (std::size_t k = 0; !shown && k < views.size(); ++k) {
+        if (ViewFrom(views[k]).empty()) {
+            view = static_cast<int>(k);
+            shown = look();
+        }
+    }
+    if (!shown) {
+        view = had;
+        open_group.clear();
+        BuildView();
+        Notice("The game of that icon is in none of the views: add it to one (Settings, Views)", true);
+        return {};
+    }
+    if (view != had) {
+        FitStyle(true);
+    }
+    return StartGame(*Selected());
+}
+
+Request App::HomeIcons(const Game* only) {
+    const auto place = [](const Game& g) {
+        const bool pc = !g.net_host.empty() || g.path.rfind("net:", 0) == 0;
+        return pc ? 2 : g.OnUsb() || g.path.rfind("usb:", 0) == 0 ? 1 : 0;
+    };
+    // (started by its id from the library, so a game of the card that only a view's own folders list couldn't be found; a drive
+    // or a PC is read whole)
+    if (only && place(*only) == 0 && std::none_of(library.begin(), library.end(), [&](const Game& g) { return g.IsGame() && g.id == only->id; })) {
+        Notice("No HOME icon: the game isn't in the games folder or source of Settings, only in this view's folders", true);
+        return {};
+    }
+    std::string why;
+    std::vector<std::string> ids;
+    std::set<std::string> made;
+    std::vector<const Game*> list;
+    if (only) {
+        list.push_back(only);
+    } else {
+        for (const Game& g : library) {
+            if (HomeIcon::Fits(g) && g.error.empty() && made.insert(g.id).second) {
+                list.push_back(&g);
+            }
+        }
+    }
+    for (const Game* g : list) {
+        bool had_icon = false;
+        if (!HomeIcon::Create(*g, had_icon, why)) {
+            Notice("HOME icon not made: " + why, true);
+            return {};
+        }
+        HomeIcon::SetWhere(g->id, place(*g));
+    }
+    if (only) {
+        ids.push_back(only->id);
+    }
+    if (!HomeIcon::WriteInstaller(why)) {
+        Notice("HOME icons can't be installed: " + why, true);
+        return {};
+    }
+    const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
+    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(ids, menu)};
 }
 
 Request App::StartGame(Game& game) {
@@ -5665,6 +5837,21 @@ std::vector<App::Row> App::SheetRows() {
 
     // ---- Library
     add(kCatLibrary, kSheetPlace, {"Views and folders", "A", "Add or remove this game from custom views and folders."});
+#ifndef NX2FLOW_SWITCH1
+    if (HomeIcon::Fits(*game)) {
+        add(kCatLibrary, kSheetHomeIcon,
+            {"HOME icon", "A",
+             "Puts this game on the HOME menu, with its name and icon: opened there, it starts through nx2-flow. You choose which "
+             "Switch 2 game it takes its permissions from, and are asked before anything is installed. Needs prod.keys on the card. "
+             "Experimental: titles that aren't Nintendo's can get a console banned.",
+             false});
+        add(kCatLibrary, kSheetHomeIcons,
+            {"HOME icons of all games", "A",
+             "The list of every game here, to put several on the HOME menu at once, or take off those that are there. Nothing is "
+             "installed until you say so.",
+             false});
+    }
+#endif
     for (Row& row : NameAndCoverRows(*game)) {
         rows.push_back(std::move(row));
     }
@@ -6204,6 +6391,9 @@ Request App::UpdateSheet(const Input& in) {
     const int id = row ? row->id : -1;
     if (in.a && id == kSheetGo) {
         return SheetStart();
+    }
+    if (in.a && (id == kSheetHomeIcon || id == kSheetHomeIcons)) {
+        return HomeIcons(id == kSheetHomeIcon ? Selected() : nullptr);
     }
     if (in.left) {
         if (row && row->arrows) {
@@ -13151,6 +13341,8 @@ void App::DrawSheet(Canvas& c) {
     } else {
         if (opens) {
             hints.push_back({"A", "Open"});
+        } else if (id == kSheetHomeIcon || id == kSheetHomeIcons) {
+            hints.push_back({"A", id == kSheetHomeIcon ? "Put on HOME" : "Choose"});
         } else if (id == kSheetSaves) {
             hints.push_back({"< >", "Slot"});
             hints.push_back({"A", "Manage"});

@@ -1,166 +1,146 @@
-# nx2-flow
+<p align="center"><img src="assets/logo.png" width="220" alt="NXFlow Home logo"></p>
 
-> [!WARNING]
-> **Experimental software. Use at your own risk.** Back up your saves before use. No warranty: the authors take no responsibility for any damage or loss (console, SD card, USB drive, saved data, account).
+# NXFlow Home
+
+**Your games on the HOME menu of the Nintendo Switch 2, each with its name and
+its icon** (homebrew). Choose a game in nx2-flow, press **A** on *HOME icon*,
+and from then on it opens from the HOME menu like any other. It is all done on
+the console, with a single `.nro`: no PC, no second program.
+
+It is [nx2-flow](https://github.com/Olmectron/nx2-flow) 0.9.1, by
+**Olmectron**, with the HOME icons added. Everything nx2-flow does is still
+here, and [its own README](docs/nx2-flow.md) explains it.
+
+**Fully working:** making the icon, the HOME menu and starting the game from it,
+on a Switch 2 with firmware 23.0.1 and kaiHEN. It is new and has been tried on
+one console only.
+
+> [!CAUTION]
+> **Use it at your own risk.** An icon is a title that isn't Nintendo's,
+> installed in the console's system memory with signature patches on. **It can
+> get your console banned**, and anything that writes to system memory can go
+> wrong. Back up your console first, and keep it offline.
 
 > [!IMPORTANT]
-> **Only use dumps of games you legally own and dumped.** No games, keys, or console files are included or provided.
+> **Only use dumps of games you legally own and dumped yourself.** No games,
+> keys or console files are included, and none will be given.
 
-**nx2-flow** is a visual game launcher and library manager for Nintendo Switch 2 running **kaiHEN**. Drop your game dumps onto your SD card and play them: Switch 2 and Switch games straight from their file with its own game loader, and other consoles' games with the emulators you have installed.
+## What it looks like
 
-On a **Switch 1 with Atmosphère** the same menu is called **nxflow** (`0.9+`): see [On a Switch 1](#on-a-switch-1-nxflow).
+![From the shelf to the HOME menu, button by button](docs/screenshots/how-to.webp)
 
-![nx2-flow default shelf view](docs/shelf.jpg)
-
-| | | |
-|:-:|:-:|:-:|
-| [![Coverflow](docs/images/thumbs/coverflow.jpg)](docs/images/coverflow.png)<br>Coverflow | [![Channels](docs/images/thumbs/channels.jpg)](docs/images/channels.png)<br>Channels | [![Glass](docs/images/thumbs/glass.jpg)](docs/images/glass.png)<br>Glass |
-| [![Boxes](docs/images/thumbs/boxes.jpg)](docs/images/boxes.png)<br>Boxes | [![Cartridges](docs/images/thumbs/cartridges.jpg)](docs/images/cartridges.png)<br>Cartridges | [![Super](docs/images/thumbs/super.jpg)](docs/images/super.png)<br>Super |
-| [![Details](docs/images/thumbs/details.jpg)](docs/images/details.png)<br>Details | [![Pastel](docs/images/thumbs/pastel.jpg)](docs/images/pastel.png)<br>Pastel | [![Cards](docs/images/thumbs/cards.jpg)](docs/images/cards.png)<br>Cards |
-| [![Open folder](docs/images/thumbs/folder-open.jpg)](docs/images/folder-open.png)<br>Folders | [![Styles menu](docs/images/thumbs/styles-screen.jpg)](docs/images/styles-screen.png)<br>Styles | [![Joy-Con 2 pointer](docs/images/thumbs/pointer.jpg)](docs/images/pointer.png)<br>Joy-Con 2 Pointer |
-
-> [!IMPORTANT]
-> **Since 0.9.1 (pre-release) the game loader is the default for every game, Switch 2 games too.** You only need LayeredFS if a game fails with the game loader: press **X** on it and set **Start with** to *LayeredFS*. Saves made through LayeredFS are kept, and the menu offers to copy them the first time.
-
-**New in 0.9 (pre-release; the latest stable version is [0.8.2](https://github.com/Olmectron/nx2-flow/releases/tag/v0.8.2)):** [plugins](docs/plugins.md) that put GameCube, Wii and 3DS games on the shelf, nxflow for the Switch 1, LayeredFS games prepared instead of unpacked, 32-bit games with the overlay and saves on the card, cases with each console's size and colour, and every style redrawn.
+The whole of it on video, with each button: [in English](https://github.com/viejunerd/nxflow_home/releases/latest/download/how-to-en.mp4)
+· [en español](https://github.com/viejunerd/nxflow_home/releases/latest/download/how-to-es.mp4).
 
 | | |
-|:-:|:-:|
-| [![The performance panel over a game](docs/wiki/images/overlay-full.jpg)](docs/wiki/Overlay.md#the-panel)<br>The performance panel | [![The overlay's menu](docs/wiki/images/overlay-menu.png)](docs/wiki/Overlay.md#the-options)<br>The overlay's menu |
+| --- | --- |
+| ![The shelf](docs/screenshots/shelf.jpg) **The shelf**: **X** on a game opens its options | ![HOME icon](docs/screenshots/home-icon.jpg) **Library → HOME icon**, and the same for all your games |
+| ![Choose a Switch 2 game](docs/screenshots/choose-game.jpg) **You choose the Switch 2 game** the icon takes its permissions from | ![Confirm](docs/screenshots/confirm.jpg) **It says what it is going to do**, and asks first |
+| ![On the HOME menu](docs/screenshots/done.jpg) **On the HOME menu** | ![USB drive](docs/screenshots/usb-drive.jpg) **Games on an external drive** too |
 
-<sub>The game in the picture doesn't exist, and its figures are made up.</sub>
+<sub>These are drawn on a computer by the app's own code, not captured on a
+console. The games are made up, and the HOME menu in the animation is a drawing.</sub>
 
----
+## What this version adds
 
-## Quick Start
+What is not in nx2-flow:
 
-1. **Install kaiHEN (`20261201` or newer).** For Whole RomFS, or LayeredFS games from a USB drive / PC, also extract `kaihen-nx2-fork-20261208.1.zip`, attached to the [nx2-flow releases](https://github.com/Olmectron/nx2-flow/releases), over [SeanHeuc/kaihen `20261208.1`](https://github.com/SeanHeuc/kaihen/releases/tag/20261208.1) ([direct download](https://github.com/SeanHeuc/kaihen/releases/download/20261208.1/kaiHEN-20261208.1.zip)) (`/kaihen/bin/hen/main` and `/kaihen/bin/ro/main`). Without it the menu and the game loader work; it is for LayeredFS, where smooth videos, quick starts and large games need it.
-2. **Install nx2-flow:** Unzip `nx2-flow-<version>.zip`, from the [releases](https://github.com/Olmectron/nx2-flow/releases), to the root of your SD card (**exFAT** recommended for games over 4 GB). When you update, copy all of it: `standin.nso` changes too.
-3. **Add games:** Place `.nup`, `.nsp`, `.xci`, or unpacked game folders in `/nx2-flow/games/` (or send them over Wi-Fi via **Settings → Transfer → Receive files from a computer**).
-   - Reading `.nsp` or `.xci` files on the console requires your console's keys at `/switch/prod.keys`.
-   - **Switch games (`0.8+`)** need three modules of your own console, once. nx2-flow takes them out by itself: open it over any Switch game and start one from it ([step by step](docs/wiki/Switch-modules.md)).
-4. **Launch:** Hold **R** while opening an installed game (a Switch 2 one, to play Switch 2 games) to enter `hbmenu`, open **nx2-flow**, and press **A** on any game.
+- **HOME icon** of a game, in its options: name, picture and all. The game is
+  not copied or installed; the icon takes less than 1 MB.
+- **HOME icons of all games**: tick the ones you want and put them there at
+  once, or take them off.
+- **The Switch 2 game to borrow from is yours to choose**: any you have on the
+  console. It is remembered, **Y** changes it, and it isn't modified.
+- **Games on an external USB drive**, or on a PC. The icon remembers where its
+  game is and reads it by itself, whatever the shelf is showing; it waits for a
+  drive that is slow to start, and finds a game you moved to the card, or back.
+- **Straight into the game**: the icon opens nx2-flow, which starts the game
+  with the options, mods and saves it has there. Change them, or the file, and
+  the icon still works.
+- **Nothing else to install**: what
+  [SeedSwap](https://github.com/Hinoaaaaaf212/SeedSwap) and
+  [SW2 NRO Forwarder](https://github.com/ImDella/sw2-nro-forwarder) do for this is
+  inside.
 
-```text
-/switch/nx2-flow/nx2-flow.nro    Menu app
-/switch/nx2-flow/nx2-game.nro    Game loader
-/nx2-flow/standin.nso            Service stand-in for LayeredFS (services, saves, DLC)
-/nx2-flow/games/                 Game files (.nup, .nsp, .xci, or folders)
-/nx2-flow/compat/                Your console's Switch modules (never share them)
-/nx2-flow/movies/                Movies (.mp4, .mkv)
-/nx2-flow/covers/                Cover art (<title-id>.jpg), yours or downloaded
-/nx2-flow/backgrounds/           Background pictures (<title-id>.jpg or .png)
-/nx2-flow/plugins/               Plugins for other programs' games (.ini)
-/nx2-flow/styles/                Custom themes (style.json + layout.js)
-/nx2-flow/<title-id>/            Per-game saves, modsets, exefs_patches, and logs
+## Requirements
+
+- A **Nintendo Switch 2** with [kaiHEN](https://github.com/ouncebrew/kaihen)
+  20261201.1 or newer, with its LayeredFS on. Not for the Switch 1.
+- Your own console's keys, at `/switch/prod.keys`.
+- A **Switch 2 game** on the console, installed or on a card. The one you open
+  the homebrew menu with is a good choice.
+
+## Install
+
+1. From the [latest release](https://github.com/viejunerd/nxflow_home/releases/latest),
+   unzip `nxflow-home-0.9.1-home.1.zip` to the root of your SD card. If you have
+   nx2-flow already, let it replace its files: your games, saves and settings
+   stay as they are.
+2. Start kaiHEN, hold **R** while you open a Switch 2 game, and open
+   **nx2-flow** in the homebrew menu.
+
+## Put a game on HOME
+
+| Step | Buttons |
+| --- | --- |
+| 1. Choose the game on the shelf | d-pad or stick |
+| 2. Open its options | **X** |
+| 3. Go to *Library* | **R**, until you reach it |
+| 4. *HOME icon* | **down**, **A** |
+| 5. Choose the Switch 2 game it takes its permissions from (only the first time) | **A** |
+| 6. Read what it is going to do, and confirm | **A** |
+| 7. Close the game nx2-flow is running over, and open the icon | **HOME**, **X**, **A** |
+
+**The very first time** it may say *One step first*: it has put a plugin on the
+card. Restart the console, start kaiHEN, and do it again; it isn't asked any
+more.
+
+**For a game on an external drive**, first choose the drive, once: **-** for the
+settings, **R** twice to *USB drive and PC*, **A** and **right** to turn *USB
+drive* on, and **Y** to change *Games from*. FAT32 or exFAT, and plugged in
+whenever you open the icon.
+
+### If something fails
+
+- **An icon doesn't open after the console was turned off**: start kaiHEN first.
+  If it still doesn't, open *HOME icons of all games* once and try again.
+- **"The icon's game wasn't found"**: plug the drive in, or check that the game
+  is still on the card.
+- **Anything else**: open an issue with the message and
+  `/config/seedswap/log.txt`. Never attach keys or game files.
+
+All the details are in [the guide](docs/wiki/HOME-icons.md).
+
+## Build
+
+With [ounce-devkit](https://github.com/ouncebrew/ounce-devkit) (`libounce`
+20261127 or newer), devkitA64 and Python 3.10+:
+
+```sh
+make -C menu        # menu/out/nx2-flow.nro
+make -C menu hometest   # the icons' tests, on a computer
 ```
 
-### On a Switch 1 (nxflow)
+| Path | What | License |
+| --- | --- | --- |
+| `menu/` | nx2-flow, with the HOME icons | GPL-2.0-or-later |
+| `menu/homeput/` | the installer, built, and [how it is made](menu/homeput/README.md) | GPL-2.0-only |
+| `nx2-home/` | its source: SeedSwap 1.11.0 with the icons added | GPL-2.0-only |
+| `loader/` | nx2-flow's game loader, unchanged | MIT |
 
-1. You need **Atmosphère**. Unzip `nxflow-<version>-switch1.zip` to the root of your SD card: the menu goes to `/switch/nxflow/nxflow.nro`.
-2. Put your games in `/nx2-flow/games/`, and your console's keys at `/switch/prod.keys` for `.nsp` and `.xci` files.
-3. Hold **R** while opening an installed game to enter `hbmenu` (not from the album: it doesn't have enough memory there), and open **nxflow**.
+Parts by others inside them keep their own licenses, next to their code.
 
-It has the same views, styles and plugins, without Switch 2 games. 64-bit games start with the game loader and need no Switch modules; 32-bit ones start in place of an installed title, through Atmosphère. FSR 1, VRR, the screen refresh rate, compat memory and *Docked speeds in handheld* are only on the Switch 2.
+## Credits
 
----
+- **[nx2-flow](https://github.com/Olmectron/nx2-flow)**, by Olmectron and
+  contributors: the menu, the game loader and everything around them.
+- **[SeedSwap](https://github.com/Hinoaaaaaf212/SeedSwap)**, by Hinoaaaaaf212:
+  installing a title on the HOME menu, and its signature patch plugin.
+- **[SW2 NRO Forwarder](https://github.com/ImDella/sw2-nro-forwarder)**, by
+  ImDella: the package each icon is made as.
+- **[ounce-hbloader](https://github.com/ouncebrew/ounce-hbloader)**,
+  **[kaiHEN](https://github.com/ouncebrew/kaihen)** and
+  **[ounce-devkit](https://github.com/ouncebrew/ounce-devkit)**, by ouncebrew.
 
-## How Launching Works
-
-There are two ways to start a game. Each game has its own choice (**X → Start with**), and its options and mods are the same for both.
-
-| | Game loader (recommended) | LayeredFS |
-|---|---|---|
-| Default for | Every game: Switch 2 (`0.9.1+`) and 64-bit Switch games | 32-bit Switch games only |
-| When to use it | Always first | Only if a game fails with the game loader |
-| How | The game runs from its own `.nsp`, `.xci`, `.nup` or folder, nothing unpacked | kaiHEN swaps an installed game's code and files with the game's |
-| In-game overlay and performance options | Yes | 32-bit games only, a smaller one (`0.9+`) |
-| Mods, patches, DLC and save slots | Yes | Yes, but no RomFS mods on a *prepared* game (below) |
-| Also needs | Switch 2 games: the homebrew menu opened over a Switch 2 game. Switch games: the [Switch modules](docs/wiki/Switch-modules.md), once | An installed title or game card of the same kind |
-| Guide | [Switch games](docs/wiki/Switch-games.md) | [Compatibility & LayeredFS](docs/wiki/Compatibility-and-LayeredFS.md) |
-
-**With LayeredFS:**
-
-- **Choosing a donor title:** Switch 1 games run in place of an installed Switch 1 game, native Switch 2 games run in place of an installed native Switch 2 game, and Switch 2 Editions can use either (64-bit Switch 1 or Switch 2 Edition). Press **X** on a game to pick a specific title or leave it on *Automatic*.
-  - *Tip:* *Automatic* prefers the game you held **R** on when compatible, so pick a separate donor title in **X** to keep its folder unlocked when returning to the menu.
-- **Prepare or unpack:** The first time, the menu asks to *prepare* a `.nup`, `.nsp` or `.xci` on the SD card (`0.9+`): it writes the game's code and a map of its files, and the game reads them from the dump as it runs. **The dump must then stay where it is:** moved or deleted, the game can't start. A prepared game takes no RomFS mods. For those, press **X** in the same question to *unpack* it whole into a folder (64-bit games); the dump is then deleted, unless you choose to keep it in **Settings → Library → Extraction**.
-- **DLC:** A `.nup`'s DLC is taken both ways. That of an `.nsp` or `.xci` isn't: keep a copy of the file if it has any (the Companion App can add it), or use the game loader, which reads it.
-- **Service stand-in:** By default, games read and write their saves directly in `/nx2-flow/<title-id>/` on your SD card, leaving the donor game's saves untouched (32-bit games too since `0.9`). For 64-bit games it also gives the game its DLC, answers the services the donor may not use, and takes the console's startup logo off games that don't ([details](docs/wiki/Compatibility-and-LayeredFS.md#the-service-stand-in)). If a game closes with an error on launch, set **Service stand-in** to *Off*. With it or **Saves on the card** set to *Off*, `nx2-flow` swaps saves with the donor and restores everything next time `nx2-flow` opens: do not launch that donor game normally before that. Saves on the card have no journal as the console's have: a game closed in the middle of a save can leave it half written.
-
-**With both:**
-
-- **[Mods & patches](docs/wiki/Mods-and-patches.md):** Mod files in `/nx2-flow/<title-id>/modsets/<name>/` and `<build-id>.ips` / `.ips32` patches in `/nx2-flow/<title-id>/exefs_patches/<name>/`, each turned on or off in the game's options.
-- **FAT32 cards:** Archives over 4 GB (`.nup`, `.nsp`, `.xci`) can be split into `<4 GB` numbered parts (`Game.nup.001`, `Game.nup.002`, etc., or sent via **Settings → Transfer → Receive files from a computer** / the Companion App to split automatically). On FAT32, an unpacked `romfs.bin` of 4 GB or more is written as a folder of parts (requires kaiHEN `20261201+`; experimental).
-
----
-
-## Features
-
-- **[Plugins](docs/plugins.md) (`0.9+`, experimental):** GameCube and Wii games with [dolphin-nx](https://github.com/NaGaa95/dolphin-nx), 3DS games with [Toronja](https://github.com/Olmectron/toronja) or [Toronja Loader](https://github.com/Olmectron/toronja-loader), each in a view of its own with covers, cases and options. Wii and 3DS games show their animated banners. The programs aren't included: a plugin shows up once its program is on the card, and **Settings → Views** says which file is missing. A plugin is one small text file: [write your own](docs/plugins.md).
-- **[In-game overlay](docs/wiki/Overlay.md) (`0.8+`):** With the game loader, hold **+** and **-** for two seconds, or hold **L** and **Up** and press the **right stick** in (opens at once): frame rate, CPU, GPU, memory and 3D resolution, and options such as frame rate, console mode, VRR, CPU cores, FSR 1 and patches on or off.
-- **26 built-in styles + custom themes:** Cycle layouts by pressing a **stick** in (coverflows, grids, 3D cartridges, console-style menus). Change the colours, font and glass of any of them in **Settings → Look → Colours and fonts** (`0.9+`). Open **Settings → Look → Style** and press **X** to export any built-in style to `/nx2-flow/styles/<id>-copy/`, edit `style.json` + `layout.js`, and press **Y** to reload, or install community styles from [`nx2-flow-styles`](https://github.com/Olmectron/nx2-flow-styles).
-- **Views:** **L** and **R** go through them: all games, Switch 2, Switch 1, homebrew, each plugin's, and your own. Each can have its own folders of games and its own layout, and can be hidden (`0.9+`). The homebrew view shows the card's `/switch/` folders: star, move, rename or delete from there.
-- **Covers (`0.9+`):** Downloaded from GameTDB by the game's name, in low, medium or high quality, and background pictures from SteamGridDB with your own API key. Cases have each console's real size and colour.
-- **Gamepad, touch & Joy-Con 2 mouse:** Navigate with standard controls, touch gestures, or slide a Joy-Con 2 as a pointer.
-- **Game card backup:** Dump your own physical game cards to `.xci` or directly to an unpacked LayeredFS folder.
-- **USB drive & PC streaming (`0.7+`, highly experimental):** Play games directly from a [USB drive](docs/wiki/Games-from-a-USB-drive.md) or over LAN from a [PC](docs/wiki/Games-from-a-PC.md) via **Settings → USB drive and PC**: `.nsp`, `.xci` and `.nup` files with the game loader (`0.8+`), or unpacked folders with LayeredFS (requires the release's `kaihen-nx2-fork` files). Ethernet recommended for PC, best suited to Switch games. **Try it at your own risk:** it was tried on one console, with few games.
-- **[Desktop Companion App](https://github.com/Olmectron/nx2-flow-companion/releases/latest):** Optional Windows/macOS/Linux app to batch-download SteamGridDB covers/icons, unpack games for LayeredFS, serve games over LAN (`0.6.0+`), put mods and patches where they belong (`0.7.0+`), repack `.nup` files with LZ4B compression, install shared styles, and send files over SD card, FTP, or Wi-Fi.
-- **Performance options (`0.8+`, game loader):** *Docked speeds in handheld* on a charger (the console's own configuration, not an overclock), console mode, CPU cores and more, each with its warning and one **Restore defaults**. *Frame rate limit* (`0.8.1+`: unlocked, 30, 40, 60 or 120) and *Screen refresh rate* (60 or 120 Hz) are two rows; 120 Hz [doesn't make a game run at 120 fps](docs/wiki/Using-the-menu.md#120-hz-isnt-120-fps). **Completely experimental** (`0.8.1+`): the 3D's resolution from 360p to 4K, and a forced frame rate.
-- **Also:** saves in slots with dated backups, the game's language, and a small [movie player](docs/wiki/Movies.md) in styles with a Media section.
-
----
-
-## What Was Tried
-
-On one console (system `23.0.1`, kaiHEN `20261208.1` with the `nx2` fork's files), from the SD card and only up to each game's first screens. Most games are still to be tried: this isn't a compatibility list.
-
-| | Game loader | LayeredFS |
-|---|---|---|
-| 64-bit Switch games | 9 of 9, over a Switch title and over a Switch 2 title | 7 of 7 |
-| Switch 2 games | 6 of 6 | 6 of 6 |
-
-Not part of that round: 32-bit games, plugins, the overlay by touch, and a PC over Wi-Fi. If a game doesn't start: [Switch games](docs/wiki/Switch-games.md#when-a-game-doesnt-start) or the [LayeredFS checklist](docs/wiki/Compatibility-and-LayeredFS.md#compatibility-checklist).
-
----
-
-## Documentation
-
-Full guides and format references are in [`docs/wiki/`](docs/wiki/Home.md):
-
-| Guide | Topics |
-|---|---|
-| [Installation](docs/wiki/Installation.md) | SD card setup, kaiHEN requirements, file layout |
-| [Using the Menu](docs/wiki/Using-the-menu.md) | Controls, game options, save slots, Wi-Fi file transfer |
-| [Switch Games](docs/wiki/Switch-games.md) & [Switch Modules](docs/wiki/Switch-modules.md) | The game loader, performance options and their risks, the modules it needs |
-| [The Overlay](docs/wiki/Overlay.md) | Opening it, the performance panel, every option, when it doesn't open |
-| [Mods & Patches](docs/wiki/Mods-and-patches.md) | Where a mod goes, turning it on, why one has no effect |
-| [Compatibility & LayeredFS](docs/wiki/Compatibility-and-LayeredFS.md) | Donor selection, `standin.nso`, SD saves, troubleshooting logs |
-| [Views & Folders](docs/wiki/Views-and-folders.md) & [Settings](docs/wiki/Settings.md) | Library filters, folders, covers, renderer and audio options |
-| [Plugins](docs/plugins.md) & [USB/PC games in your emulator](docs/wiki/Emulators-USB-and-PC.md) | Other programs' games on the shelf; for developers, reading them from a USB drive or a PC |
-| [USB Drive](docs/wiki/Games-from-a-USB-drive.md) & [PC Streaming](docs/wiki/Games-from-a-PC.md) | Playing games directly from USB or over LAN (experimental) |
-| [Game Card Backup](docs/wiki/Game-card-backup.md) & [Companion App](docs/wiki/Companion-app.md) | Dumping cartridges and using the desktop manager |
-| [Movies](docs/wiki/Movies.md) | Playing movies of the SD card in the menu |
-| [Styles](docs/wiki/Styles.md) · [layout.js](docs/wiki/Style-layout-js.md) · [Assets](docs/wiki/Style-files-guide.md) · [3D Models](docs/wiki/Style-models.md) | Creating custom themes, scripts, audio, and 3D models |
-| [FAQ](docs/wiki/FAQ.md) & [Internal Layout](docs/layout.md) | Common questions, `.nup` [LZ4B compression](docs/nup-lz4b.md), and on-card internals |
-
----
-
-## Repository Structure & Licenses
-
-| Path | Binary | Description | License |
-|---|---|---|---|
-| `menu/` | `nx2-flow.nro` (Switch 1: `nxflow.nro`) | Main launcher UI, theme engine, unpacker, and Wi-Fi receiver (adapted from [toronja](https://github.com/Olmectron/toronja)) | GPL-2.0-or-later (QuickJS MIT, FFmpeg GPL-2.0-or-later, dav1d BSD) |
-| `loader/` | `nx2-game.nro` | Game loader for `.nsp`, `.xci`, `.nup` and folders (began as [nx2-relink](https://github.com/Olmectron/nx2-relink)'s) | MIT (Zstd BSD, FSR 1 MIT; its USB drive reader, from `menu/source/usb/`, is GPL-2.0-or-later) |
-| `menu/standin.nso` | `standin.nso` | Service stand-in module for LayeredFS ([source](https://github.com/Olmectron/kaihen/tree/nx2-usb-romfs-autoloader-20261208.1/standin)) | GPL-2.0-only |
-
-### Building
-
-Requires `devkitPro` (`devkitA64`), `ounce-devkit` (`libounce`), and Python 3.10+. For the Switch 1: `make CONSOLE=switch1` in `menu/`, and `python tools/build_loader.py --target switch` in `loader/`. See [`menu/README.md`](menu/README.md) and [`loader/README.md`](loader/README.md) for component build steps.
-
-### Contributing
-
-Pull requests and bug reports are welcome. See [`docs/help-with-an-ai.md`](docs/help-with-an-ai.md) for a step-by-step reporting and PR guide:
-
-- Include the game's title ID, donor/host used, docked vs. handheld mode, and relevant lines from `/nx2-flow/<title-id>/layered-log.txt`, `log.txt`, `crash.txt`, or `/nx2-flow/layered-restore.txt`.
-- Keep PRs focused on a single change and note any impact on other games.
-- **Never** include or link to copyrighted game files, keys, or console dumps.
+Not affiliated with Nintendo, nor with the projects above. Please don't take
+problems with the HOME icons to them: open an issue here.

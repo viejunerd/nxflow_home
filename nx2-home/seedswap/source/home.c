@@ -178,6 +178,11 @@ static bool patches_ready(char *err, size_t errn) {
     return false;
 }
 
+// (nx2-flow's icons, shortcut.c: asked before anything is made; and the host to take before any other)
+bool home_patches_ready(char *err, size_t errn) { return patches_ready(err, errn); }
+static uint64_t g_prefer_donor;
+void home_prefer_donor(uint64_t id) { g_prefer_donor = id; }
+
 static int vfs_cb(void *user, uint64_t off, void *buf, size_t n) {
     size_t got = 0;
     return vfs_read((VfsFile *)user, (int64_t)off, buf, n, &got) == 0 && got == n ? 0 : -1;
@@ -1691,6 +1696,14 @@ static bool find_donor(const uint8_t *game, size_t gn, uint64_t room, bool s1, D
         return false;
     }
     if (vfs_list(VFS_SD, HOSTS_DIR, &ents, &count) != 0) count = 0;
+    for (int i = 1; g_prefer_donor && i < count; i++) {
+        uint64_t id;
+        if (!ents[i].is_dir || !hex_id(ents[i].name, &id) || id != g_prefer_donor) continue;
+        VfsEntry first = ents[0];
+        ents[0] = ents[i];
+        ents[i] = first;
+        break;
+    }
     uint64_t aci_size = rd32(game + 0x74);
     for (int allow_warn = 0; allow_warn < 2 && !d->npdm; allow_warn++) {
         for (int pass = 0; pass < 4 && !d->npdm; pass++) {

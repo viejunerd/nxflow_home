@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// Host unit tests for the games' programs for the HOME menu (menu/source/homeicon.h): the NRO made for a game is read back as
+// the shelf and the homebrew menu read one, the program in it is the same but for the id, and the argument it starts the menu
+// with is taken. With a path given (menu/homeicon/out/homeicon.nro), the same is done with the program itself.
+
+#include <cstdio>
+#include <cstring>
+#include <algorithm>
+#include <filesystem>
+#include <string>
+#include <vector>
+
+#include "homeicon.h"
+#include "library.h"
+
+namespace {
+
+using Bytes = std::vector<std::uint8_t>;
+
+int g_checked = 0;
+int g_failed = 0;
+
+void Check(bool held, const std::string& what) {
+    ++g_checked;
+    if (!held) {
+        ++g_failed;
+        std::printf("FAILED: %s\n", what.c_str());
+    }
+}
+
+constexpr char kMark[] = "NX2FLOW-HOME-ID:";
+
+/// A pretend program of `size` bytes with the mark at `at` (0: without), and assets of its own after it.
+Bytes Pretend(std::uint32_t size, std::size_t at) {
+    Bytes b(size);
+    for (std::size_t k = 0; k < b.size(); ++k) {
+        b[k] = static_cast<std::uint8_t>(k * 7 + 3);
+    }
+    std::memcpy(b.data() + 0x10, "NRO0", 4);
+    for (int k = 0; k < 4; ++k) {
+        b[0x18 + k] = static_cast<std::uint8_t>(size >> (8 * k));
+    }
+    if (at) {
+        std::memcpy(b.data() + at, kMark, 16);
+        std::memset(b.data() + at + 16, 0, std::min<std::size_t>(64, size - at - 16)); // (cut short by the program's end)
+    }
+    const char* own = "ASET of its own";
+    b.insert(b.end(), own, own + 15);
+    return b;
+}
+
+Flow::Game SomeGame() {
+    Flow::Game g;
+    g.form = Flow::Game::Form::Nup;
+    g.id = "0400f00000001000";
+    g.title_id = 0x0400f00000001000ull;
+    g.title = "Pok\xC3\xA9 Lantern: \"Harbor\"";
+    g.publisher = "Somebody";
+    g.version = "1.2.3";
+    return g;
+}
+
+void Write(const std::string& card_path, const Bytes& bytes) {
+    if (std::FILE* f = std::fopen(Flow::OnCard(card_path).c_str(), "wb")) {
+        std::fwrite(bytes.data(), 1, bytes.size(), f);
+        std::fclose(f);
+    }
+}
+
+void Whole(const Bytes& base, std::uint32_t size, const std::string& name) {
+    const Flow::Game game = SomeGame();
+    const Bytes icon{0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4, 5, 0xFF, 0xD9};
+    std::string why;
+    const Bytes nro = Flow::HomeIcon::Make(base, game, icon, why);
+    Check(!nro.empty(), name + ": made (" + why + ")");
+    if (nro.empty()) {
+        return;
+    }
+    // the program: the same but for the id's 64 bytes
+    std::size_t differ = 0, first = size;
+    for (std::size_t k = 0; k < size; ++k) {
+        if (nro[k] != base[k]) {
+            first = std::min(first, k);
+            ++differ;
+        }
+    }
+    Check(differ == 16 && first >= 16 && std::memcmp(nro.data() + first - 16, kMark, 16) == 0, name + ": only the id was put in the program");
+    Check(std::string(reinterpret_cast<const char*>(nro.data() + first)) == game.id, name + ": the id, with its ending zero");
+    // what the shelf and the homebrew menu read of it
+    Write("/one.nro", nro);
+    Flow::Game read;
+    Check(Flow::NroFacts("/one.nro", read), name + ": read as a program");
+    Check(read.title == game.title && read.publisher == game.publisher && read.version == game.version, name + ": its name, publisher, version");
+    Check(read.icon_bytes == icon.size() && read.icon_at + icon.size() <= nro.size() &&
+              std::memcmp(nro.data() + read.icon_at, icon.data(), icon.size()) == 0, name + ": its icon");
+    Check(nro.size() == size + 0x38 + icon.size() + 0x4000, name + ": nothing else in it");
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    const std::string card = (std::filesystem::temp_directory_path() / "nx2-homeicon-test").string();
+    std::filesystem::remove_all(card);
+    std::filesystem::create_directories(card);
+    Flow::SetCardRoot(card);
+
+    Whole(Pretend(0x3000, 0x1230), 0x3000, "pretend program");
+    if (argc > 1) {
+        Bytes base;
+        if (std::FILE* f = std::fopen(argv[1], "rb")) {
+            for (int c; (c = std::fgetc(f)) != EOF;) {
+                base.push_back(static_cast<std::uint8_t>(c));
+            }
+            std::fclose(f);
+        }
+        std::uint32_t size = 0;
+        Check(base.size() > 0x80, std::string{"read "} + argv[1]);
+        if (base.size() > 0x80) {
+            std::memcpy(&size, base.data() + 0x18, 4);
+            Whole(base, size, argv[1]);
+        }
+    }
+
+    std::string why;
+    Flow::Game game = SomeGame();
+    Check(Flow::HomeIcon::Make(Pretend(0x3000, 0), game, {}, why).empty() && !why.empty(), "no place for the id: not made");
+    Bytes twice = Pretend(0x3000, 0x1230);
+    std::memcpy(twice.data() + 0x2000, kMark, 16);
+    Check(Flow::HomeIcon::Make(twice, game, {}, why).empty(), "two places for the id: not made");
+    Check(Flow::HomeIcon::Make(Pretend(0x3000, 0x2FE0), game, {}, why).empty(), "a place cut short by the program's end: not made");
+    Bytes cut = Pretend(0x3000, 0x1230);
+    cut.resize(0x2000);
+    Check(Flow::HomeIcon::Make(cut, game, {}, why).empty(), "a program cut short: not made");
+    Check(Flow::HomeIcon::Make({}, game, {}, why).empty(), "no program: not made");
+    game.id = "../../hbmenu";
+    Check(Flow::HomeIcon::Make(Pretend(0x3000, 0x1230), game, {}, why).empty() && !Flow::HomeIcon::Fits(game), "an id that isn't one: not made");
+
+    // names too long, cut between characters; none, and a picture that isn't a JPEG
+    game = SomeGame();
+    game.title.clear();
+    for (int k = 0; k < 300; ++k) {
+        game.title += "\xC3\xA9";
+    }
+    game.publisher.clear();
+    game.version = "1.0.0-a-very-long-one";
+    Write("/one.nro", Flow::HomeIcon::Make(Pretend(0x3000, 0x1230), game, {1, 2, 3, 4, 5, 6}, why));
+    Flow::Game read;
+    Check(Flow::NroFacts("/one.nro", read) && read.title == game.title.substr(0, 510), "a long name: cut between characters");
+    Check(read.publisher == "nx2-flow", "no publisher: nx2-flow's name (a forwarder tool takes no empty one)");
+    Check(read.version == "1.0.0-a-very-lo", "a long version: 15 characters");
+    Check(read.icon_bytes == 0, "a picture that isn't a JPEG: left out");
+
+    // the games' programs aren't listed on the shelf; others are
+    Flow::MakeFolders("/switch/nx2-icons");
+    Flow::MakeFolders("/switch/other");
+    Write(Flow::HomeIcon::PathOf(SomeGame()), Pretend(0x3000, 0x1230));
+    Write("/switch/other/other.nro", Pretend(0x3000, 0x1230));
+    const std::vector<Flow::Game> listed = Flow::ScanHomebrew();
+    Check(listed.size() == 1 && listed[0].path == "/switch/other/other.nro", "the shelf: the other program alone");
+    Check(Flow::HomeIcon::PathOf(SomeGame()).find(' ') == std::string::npos, "its path has no space");
+
+    // where its game is
+    const std::string where_id = "0400f00000001000";
+    Check(Flow::HomeIcon::WhereIs(where_id) == -1, "where a game is: not known yet");
+    for (int k : {1, 2, 0}) {
+        Flow::HomeIcon::SetWhere(where_id, k);
+        Check(Flow::HomeIcon::WhereIs(where_id) == k, "where a game is: kept (" + std::to_string(k) + ")");
+    }
+    Flow::HomeIcon::SetWhere(where_id, 7);
+    Flow::HomeIcon::SetWhere("../../evil", 1);
+    Check(Flow::HomeIcon::WhereIs(where_id) == 0 && Flow::HomeIcon::WhereIs("../../evil") == -1, "no other place, and no other file");
+
+    // what nx2-home is started with
+    Check(Flow::HomeIcon::InstallerArgs({"0400f00000001000", "0100f00000002000"}, "sdmc:/a b/m.nro") ==
+              " \"icons=0400f00000001000,0100f00000002000\" \"menu=sdmc:/a b/m.nro\"", "the installer's arguments: two games");
+    Check(Flow::HomeIcon::InstallerArgs({}, "sdmc:/m.nro") == " \"icons=\" \"menu=sdmc:/m.nro\"", "none: only the list");
+
+    // the argument
+    Check(Flow::HomeIcon::Asked("start=0400F00000001000") == "0400f00000001000", "start=<id>, in lower case");
+    for (const char* bad : {"", "start=", "start=0400f0000000100", "start=0400f00000001000 ", "start=../nx2-flow.nro1", "menu=0400f00000001000",
+                            "xstart=0400f00000001000"}) {
+        Check(Flow::HomeIcon::Asked(bad).empty(), std::string{"not taken: "} + bad);
+    }
+
+    std::filesystem::remove_all(card);
+    std::printf("%d checked, %d failed\n", g_checked, g_failed);
+    return g_failed ? 1 : 0;
+}

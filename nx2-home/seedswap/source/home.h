@@ -46,6 +46,8 @@ typedef struct {
 
 bool home_where_ready(HomeWhere where, int64_t *free_bytes, char *err, size_t errn);
 const char *home_where_name(HomeWhere where);
+bool home_patches_ready(char *err, size_t errn);
+void home_prefer_donor(uint64_t id);
 bool home_check(const char *base_path, const char *update_path, const char *keys_path, const HomeTarget *t,
                 HomeInstall *out, char *err, size_t errn);
 bool home_install(const char *base_path, const char *update_path, const char *keys_path, const HomeTarget *t,

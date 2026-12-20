@@ -1227,6 +1227,10 @@ std::vector<Game> ScanHomebrewIn(const std::string& in, int depth) {
             Lower(name) == "nxflow.nro") {
             return;
         }
+        // (the games' icons for the HOME menu, homeicon.h: the games themselves are on the shelf)
+        if (path.rfind("/switch/nx2-icons/", 0) == 0) {
+            return;
+        }
         Game g;
         g.form = Game::Form::Homebrew;
         g.path = path;
