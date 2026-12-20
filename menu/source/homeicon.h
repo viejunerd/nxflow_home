@@ -40,11 +40,28 @@ bool Create(const Game& game, bool& had_icon, std::string& why);
 int WhereIs(const std::string& id);
 void SetWhere(const std::string& id, int where);
 
+/// The place its icon on HOME shows (the same numbers; 3: none drawn; -1: not known, an icon made before places were drawn),
+/// as nx2-home wrote it in <title id>.badge when it put the icon there.
+int BadgeOf(const std::string& id);
+/// A place's name, as said to the player.
+const char* PlaceName(int where);
+
+/// An icon on HOME whose game has moved since: its picture shows the old place.
+struct Moved {
+    std::string id, name;
+    int from{}, to{};
+};
+/// Those not put off by Later.
+std::vector<Moved> MovedGames();
+/// Not asked again about these, until their games move once more.
+void Later(const std::vector<Moved>& moved);
+
 /// The program that puts them on the HOME menu, written on the card when it isn't there or is another build's.
 inline constexpr const char* kInstaller = "/nx2-flow/nx2-home.nro";
 bool WriteInstaller(std::string& why);
 /// Its arguments: the games it is to put there (none: it only lists those made), and `menu`, the program to come back to.
-std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu);
+/// `badges`: whether the icons show where their games are.
+std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu, bool badges = true);
 
 /// The game an argument of this menu asks to start ("start=<id>"): its id, lower case; empty when it isn't that.
 std::string Asked(const std::string& argument);

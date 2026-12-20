@@ -218,6 +218,103 @@ void SetWhere(const std::string& id, int where) {
     }
 }
 
+int BadgeOf(const std::string& id) {
+    if (!IsHex16(id)) {
+        return -1;
+    }
+    char text[16] = {0};
+    std::FILE* f = std::fopen(OnCard(std::string{kFolder} + "/" + id + ".badge").c_str(), "rb");
+    if (!f) {
+        return -1;
+    }
+    const std::size_t n = std::fread(text, 1, sizeof text - 1, f);
+    std::fclose(f);
+    text[n] = '\0';
+    text[std::strcspn(text, "\r\n")] = '\0';
+    for (int k = 0; k < 3; ++k) {
+        if (std::strcmp(text, kPlaces[k]) == 0) {
+            return k;
+        }
+    }
+    return std::strcmp(text, "none") == 0 ? 3 : -1;
+}
+
+const char* PlaceName(int where) {
+    return where == 2 ? "a PC" : where == 1 ? "the USB drive" : "the microSD card";
+}
+
+namespace {
+/// The name its program on the card has (the NACP's first one): the game's, as nx2-flow gave it.
+std::string NameOf(const std::string& id) {
+    std::vector<std::uint8_t> nro;
+    if (std::FILE* f = std::fopen(OnCard(std::string{kFolder} + "/" + id + ".nro").c_str(), "rb")) {
+        std::uint8_t block[1 << 14];
+        for (std::size_t n; nro.size() < (8u << 20) && (n = std::fread(block, 1, sizeof block, f)) > 0;) {
+            nro.insert(nro.end(), block, block + n);
+        }
+        std::fclose(f);
+    }
+    const auto get = [&](std::size_t at, int bytes) {
+        std::uint64_t v = 0;
+        for (int k = 0; k < bytes && at + k < nro.size(); ++k) {
+            v |= static_cast<std::uint64_t>(nro[at + k]) << (8 * k);
+        }
+        return v;
+    };
+    if (nro.size() < 0x80 || std::memcmp(nro.data() + 0x10, "NRO0", 4) != 0) {
+        return id;
+    }
+    const std::size_t aset = get(0x18, 4);
+    if (aset + kAssetHead > nro.size() || std::memcmp(nro.data() + aset, "ASET", 4) != 0) {
+        return id;
+    }
+    const std::uint64_t at = aset + get(aset + 0x18, 8), size = get(aset + 0x20, 8);
+    if (size < 0x200 || at + 0x200 > nro.size()) {
+        return id;
+    }
+    const char* name = reinterpret_cast<const char*>(nro.data() + at);
+    const std::string got(name, strnlen(name, 0x200));
+    return got.empty() ? id : got;
+}
+
+std::string ReadLine(const std::string& path) {
+    char text[64] = {0};
+    if (std::FILE* f = std::fopen(OnCard(path).c_str(), "rb")) {
+        text[std::fread(text, 1, sizeof text - 1, f)] = '\0';
+        std::fclose(f);
+    }
+    text[std::strcspn(text, "\r\n")] = '\0';
+    return text;
+}
+} // namespace
+
+std::vector<Moved> MovedGames() {
+    std::vector<Moved> out;
+    std::vector<std::string> files;
+    ListFolders(kFolder, &files);
+    std::sort(files.begin(), files.end());
+    for (const std::string& file : files) {
+        const std::string id = file.size() == 22 && file.compare(16, 6, ".badge") == 0 ? file.substr(0, 16) : std::string{};
+        const int from = BadgeOf(id), to = WhereIs(id);
+        // (on HOME, its place drawn, and that place not the one its game was last found in)
+        if (from < 0 || from > 2 || to < 0 || to == from || !Exists(std::string{kFolder} + "/" + id + ".ini") ||
+            ReadLine(std::string{kFolder} + "/" + id + ".later") == kPlaces[to]) {
+            continue;
+        }
+        out.push_back({id, NameOf(id), from, to});
+    }
+    return out;
+}
+
+void Later(const std::vector<Moved>& moved) {
+    for (const Moved& m : moved) {
+        if (std::FILE* f = std::fopen(OnCard(std::string{kFolder} + "/" + m.id + ".later").c_str(), "wb")) {
+            std::fprintf(f, "%s\n", kPlaces[m.to]);
+            std::fclose(f);
+        }
+    }
+}
+
 bool WriteInstaller([[maybe_unused]] std::string& why) {
 #if defined(__SWITCH__) && !defined(NX2FLOW_SWITCH1)
     const std::size_t size = static_cast<std::size_t>(kHomePutNroEnd - kHomePutNro);
@@ -262,12 +359,12 @@ bool WriteInstaller([[maybe_unused]] std::string& why) {
 #endif
 }
 
-std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu) {
+std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu, bool badges) {
     std::string args = " \"icons=";
     for (std::size_t k = 0; k < ids.size(); ++k) {
         args += (k ? "," : "") + ids[k];
     }
-    return args + "\" \"menu=" + menu + "\"";
+    return args + "\" \"menu=" + menu + "\"" + (badges ? "" : " \"badges=off\"");
 }
 
 std::string Asked(const std::string& argument) {

@@ -6,6 +6,9 @@
 #include "shortcut.h"
 #include "../../forwarder/nsp/nsp_core.h"
 
+#include "stb_cfg.h"
+#include "vendor/stb_image_write.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +25,140 @@ bool shortcut_id_ok(const char *id) {
 
 static void sc_path(const char *id, const char *ext, char *out, size_t n) {
     snprintf(out, n, SHORTCUT_DIR "/%s%s", id, ext);
+}
+
+static const char *const sc_places[] = {"sd", "usb", "pc", "none"};
+
+// One of sc_places, kept in SHORTCUT_DIR/<id><ext>: its number, or -1.
+static int sc_place_file(const char *id, const char *ext) {
+    char p[96];
+    sc_path(id, ext, p, sizeof(p));
+    char *t = read_text(VFS_SD, p, 64);
+    int at = -1;
+    if (t) {
+        t[strcspn(t, "\r\n")] = 0;
+        for (int k = 0; k < 4 && at < 0; k++)
+            if (!strcmp(t, sc_places[k])) at = k;
+    }
+    free(t);
+    return at;
+}
+
+bool shortcut_badges = true;
+
+// The corner: a rounded square of the place's colour, edged in white, with the place drawn in white. Drawn in a square of 100
+// units, each pixel from 16 samples. 1: the edge or the drawing; 2: the square's colour; 0: none.
+static bool in_box(float x, float y, float x0, float y0, float x1, float y1, float r) {
+    if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+    float cx = x < x0 + r ? x0 + r : x > x1 - r ? x1 - r : x, cy = y < y0 + r ? y0 + r : y > y1 - r ? y1 - r : y;
+    return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+}
+
+static bool in_poly(float x, float y, const float *p, int n) {
+    bool in = false;
+    for (int i = 0, j = n - 1; i < n; j = i++) {
+        float xi = p[2 * i], yi = p[2 * i + 1], xj = p[2 * j], yj = p[2 * j + 1];
+        if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
+    }
+    return in;
+}
+
+static int badge_at(int place, float x, float y) {
+    if (!in_box(x, y, 0, 0, 100, 100, 26)) return 0;
+    if (!in_box(x, y, 6, 6, 94, 94, 21)) return 1;
+    if (place == 0) { // a microSD card: its outline, with the step on its right, and its contacts
+        static const float card[] = {30, 18, 60, 18, 60, 36, 70, 46, 70, 82, 30, 82};
+        if (!in_poly(x, y, card, 6)) return 2;
+        for (int k = 0; k < 4; k++)
+            if (in_box(x, y, 35 + k * 6.5f, 23, 39 + k * 6.5f, 36, 1)) return 2;
+        return 1;
+    }
+    if (place == 1) { // a USB stick: its plug, open, with its two windows, and its body
+        if (in_box(x, y, 30, 40, 70, 84, 9)) return 1;
+        if (in_box(x, y, 36, 14, 64, 42, 3)) {
+            if (in_box(x, y, 41, 19, 59, 42, 1)) return in_box(x, y, 44, 24, 49, 30, 1) || in_box(x, y, 52, 24, 57, 30, 1) ? 1 : 2;
+            return 1;
+        }
+        return 2;
+    }
+    // a PC: its screen and its stand
+    if (in_box(x, y, 16, 22, 84, 68, 7)) return in_box(x, y, 23, 29, 77, 61, 3) ? 2 : 1;
+    if (in_box(x, y, 45, 67, 55, 78, 0) || in_box(x, y, 32, 76, 68, 83, 3)) return 1;
+    return 2;
+}
+
+typedef struct {
+    uint8_t *d;
+    size_t n, cap;
+    bool failed;
+} JpegOut;
+
+static void jpeg_out(void *ctx, void *data, int size) {
+    JpegOut *o = ctx;
+    if (o->failed) return;
+    if (o->n + (size_t)size > o->cap) {
+        size_t cap = (o->n + (size_t)size) * 2;
+        uint8_t *d = realloc(o->d, cap);
+        if (!d) {
+            o->failed = true;
+            return;
+        }
+        o->d = d;
+        o->cap = cap;
+    }
+    memcpy(o->d + o->n, data, (size_t)size);
+    o->n += (size_t)size;
+}
+
+bool shortcut_badge(uint8_t **jpeg, size_t *n, int place) {
+    static const uint8_t colour[3][3] = {{40, 150, 90}, {36, 108, 226}, {124, 78, 206}};
+    int w = 0, h = 0, c = 0;
+    if (place < 0 || place > 2 || !*jpeg || !*n) return false;
+    uint8_t *src = stbi_load_from_memory(*jpeg, (int)*n, &w, &h, &c, 3);
+    if (!src || w < 1 || h < 1) {
+        stbi_image_free(src);
+        return false;
+    }
+    enum { N = 256, B = 84, M = 12 };
+    uint8_t *px = malloc(N * N * 3);
+    if (!px) {
+        stbi_image_free(src);
+        return false;
+    }
+    // (the picture to 256 x 256, the middle of its longer side kept, each pixel the average of what it covers)
+    int side = w < h ? w : h, ox = (w - side) / 2, oy = (h - side) / 2;
+    for (int y = 0; y < N; y++)
+        for (int x = 0; x < N; x++) {
+            int x0 = ox + x * side / N, x1 = ox + (x + 1) * side / N, y0 = oy + y * side / N, y1 = oy + (y + 1) * side / N;
+            if (x1 <= x0) x1 = x0 + 1;
+            if (y1 <= y0) y1 = y0 + 1;
+            unsigned sum[3] = {0}, k = 0;
+            for (int v = y0; v < y1; v++)
+                for (int u = x0; u < x1; u++, k++)
+                    for (int ch = 0; ch < 3; ch++) sum[ch] += src[((size_t)v * w + u) * 3 + ch];
+            for (int ch = 0; ch < 3; ch++) px[(y * N + x) * 3 + ch] = (uint8_t)(sum[ch] / k);
+        }
+    stbi_image_free(src);
+    for (int y = 0; y < B; y++)
+        for (int x = 0; x < B; x++) {
+            float cov[3] = {0};
+            for (int sy = 0; sy < 4; sy++)
+                for (int sx = 0; sx < 4; sx++)
+                    cov[badge_at(place, (x + (sx + 0.5f) / 4) * 100.0f / B, (y + (sy + 0.5f) / 4) * 100.0f / B)] += 1.0f / 16;
+            uint8_t *p = px + ((size_t)(N - M - B + y) * N + (N - M - B + x)) * 3;
+            for (int ch = 0; ch < 3; ch++) p[ch] = (uint8_t)(p[ch] * cov[0] + 255 * cov[1] + colour[place][ch] * cov[2] + 0.5f);
+        }
+    JpegOut o = {0};
+    bool ok = stbi_write_jpg_to_func(jpeg_out, &o, N, N, 3, px, 92) && !o.failed && o.n;
+    free(px);
+    if (!ok) {
+        free(o.d);
+        return false;
+    }
+    free(*jpeg);
+    *jpeg = o.d;
+    *n = o.n;
+    return true;
 }
 
 static uint64_t sc_recorded(const char *id) {
@@ -67,6 +204,10 @@ int shortcut_list(Shortcut **out) {
         s->app = sc_recorded(id);
         if (!s->app) s->app = shortcut_app_id(id, 0, NSP_SW2_PID_MIN, NSP_SW2_PID_MAX); // (its record lost)
         s->on_home = home_is_ours(s->app);
+        s->place = sc_place_file(id, ".from");
+        if (s->place > 2) s->place = -1;
+        s->badge = sc_place_file(id, ".badge");
+        s->moved = s->on_home && shortcut_badges && s->badge >= 0 && s->badge <= 2 && s->place >= 0 && s->place != s->badge;
     }
     free(e);
     if (n > 1) qsort(*out, (size_t)n, sizeof(Shortcut), by_name);
@@ -263,6 +404,22 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
     plat_sd_path(SC_WORK, nsp_fs, sizeof(nsp_fs));
     plat_sd_path(SC_WORK_NPDM, npdm_fs, sizeof(npdm_fs));
     shortcut_icon(s, &icon, &icon_n);
+    int badge = shortcut_badges && s->place >= 0 && s->place <= 2 ? s->place : 3;
+    if (badge < 3 && !shortcut_badge(&icon, &icon_n, badge)) {
+        app_log("icons: %s: its place couldn't be drawn on its picture", s->id);
+        badge = 3;
+    }
+#ifndef __SWITCH__
+    if (icon && getenv("SEEDSWAP_OUT")) { // (the PC's tests: the picture put in the title, to look at)
+        char at[700];
+        snprintf(at, sizeof(at), "%s/icon-%s.jpg", getenv("SEEDSWAP_OUT"), s->id);
+        FILE *f = fopen(at, "wb");
+        if (f) {
+            fwrite(icon, 1, icon_n, f);
+            fclose(f);
+        }
+    }
+#endif
     VfsFile *f = NULL;
     vfs_delete(VFS_SD, SC_WORK_NPDM);
     bool wrote = vfs_create(VFS_SD, SC_WORK_NPDM, (int64_t)npdm_n) == 0 && (f = vfs_open(VFS_SD, SC_WORK_NPDM, true)) != NULL &&
@@ -307,6 +464,14 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
         snprintf(text, sizeof(text), "home=%s\n", hex);
         sc_path(s->id, ".ini", p, sizeof(p));
         if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
+        snprintf(text, sizeof(text), "%s\n", sc_places[badge]);
+        sc_path(s->id, ".badge", p, sizeof(p));
+        if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
+        sc_path(s->id, ".later", p, sizeof(p));
+        vfs_delete(VFS_SD, p);
+        app_log("icons: %s shows %s", s->id, badge < 3 ? sc_places[badge] : "no place");
+        s->badge = badge;
+        s->moved = false;
         s->on_home = true;
         if (before && before != s->app && !home_remove(before, e2, sizeof(e2)))
             app_log("ERROR icons: the earlier title %016llx stays: %s", (unsigned long long)before, e2);
@@ -328,6 +493,8 @@ bool shortcut_take_off(Shortcut *s, char *err, size_t errn) {
     }
     if (!home_remove(s->app, err, errn)) return false;
     sc_path(s->id, ".ini", p, sizeof(p));
+    vfs_delete(VFS_SD, p);
+    sc_path(s->id, ".badge", p, sizeof(p));
     vfs_delete(VFS_SD, p);
     s->app = 0;
     s->on_home = false;

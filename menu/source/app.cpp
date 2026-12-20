@@ -415,7 +415,7 @@ enum SourceRow { kSrcUsb, kSrcNet, kSrcFrom, kSrcUsbSpeed, kSrcPcSpeed, kSrcPcHo
 enum SettingRow { kSetFolder, kSetSource, kSetSources, kSetStart, kSetStart1, kSetLanguage, kSetWhole, kSetShelf, kSetCovers, kSetCases, kSetTheme, kSetDownload, kSetTransfer, kSetCap, kSetRescan, kSetDups, kSetFiles,
                   kSetRenderer, kSetFps, kSetEndless, kSetViews, kSetDump, kSetSounds, kSetMusic, kSetLabels, kSetProgress,
                   kSetOverlayKeys, kSetReturn, kSetLookEdit, kSetCoverForce, kSetCoverMatch, kSetCoverRegion, kSetCoverKind, kSetCoverQuality, kSetCoverBackgrounds, kSetSgdbKey,
-                  kSetRowCount };
+                  kSetHomeBadges, kSetRowCount };
 constexpr int kSetSourceRow = 100; // (a row of USB drive and PC: kSetSourceRow + its SourceRow)
 constexpr int kSetViewRow = 1000;  // (a row of Views: kSetViewRow + its row in ViewsRows)
 // The settings' categories, and where each row is
@@ -460,6 +460,7 @@ constexpr int kSetCatOf[kSetRowCount] = {
     kSetCatCovers,   // kSetCoverQuality
     kSetCatCovers,   // kSetCoverBackgrounds
     kSetCatCovers,   // kSetSgdbKey
+    kSetCatLibrary,  // kSetHomeBadges
 };
 
 // The buttons a combination that opens the game loader's overlay may have: the names menu.cfg's overlay_keys uses (and the
@@ -733,6 +734,49 @@ void App::Start() {
     if (!sources_known) {
         OpenSources(true); // (asked once: where the games are)
     }
+    if (start_wanted.empty()) {
+        AskHomeMoved();
+    }
+}
+
+void App::AskHomeMoved() {
+#ifndef NX2FLOW_SWITCH1
+    if (ask != Ask::None || mode != Mode::Shelf || !home_badges) {
+        return;
+    }
+    const std::vector<HomeIcon::Moved> moved = HomeIcon::MovedGames();
+    if (moved.empty()) {
+        return;
+    }
+    home_moved.clear();
+    std::string text;
+    for (const HomeIcon::Moved& m : moved) {
+        home_moved.push_back(m.id);
+    }
+    if (moved.size() == 1) {
+        const HomeIcon::Moved& m = moved[0];
+        text = m.name + " was moved to another place: from " + HomeIcon::PlaceName(m.from) + " to " + HomeIcon::PlaceName(m.to) +
+               ". Its HOME shortcut will be reinstalled, so that its icon shows where it is now.";
+    } else {
+        text = std::to_string(moved.size()) + " games were moved to another place:";
+        for (std::size_t k = 0; k < moved.size() && k < 4; ++k) {
+            text += std::string{k ? "," : ""} + " " + moved[k].name + " (to " + HomeIcon::PlaceName(moved[k].to) + ")";
+        }
+        text += moved.size() > 4 ? " and " + std::to_string(moved.size() - 4) + " more." : ".";
+        text += " Their HOME shortcuts will be reinstalled, so that their icons show where they are now.";
+    }
+    PutQuestion(Ask::HomeMoved, moved.size() == 1 ? "A game was moved" : "Some games were moved", text, "Reinstall", "Later");
+#endif
+}
+
+Request App::ReinstallMoved() {
+    std::string why;
+    if (!HomeIcon::WriteInstaller(why)) {
+        Notice("HOME icons can't be installed: " + why, true);
+        return {};
+    }
+    const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
+    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(home_moved, menu, home_badges)};
 }
 
 void App::NoteCard(bool ask) {
@@ -802,6 +846,7 @@ void App::LoadSettings() {
     // (the sources turned on: one in use from before is on)
     sources_known = !Value(cfg, "usb").empty() || !Value(cfg, "network").empty();
     use_usb = Value(cfg, "usb") == "on" || source_usb;
+    home_badges = Value(cfg, "home_badges") != "off";
     use_net = Value(cfg, "network") == "on" || source_pc;
     whole_romfs = Value(cfg, "whole") != "off";
     renderer = Value(cfg, "renderer");
@@ -855,6 +900,7 @@ void App::SaveSettings() {
     cfg["pc_host"] = pc_host;
     if (sources_known) {
         cfg["usb"] = use_usb ? "on" : "off";
+        cfg["home_badges"] = home_badges ? "on" : "off";
         cfg["network"] = use_net ? "on" : "off";
     }
     cfg["whole"] = whole_romfs ? "on" : "off";
@@ -3483,7 +3529,7 @@ Request App::HomeIcons(const Game* only) {
         return {};
     }
     const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
-    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(ids, menu)};
+    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(ids, menu, home_badges)};
 }
 
 Request App::StartGame(Game& game) {
@@ -4900,6 +4946,13 @@ Request App::UpdateAsk(const Input& in) {
         if (ask == Ask::Dump) {
             Extract::CardDone();
         }
+        if (ask == Ask::HomeMoved) { // (not asked again until they move once more)
+            std::vector<HomeIcon::Moved> later;
+            for (const std::string& id : home_moved) {
+                later.push_back({id, {}, 0, HomeIcon::WhereIs(id)});
+            }
+            HomeIcon::Later(later);
+        }
         ask = Ask::None;
         pending_launch = {};
         return {};
@@ -5196,6 +5249,8 @@ Request App::UpdateAsk(const Input& in) {
     case Ask::UseLoaderSaves:
         UseLoaderSaves();
         break;
+    case Ask::HomeMoved:
+        return ReinstallMoved();
     case Ask::HostSure:
         if (game) {
             host_answered = game->id;
@@ -7347,11 +7402,20 @@ std::vector<App::Row> App::SettingsRows() {
                         "/nx2-flow/menu.cfg. A to type it; empty takes it out.",
                         false});
     }
+    rows.push_back({"Place on HOME icons", home_badges ? "On" : "Off",
+                    "A game's icon on the HOME menu shows where the game is, in a corner of its picture: the microSD card, a USB "
+                    "drive or a PC. Icons already on HOME change when they are put there again (Library, HOME icons of all games).",
+                    true});
     // (pushed in SettingRow's order: each its id and its category; Games from and USB drive and PC give way to the rows of
     // the sources, in their own category)
     std::vector<Row> out;
     for (std::size_t k = 0; k < rows.size() && k < static_cast<std::size_t>(kSetRowCount); ++k) {
         const int id = static_cast<int>(k);
+#ifdef NX2FLOW_SWITCH1
+        if (id == kSetHomeBadges) {
+            continue; // (no HOME icons on a Switch 1)
+        }
+#endif
         if (id == kSetSource || id == kSetSources || id == kSetViews || (id == kSetReturn && plugins.empty())) {
             continue; // (the way back after plugins: only with a plugin on the card)
         }
@@ -7530,6 +7594,10 @@ void App::ChangeSetting(int row, int dir, bool press) {
         settings_changed = true;
         return;
     }
+    case kSetHomeBadges:
+        home_badges = !home_badges;
+        settings_changed = true;
+        return;
     case kSetSgdbKey:
         if (press) {
             Covers::Options co = Covers::GetOptions();

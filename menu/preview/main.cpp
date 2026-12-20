@@ -1148,6 +1148,85 @@ int HomeIcons(const std::string& card, const std::string& out) {
         std::filesystem::remove(from, ec);
         std::filesystem::remove(icon_from, ec);
     }
+    {
+        // a game moved since its icon was put on HOME: asked as nx2-flow opens, put off, asked again after one more move
+        const std::string dir = card + "/switch/nx2-icons/", m = "0400f00000021000";
+        std::filesystem::create_directories(dir, ec);
+        Flow::Game g;
+        g.form = Flow::Game::Form::Nup;
+        g.id = m;
+        g.title_id = 0x0400f00000021000ull;
+        g.title = "Mossy Circuit";
+        std::vector<std::uint8_t> base(0x200, 0);
+        std::memcpy(base.data() + 0x10, "NRO0", 4);
+        base[0x19] = 0x02;
+        std::memcpy(base.data() + 0x100, "NX2FLOW-HOME-ID:", 16);
+        std::string why;
+        const std::vector<std::uint8_t> nro = Flow::HomeIcon::Make(base, g, {}, why);
+        write(dir + m + ".nro", std::string(nro.begin(), nro.end()));
+        write(dir + m + ".ini", "home=0400f12345678000\n");
+        write(dir + m + ".badge", "usb\n");
+        write(dir + m + ".from", "sd\n");
+        const std::string was = [&] {
+            std::string t;
+            if (std::FILE* f = std::fopen(cfg.c_str(), "rb")) {
+                for (int c; (c = std::fgetc(f)) != EOF;) {
+                    t += static_cast<char>(c);
+                }
+                std::fclose(f);
+            }
+            return t;
+        }();
+        write(cfg, "source=sd\nusb=on\nstart=loader\nstart_switch=loader\n");
+        const auto open = [&](Run& run) {
+            run.out = out;
+            run.app.Start();
+            run.Press({}, 30);
+        };
+        {
+            Run run;
+            open(run);
+            check(run.app.Asking(), "moved: asked as nx2-flow opens");
+            run.Shot("homeicon-7-moved");
+            run.Press(Key('b'), 30);
+            check(!run.app.Asking() && std::filesystem::exists(dir + m + ".later"), "Later: put off");
+        }
+        {
+            Run run;
+            open(run);
+            check(!run.app.Asking(), "put off: not asked the next time");
+        }
+        write(dir + m + ".from", "pc\n");
+        {
+            Run run;
+            open(run);
+            check(run.app.Asking(), "moved once more: asked again");
+            const Flow::Request r = run.app.Update(Key('a'), 1.0f / 60);
+            check(!run.app.Asking() && r.kind == Flow::Request::Kind::None, "A: put there again (the PC's build has no installer: said)");
+        }
+        write(dir + "0400f00000011000.nro", std::string(nro.begin(), nro.end()));
+        write(dir + "0400f00000011000.ini", "home=0400f12345679000\n");
+        write(dir + "0400f00000011000.badge", "sd\n");
+        write(dir + "0400f00000011000.from", "usb\n");
+        {
+            Run run;
+            open(run);
+            check(run.app.Asking(), "two moved: asked once");
+            run.Shot("homeicon-8-two-moved");
+        }
+        write(cfg, "source=sd\nusb=on\nhome_badges=off\nstart=loader\nstart_switch=loader\n");
+        {
+            Run run;
+            open(run);
+            check(!run.app.Asking(), "no place on the icons: not asked");
+        }
+        write(cfg, was);
+        for (const std::string& id : {m, std::string{"0400f00000011000"}}) {
+            for (const char* ext : {".nro", ".ini", ".badge", ".from", ".later"}) {
+                std::filesystem::remove(dir + id + ext, ec);
+            }
+        }
+    }
     std::filesystem::remove(views, ec);
     std::printf("home icons: %d failed\n", failed);
     return failed;

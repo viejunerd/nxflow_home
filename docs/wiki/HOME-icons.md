@@ -46,6 +46,22 @@ stays as you had it.
 - Moved the game to the SD card, or from it to the drive? The icon looks in the other places too, and remembers where it found it.
 - What is asked as the game starts from the shelf is asked from the icon too: on a slow drive, its warning.
 
+## Where the game is, on its icon
+
+![Icons with the place of their games](../screenshots/home-badges.jpg)
+
+Each icon shows in its corner where its game is: the **microSD card**, a **USB drive** or a **PC**. To leave it out, turn
+**Settings > Library > Place on HOME icons** off; icons already on HOME change when they are put there again.
+
+Moved a game since its icon was put there? It still opens: the icon looks for it in the other places. But the picture on HOME is
+the one it was installed with, so the next time nx2-flow opens it says so:
+
+![A game was moved](../screenshots/moved.jpg)
+
+**A** reinstalls its HOME shortcut with the place it is in now (one confirmation more in the installer); **B** leaves it as it is,
+and it isn't asked again until the game moves once more. In **HOME icons of all games**, such an icon says *Moved*: **A**
+reinstalls it there too.
+
 ## Good to know
 
 - kaiHEN has to be running: after the console is turned off, start it again before opening an icon. If one doesn't open then, open

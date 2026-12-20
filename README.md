@@ -13,7 +13,7 @@ here, and [its own README](docs/nx2-flow.md) explains it.
 
 **Fully working:** making the icon, the HOME menu and starting the game from it,
 on a Switch 2 with firmware 23.0.1 and kaiHEN. It is new and has been tried on
-one console only.
+one console only; the place on the icons (`0.9.1-home.2`) not on a console yet.
 
 > [!CAUTION]
 > **Use it at your own risk.** An icon is a title that isn't Nintendo's,
@@ -37,6 +37,11 @@ The whole of it on video, with each button: [in English](https://github.com/viej
 | ![The shelf](docs/screenshots/shelf.jpg) **The shelf**: **X** on a game opens its options | ![HOME icon](docs/screenshots/home-icon.jpg) **Library → HOME icon**, and the same for all your games |
 | ![Choose a Switch 2 game](docs/screenshots/choose-game.jpg) **You choose the Switch 2 game** the icon takes its permissions from | ![Confirm](docs/screenshots/confirm.jpg) **It says what it is going to do**, and asks first |
 | ![On the HOME menu](docs/screenshots/done.jpg) **On the HOME menu** | ![USB drive](docs/screenshots/usb-drive.jpg) **Games on an external drive** too |
+| ![A game was moved](docs/screenshots/moved.jpg) **A game was moved**: its shortcut is reinstalled | ![Moved, in the list](docs/screenshots/moved-list.jpg) **HOME icons of all games** says which moved |
+
+**Where each game is, on its icon** (`0.9.1-home.2`): the microSD card, a USB drive or a PC.
+
+![Icons with the place of their games](docs/screenshots/home-badges.jpg)
 
 <sub>These are drawn on a computer by the app's own code, not captured on a
 console. The games are made up, and the HOME menu in the animation is a drawing.</sub>
@@ -54,6 +59,10 @@ What is not in nx2-flow:
 - **Games on an external USB drive**, or on a PC. The icon remembers where its
   game is and reads it by itself, whatever the shelf is showing; it waits for a
   drive that is slow to start, and finds a game you moved to the card, or back.
+- **Where the game is, on its icon**: a microSD card, a USB drive or a PC in
+  its corner. Moved a game? nx2-flow says so the next time it opens, and
+  reinstalls its HOME shortcut so that the icon shows where it is now. It can be
+  turned off in *Settings → Library → Place on HOME icons*.
 - **Straight into the game**: the icon opens nx2-flow, which starts the game
   with the options, mods and saves it has there. Change them, or the file, and
   the icon still works.
@@ -73,7 +82,7 @@ What is not in nx2-flow:
 ## Install
 
 1. From the [latest release](https://github.com/viejunerd/nxflow_home/releases/latest),
-   unzip `nxflow-home-0.9.1-home.1.zip` to the root of your SD card. If you have
+   unzip `nxflow-home-<version>.zip` to the root of your SD card. If you have
    nx2-flow already, let it replace its files: your games, saves and settings
    stay as they are.
 2. Start kaiHEN, hold **R** while you open a Switch 2 game, and open
@@ -104,6 +113,8 @@ whenever you open the icon.
 
 - **An icon doesn't open after the console was turned off**: start kaiHEN first.
   If it still doesn't, open *HOME icons of all games* once and try again.
+- **"A game was moved"**: **A** reinstalls its shortcut so that the icon shows
+  where the game is now. **B** leaves it; the icon still opens the game.
 - **"The icon's game wasn't found"**: plug the drive in, or check that the game
   is still on the card.
 - **Anything else**: open an issue with the message and

@@ -13,9 +13,17 @@ typedef struct {
     char publisher[128];
     char version[16];
     uint64_t app;
+    int place;   // where its game is, as nx2-flow found it last (SHORTCUT_DIR/<id>.from): 0 the SD card, 1 a USB drive, 2 a PC; -1
+    int badge;   // the place its icon on HOME shows (<id>.badge, written here): the same, 3 none; -1 not known
     bool on_home;
+    bool moved;  // on HOME with a place shown, and its game elsewhere now
     bool ticked;
 } Shortcut;
+
+// Whether the icons show where their games are, in a corner of their picture ("badges=off": not).
+extern bool shortcut_badges;
+// The icon's picture with that corner drawn on it, as a JPEG of 256 x 256: false when it can't be read (left as it was).
+bool shortcut_badge(uint8_t **jpeg, size_t *n, int place);
 
 int shortcut_list(Shortcut **out);
 bool shortcut_icon(const Shortcut *s, uint8_t **out, size_t *n);

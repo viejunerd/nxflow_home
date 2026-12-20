@@ -171,6 +171,37 @@ int main(int argc, char** argv) {
     Flow::HomeIcon::SetWhere("../../evil", 1);
     Check(Flow::HomeIcon::WhereIs(where_id) == 0 && Flow::HomeIcon::WhereIs("../../evil") == -1, "no other place, and no other file");
 
+    // the place drawn on the icon, and a game moved since
+    {
+        const std::string id = SomeGame().id, at = std::string{Flow::HomeIcon::kFolder} + "/" + id;
+        std::string why;
+        Write(at + ".nro", Flow::HomeIcon::Make(Pretend(0x400, 0x200), SomeGame(), {}, why));
+        Check(Flow::HomeIcon::BadgeOf(id) == -1, "no place drawn yet: not known");
+        Write(at + ".badge", Bytes{'u', 's', 'b', '\n'});
+        Flow::HomeIcon::SetWhere(id, 0);
+        Check(Flow::HomeIcon::BadgeOf(id) == 1, "the place drawn: read");
+        Check(Flow::HomeIcon::MovedGames().empty(), "not on HOME: not moved");
+        Write(at + ".ini", Bytes{'h', 'o', 'm', 'e', '\n'});
+        const auto moved = Flow::HomeIcon::MovedGames();
+        Check(moved.size() == 1 && moved[0].id == id && moved[0].from == 1 && moved[0].to == 0 && moved[0].name == SomeGame().title,
+              "on HOME, its game moved from the drive to the card: listed, with its name");
+        Flow::HomeIcon::Later(moved);
+        Check(Flow::HomeIcon::MovedGames().empty(), "Later: not asked again");
+        Flow::HomeIcon::SetWhere(id, 2);
+        Check(Flow::HomeIcon::MovedGames().size() == 1, "moved once more: asked again");
+        Write(at + ".badge", Bytes{'p', 'c', '\n'});
+        Check(Flow::HomeIcon::MovedGames().empty(), "put there again, where it is: not moved");
+        Write(at + ".badge", Bytes{'n', 'o', 'n', 'e', '\n'});
+        Flow::HomeIcon::SetWhere(id, 1);
+        Check(Flow::HomeIcon::BadgeOf(id) == 3 && Flow::HomeIcon::MovedGames().empty(), "no place drawn: never moved");
+        for (const char* ext : {".nro", ".badge", ".ini", ".later", ".from"}) {
+            std::remove(Flow::OnCard(at + ext).c_str());
+        }
+        Check(Flow::HomeIcon::InstallerArgs({id}, "sdmc:/m.nro", false).find("\"badges=off\"") != std::string::npos &&
+                  Flow::HomeIcon::InstallerArgs({id}, "sdmc:/m.nro").find("badges") == std::string::npos,
+              "the place off: said to nx2-home");
+    }
+
     // what nx2-home is started with
     Check(Flow::HomeIcon::InstallerArgs({"0400f00000001000", "0100f00000002000"}, "sdmc:/a b/m.nro") ==
               " \"icons=0400f00000001000,0100f00000002000\" \"menu=sdmc:/a b/m.nro\"", "the installer's arguments: two games");

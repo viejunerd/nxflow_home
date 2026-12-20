@@ -129,13 +129,14 @@ static void draw_list(void) {
         Rect pic = {r.x + 58, r.y + 6, 54, 54};
         if (S.pic[i].px) gfx_image(&S.pic[i], pic, 10, 255);
         else gfx_round(pic, 10, C_LINE);
-        int tx = pic.x + 70, tw = LIST_W - 70 - 58 - 130;
+        int tx = pic.x + 70, tw = LIST_W - 70 - 58 - (s->moved ? 210 : 130);
         gfx_text_ellipsis(FONT_BODY_BOLD, tx, r.y + 9, tw, C_TEXT, s->name);
         gfx_text_ellipsis(FONT_SMALL, tx, r.y + 36, tw, C_DIM, s->publisher);
-        if (s->on_home) {
-            int w = gfx_text_width(FONT_SMALL, "On HOME") + 22;
-            gfx_round((Rect){r.x + r.w - w - 14, r.y + 19, w, 28}, 14, C_ACCENT);
-            gfx_text(FONT_SMALL, r.x + r.w - w - 3, r.y + 21, C_ON_ACCENT, "On HOME");
+        if (s->on_home) { // (moved: its game is elsewhere now, and A puts it there again with the place it is in)
+            const char *chip = s->moved ? "Moved: A reinstalls" : "On HOME";
+            int w = gfx_text_width(FONT_SMALL, chip) + 22;
+            gfx_round((Rect){r.x + r.w - w - 14, r.y + 19, w, 28}, 14, s->moved ? C_WARN : C_ACCENT);
+            gfx_text(FONT_SMALL, r.x + r.w - w - 3, r.y + 21, C_ON_ACCENT, chip);
         }
     }
     if (S.count > ROWS) {

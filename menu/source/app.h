@@ -141,7 +141,7 @@ private:
                      Enlarge, UseLoaderSaves, DeleteDups, DeleteMarked, DeleteMarkedSure, Bits, BitsSure, Services, Dump, Exit, ProgressOff, LeftGame,
                      DeleteFile, DeleteFileSure, Cut, Join, UsbSpeed, OverlaySure,
                      RestoreBackup, DeleteBackup, RestoreAside, NoCompat, StandInOn, StandInOff, DeleteNro, UngroupFolder,
-                     HostSure, OldSaves, UseLayeredSaves };
+                     HostSure, OldSaves, UseLayeredSaves, HomeMoved };
 
     struct Row {
         std::string label;
@@ -199,6 +199,9 @@ private:
     bool LookElsewhere(float dt);
     /// A source read for an icon's game alone: the one chosen in the settings stays the settings'.
     void BorrowSource(int which);
+    /// The HOME icons whose games moved since they were put there: asked as nx2-flow opens, and put there again.
+    void AskHomeMoved();
+    Request ReinstallMoved();
     void GiveSourceBack();
     /// The programs for the HOME menu of this game (null: of every game), then nx2-home, which puts them there (homeicon.h).
     Request HomeIcons(const Game* only);
@@ -463,6 +466,8 @@ private:
     // Which sources are turned on (menu.cfg's usb and network): the others are passed over by Games from. The SD card is
     // always on. sources_known: menu.cfg says (else the menu asks, as it starts).
     bool use_usb{}, use_net{}, sources_known{}, sources_welcome{};
+    bool home_badges{true}; // (the HOME icons show where their games are)
+    std::vector<std::string> home_moved; // (the ids AskHomeMoved asked about)
     int sources_cursor{};
     bool SourceOn(int which) const { return which == 0 || (which == 1 ? use_usb : use_net); }
     /// The next source turned on, either way (R in the settings, the shelf's source button); said when there is none.
