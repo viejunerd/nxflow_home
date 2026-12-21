@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "library.h"
+#include "lang.h" // (last: its _() is a macro)
 
 #ifdef __SWITCH__
 // The stand-in's NRO, built in (menu/standin, source/standin_nro.S)
@@ -67,7 +68,7 @@ bool WriteFile(const std::string& to, const std::vector<unsigned char>& bytes, s
     }
     if (!ok || SizeOf(fresh) != static_cast<long long>(bytes.size())) {
         std::remove(OnCard(fresh).c_str());
-        why = "Couldn't write " + fresh + " (is the card full?)";
+        why = _("Couldn't write ") + fresh + _(" (is the card full?)");
         return false;
     }
     // (renaming over a file isn't taken everywhere: the old one is moved aside first, and put back if the new one won't go)
@@ -79,7 +80,7 @@ bool WriteFile(const std::string& to, const std::vector<unsigned char>& bytes, s
             std::rename(OnCard(old).c_str(), OnCard(to).c_str());
         }
         std::remove(OnCard(fresh).c_str());
-        why = "Couldn't put " + fresh + " in place of " + to;
+        why = _("Couldn't put ") + fresh + _(" in place of ") + to;
         return false;
     }
     std::remove(OnCard(old).c_str());
@@ -106,7 +107,7 @@ bool ReadFile(const std::string& from, std::vector<unsigned char>& bytes) {
 bool CopyFile(const std::string& from, const std::string& to, std::string& why) {
     std::vector<unsigned char> bytes;
     if (!ReadFile(from, bytes) || bytes.empty()) {
-        why = "Couldn't read " + from;
+        why = _("Couldn't read ") + from;
         return false;
     }
     return WriteFile(to, bytes, why);
@@ -125,19 +126,19 @@ bool Installed() {
 bool Install(std::string& why) {
     const std::vector<unsigned char> standin = Built();
     if (standin.empty()) {
-        why = "This build of nx2-flow doesn't have the stand-in in it";
+        why = _("This build of nx2-flow doesn't have the stand-in in it");
         return false;
     }
     if (IsStandIn(kMenu)) {
         // (there already: the homebrew menu must be kept, and this build's stand-in goes over the one there)
         if (!IsNro(kRealMenu)) {
-            why = std::string{"The homebrew menu isn't in "} + kRealMenu + ": put it back as sdmc:/hbmenu.nro first";
+            why = std::string{_("The homebrew menu isn't in ")} + kRealMenu + _(": put it back as sdmc:/hbmenu.nro first");
             return false;
         }
         return WriteFile(kMenu, standin, why);
     }
     if (!IsNro(kMenu)) {
-        why = "No homebrew menu at sdmc:/hbmenu.nro";
+        why = _("No homebrew menu at sdmc:/hbmenu.nro");
         return false;
     }
     MakeFolders(kHome);
@@ -145,7 +146,7 @@ bool Install(std::string& why) {
         return false;
     }
     if (SizeOf(kRealMenu) != SizeOf(kMenu) || !IsNro(kRealMenu)) {
-        why = std::string{"The copy in "} + kRealMenu + " isn't whole";
+        why = std::string{_("The copy in ")} + kRealMenu + _(" isn't whole");
         return false;
     }
     if (!WriteFile(kMenu, standin, why)) {
@@ -158,18 +159,18 @@ bool Install(std::string& why) {
 
 bool Remove(std::string& why) {
     if (!IsStandIn(kMenu)) {
-        why = "sdmc:/hbmenu.nro isn't the stand-in: nothing to take away";
+        why = _("sdmc:/hbmenu.nro isn't the stand-in: nothing to take away");
         return false;
     }
     if (!IsNro(kRealMenu)) {
-        why = std::string{"The homebrew menu isn't in "} + kRealMenu + ": copy one to sdmc:/hbmenu.nro from a computer";
+        why = std::string{_("The homebrew menu isn't in ")} + kRealMenu + _(": copy one to sdmc:/hbmenu.nro from a computer");
         return false;
     }
     if (!CopyFile(kRealMenu, kMenu, why)) {
         return false;
     }
     if (!IsNro(kMenu) || IsStandIn(kMenu)) {
-        why = "The homebrew menu didn't go back as sdmc:/hbmenu.nro";
+        why = _("The homebrew menu didn't go back as sdmc:/hbmenu.nro");
         return false;
     }
     std::remove(OnCard(kRealMenu).c_str());

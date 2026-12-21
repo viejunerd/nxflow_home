@@ -543,6 +543,31 @@ public:
         return PixelFont::kFontRows[cp ? cp - 32 : PixelFont::kFontCount - 1];
     }
 
+    /// A letter of the pixel font in 11 rows, the 2 over its own for a capital's accent: the plain letter with the mark a
+    /// Latin-1 letter has over it (grave, acute, circumflex, tilde, dots, ring), and Spanish's turned ? and !.
+    static void PixelCell(u32 cp, unsigned char cell[PixelFont::kFontH + 2]) {
+        std::memset(cell, 0, PixelFont::kFontH + 2);
+        if (cp == 0xA1 || cp == 0xBF) { // (the dot at a small letter's top, the rest hanging under it)
+            static const unsigned char kTurned[2][PixelFont::kFontH] = {{0x00, 0x00, 0x04, 0x00, 0x04, 0x04, 0x04, 0x04, 0x04},
+                                                                         {0x00, 0x00, 0x04, 0x00, 0x04, 0x08, 0x10, 0x11, 0x0e}};
+            std::memcpy(cell + 2, kTurned[cp == 0xBF], PixelFont::kFontH);
+            return;
+        }
+        std::memcpy(cell + 2, PixelRows(cp), PixelFont::kFontH);
+        static const char* const kMarks = "GACTDR--GACDGACD-TGACTD--GACDA-D";
+        if (cp < 0xC0 || cp > 0xFF || cp == 0xDF || kMarks[(cp - 0xC0) % 32] == '-') {
+            return;
+        }
+        static const char* const kKinds = "GACTDR";
+        static const unsigned char kMark[6][2] = {{0x08, 0x04}, {0x02, 0x04}, {0x04, 0x0a}, {0x0d, 0x16}, {0x0a, 0x00}, {0x04, 0x0a}};
+        const unsigned char* mark = kMark[std::strchr(kKinds, kMarks[(cp - 0xC0) % 32]) - kKinds];
+        if (cp < 0xE0) { // (a capital: the mark over the letter's own rows)
+            cell[0] = mark[0], cell[1] = mark[1];
+        } else { // (a small letter's top rows are free, but for the i's dot, taken off)
+            cell[2] = mark[0], cell[3] = mark[1];
+        }
+    }
+
     /// The shelf's text heavier (a style's look: each letter drawn twice, a pixel apart), and a shadow under it (its colour;
     /// 0 none), as the user's look of a style asks: only while the shelf is drawn.
     bool bold = false;
@@ -571,9 +596,10 @@ public:
         if (Pixelled(size)) {
             const int sc = PixelScale(size);
             while (i < text.size()) {
-                const unsigned char* rows = PixelRows(DecodeUtf8(text, i));
-                const int top = baseline - 7 * sc; // (7 rows above the line, 2 for what hangs under it)
-                for (int row = 0; row < PixelFont::kFontH; ++row) {
+                unsigned char rows[PixelFont::kFontH + 2];
+                PixelCell(DecodeUtf8(text, i), rows);
+                const int top = baseline - 9 * sc; // (7 rows above the line, 2 for what hangs under it, 2 over them for accents)
+                for (int row = 0; row < PixelFont::kFontH + 2; ++row) {
                     for (int col = 0; col < PixelFont::kFontW; ++col) {
                         if (rows[row] & (0x10 >> col)) {
                             canvas.FillRect(pen + col * sc, top + row * sc, sc, sc, color);

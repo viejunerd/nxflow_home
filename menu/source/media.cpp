@@ -30,6 +30,8 @@ extern "C" {
 }
 #endif
 
+#include "lang.h" // (last: its _() is a macro)
+
 namespace Media {
 
 using namespace Flow;
@@ -176,11 +178,11 @@ struct Reader {
     bool Open(const std::string& path, bool with_audio, int threads, std::string& why) {
         const std::string url = "file:" + OnCard(path);
         if (avformat_open_input(&fmt, url.c_str(), nullptr, nullptr) < 0) {
-            why = "it could not be opened";
+            why = _("it could not be opened");
             return false;
         }
         if (avformat_find_stream_info(fmt, nullptr) < 0) {
-            why = "it could not be read";
+            why = _("it could not be read");
             return false;
         }
         start = fmt->start_time != AV_NOPTS_VALUE ? fmt->start_time / static_cast<double>(AV_TIME_BASE) : 0.0;
@@ -188,7 +190,7 @@ struct Reader {
         const AVCodec* vc = nullptr;
         vi = av_find_best_stream(fmt, AVMEDIA_TYPE_VIDEO, -1, -1, &vc, 0);
         if (vi < 0 || !vc) {
-            why = vi == AVERROR_DECODER_NOT_FOUND ? "its video's codec isn't one this player has" : "it has no video";
+            why = vi == AVERROR_DECODER_NOT_FOUND ? _("its video's codec isn't one this player has") : _("it has no video");
             return false;
         }
         video = avcodec_alloc_context3(vc);
@@ -197,7 +199,7 @@ struct Reader {
         video->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
         video->get_format = SoftwareFormat;
         if (avcodec_open2(video, vc, nullptr) < 0) {
-            why = std::string{"its video ("} + vc->name + ") could not be decoded";
+            why = std::string{_("its video (")} + vc->name + _(") could not be decoded");
             return false;
         }
         const AVRational sar = av_guess_sample_aspect_ratio(fmt, fmt->streams[vi], nullptr);

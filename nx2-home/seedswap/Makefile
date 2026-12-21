@@ -24,7 +24,7 @@ all: $(TARGET).nro
 $(BUILD):
 	mkdir -p $@
 
-SOURCES := main ui model util gfx nsp plat_switch font_data compat_game crypto dlcpkg dumpcheck users aoc dlc_game ncz pkg stage fixes compat_words convert mods hosts klfs home home_prebuild vfs_split wb nup nupkg titleinfo stand nup_stream shortcut shortcut_ui
+SOURCES := main ui model util gfx nsp plat_switch font_data compat_game crypto dlcpkg dumpcheck users aoc dlc_game ncz pkg stage fixes compat_words convert mods hosts klfs home home_prebuild vfs_split wb nup nupkg titleinfo stand nup_stream shortcut shortcut_ui tr
 FORWARDER := nsp_core lz4_min sha256
 # (compat/nsofile.c has functions of the same names)
 FORWARDER_NAMES := $(foreach f,init update final oneshot,-Dsha256_$(f)=fwd_sha256_$(f))

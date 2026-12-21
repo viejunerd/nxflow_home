@@ -7,6 +7,7 @@
 #include <cstring>
 #include <limits>
 #include <sys/stat.h>
+#include "lang.h" // (last: its _() is a macro)
 
 namespace Nup {
 namespace {
@@ -217,8 +218,8 @@ std::string FormatBytes(std::uint64_t bytes) {
 HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn_bytes) {
     HealthReport r;
     if (parts.empty()) {
-        MarkError(r, "No container files", "No container files were given to inspect.",
-                  "Rescan the games folder from Settings.");
+        MarkError(r, _("No container files"), _("No container files were given to inspect."),
+                  _("Rescan the games folder from Settings."));
         return r;
     }
 
@@ -229,16 +230,16 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
     for (std::size_t k = 0; k < parts.size(); ++k) {
         struct stat st{};
         if (parts[k].path.empty() || stat(parts[k].path.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) {
-            const std::string label = parts.size() > 1 ? "Part " + std::to_string(k + 1) : "The NUP file";
-            MarkError(r, label + " cannot be opened",
-                      label + " is missing or unreadable on the SD card.",
-                      "Check that all files of this container are present on the SD card, or transfer it again.");
+            const std::string label = parts.size() > 1 ? _("Part ") + std::to_string(k + 1) : _("The NUP file");
+            MarkError(r, label + _(" cannot be opened"),
+                      label + _(" is missing or unreadable on the SD card."),
+                      _("Check that all files of this container are present on the SD card, or transfer it again."));
             return r;
         }
         const u64 sz = st.st_size > 0 ? static_cast<u64>(st.st_size) : 0ull;
         if (offset > std::numeric_limits<u64>::max() - sz) {
-            MarkError(r, "Container size overflows", "Combined part sizes exceed 64-bit range.",
-                      "Verify the container files on the SD card.");
+            MarkError(r, _("Container size overflows"), _("Combined part sizes exceed 64-bit range."),
+                      _("Verify the container files on the SD card."));
             return r;
         }
         live.push_back({parts[k].path, offset, sz});
@@ -250,8 +251,8 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
 
     if (live.size() > 1) {
         if (live[0].size == 0) {
-            MarkError(r, "Part 1 is empty", "The first split part is 0 bytes.",
-                      "Re-split or re-transfer the container.");
+            MarkError(r, _("Part 1 is empty"), _("The first split part is 0 bytes."),
+                      _("Re-split or re-transfer the container."));
             return r;
         }
         for (std::size_t k = 1; k + 1 < live.size(); ++k) {
@@ -267,15 +268,15 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
     // 2. Superblock (0x80 bytes at offset 0).
     u8 head[kSuperblockSize];
     if (r.total_size < kSuperblockSize || !reader.ReadAt(0, head, sizeof head)) {
-        MarkError(r, "Container is too short",
-                  "The file is smaller than a NUP header (" + FormatBytes(r.total_size) + ").",
-                  "The copy was likely cut short; transfer the NUP file again.");
+        MarkError(r, _("Container is too short"),
+                  _("The file is smaller than a NUP header (") + FormatBytes(r.total_size) + ").",
+                  _("The copy was likely cut short; transfer the NUP file again."));
         return r;
     }
     if (std::memcmp(head, "NUP\x01", 4) != 0) {
-        MarkError(r, "Not a NUP container",
-                  "The file does not begin with a NUP v1 header.",
-                  "Only NUP containers can be started by nx2-flow.");
+        MarkError(r, _("Not a NUP container"),
+                  _("The file does not begin with a NUP v1 header."),
+                  _("Only NUP containers can be started by nx2-flow."));
         return r;
     }
 
@@ -284,9 +285,9 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
     const u32 head_packages = Rd32(head + 0x48);
 
     if (r.toc_size < kTocHeaderSize || r.toc_size > kMaxTocBytes) {
-        MarkError(r, "Invalid table of contents size",
-                  "Table of contents size (" + FormatBytes(r.toc_size) + ") is outside valid bounds.",
-                  "The container header looks damaged; rebuild or re-transfer the NUP file.");
+        MarkError(r, _("Invalid table of contents size"),
+                  _("Table of contents size (") + FormatBytes(r.toc_size) + _(") is outside valid bounds."),
+                  _("The container header looks damaged; rebuild or re-transfer the NUP file."));
         return r;
     }
 
@@ -295,21 +296,21 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
     if (r.toc_at > r.total_size || r.toc_size > r.total_size - r.toc_at) {
         r.missing_bytes = toc_end > r.total_size ? toc_end - r.total_size : 1;
         const std::string part_hint =
-            r.parts > 1 ? "A split part is missing or was not copied whole."
-                        : "The copy was cut short, or this is part 1 of a split container whose other parts are missing.";
-        MarkError(r, "Container is incomplete",
-                  "Table of contents ends at " + FormatBytes(toc_end) + " but only " + FormatBytes(r.total_size) +
-                      " is on the SD card (" + FormatBytes(r.missing_bytes) + " missing).",
-                  part_hint + " Transfer or copy the container again.");
+            r.parts > 1 ? _("A split part is missing or was not copied whole.")
+                        : _("The copy was cut short, or this is part 1 of a split container whose other parts are missing.");
+        MarkError(r, _("Container is incomplete"),
+                  _("Table of contents ends at ") + FormatBytes(toc_end) + _(" but only ") + FormatBytes(r.total_size) +
+                      _(" is on the SD card (") + FormatBytes(r.missing_bytes) + _(" missing)."),
+                  part_hint + _(" Transfer or copy the container again."));
         return r;
     }
 
     // 3. TOC header (0x30 bytes at toc_at).
     u8 toc_hdr[kTocHeaderSize];
     if (!reader.ReadAt(r.toc_at, toc_hdr, sizeof toc_hdr) || std::memcmp(toc_hdr, "TOC\x01", 4) != 0) {
-        MarkError(r, "Damaged table of contents",
-                  "Table of contents does not begin with a valid TOC v1 header.",
-                  "Rebuild or re-transfer the NUP file.");
+        MarkError(r, _("Damaged table of contents"),
+                  _("Table of contents does not begin with a valid TOC v1 header."),
+                  _("Rebuild or re-transfer the NUP file."));
         return r;
     }
 
@@ -320,10 +321,10 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
     const u64 pool_size = Rd64(toc_hdr + 0x20);
 
     if (toc_packages == 0 || toc_packages > kMaxPackages || toc_packages != head_packages) {
-        MarkError(r, "Corrupt package count",
-                  "Package count mismatch between superblock (" + std::to_string(head_packages) + ") and TOC (" +
+        MarkError(r, _("Corrupt package count"),
+                  _("Package count mismatch between superblock (") + std::to_string(head_packages) + _(") and TOC (") +
                       std::to_string(toc_packages) + ").",
-                  "Rebuild or re-transfer the NUP file.");
+                  _("Rebuild or re-transfer the NUP file."));
         return r;
     }
 
@@ -331,21 +332,21 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
     const u64 pkg_bytes = static_cast<u64>(toc_packages) * kPackageRowSize;
     const u64 after_pkg = kTocHeaderSize + pkg_bytes;
     if (after_pkg > r.toc_size || ndirs > (r.toc_size - after_pkg) / kDirRowSize) {
-        MarkError(r, "Corrupt TOC layout", "Directory table extends past the end of the table of contents.",
-                  "Rebuild or re-transfer the NUP file.");
+        MarkError(r, _("Corrupt TOC layout"), _("Directory table extends past the end of the table of contents."),
+                  _("Rebuild or re-transfer the NUP file."));
         return r;
     }
     const u64 after_dirs = after_pkg + ndirs * kDirRowSize;
     if (nfiles > (r.toc_size - after_dirs) / kFileRowSize) {
-        MarkError(r, "Corrupt TOC layout", "File table extends past the end of the table of contents.",
-                  "Rebuild or re-transfer the NUP file.");
+        MarkError(r, _("Corrupt TOC layout"), _("File table extends past the end of the table of contents."),
+                  _("Rebuild or re-transfer the NUP file."));
         return r;
     }
     const u64 files_off = after_dirs;
     const u64 children_at = files_off + nfiles * kFileRowSize;
     if (children_at > r.toc_size || pool_at > r.toc_size || pool_size > r.toc_size - pool_at) {
-        MarkError(r, "Corrupt TOC layout", "String pool or children table extends past the table of contents.",
-                  "Rebuild or re-transfer the NUP file.");
+        MarkError(r, _("Corrupt TOC layout"), _("String pool or children table extends past the table of contents."),
+                  _("Rebuild or re-transfer the NUP file."));
         return r;
     }
 
@@ -356,8 +357,8 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
     // 4. Package table scan (<= 4 KB).
     std::vector<u8> pkg_buf(static_cast<std::size_t>(pkg_bytes));
     if (!reader.ReadAt(r.toc_at + kTocHeaderSize, pkg_buf.data(), pkg_buf.size())) {
-        MarkError(r, "Unreadable package table", "Could not read package entries from the container.",
-                  "Verify the SD card and re-transfer the NUP file.");
+        MarkError(r, _("Unreadable package table"), _("Could not read package entries from the container."),
+                  _("Verify the SD card and re-transfer the NUP file."));
         return r;
     }
 
@@ -396,8 +397,8 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
         const std::size_t batch = static_cast<std::size_t>(std::min<u64>(remaining, kChunkEntries));
         const std::size_t bytes = batch * kFileRowSize;
         if (!reader.ReadAt(cursor, chunk.data(), bytes)) {
-            MarkError(r, "Unreadable file table", "Could not read file entries from the table of contents.",
-                      "Verify the SD card and re-transfer the NUP file.");
+            MarkError(r, _("Unreadable file table"), _("Could not read file entries from the table of contents."),
+                      _("Verify the SD card and re-transfer the NUP file."));
             return r;
         }
         for (std::size_t i = 0; i < batch; ++i) {
@@ -457,64 +458,64 @@ HealthReport CheckHealth(const std::vector<Part>& parts, std::uint64_t zstd_warn
 
     // 6. Classify findings: fatal integrity errors first, then non-fatal warnings.
     if (offset_overflow) {
-        MarkError(r, "Corrupt file offset",
-                  "At least one entry has a file offset + size that overflows 64-bit bounds.",
-                  "The container table looks damaged; rebuild or re-transfer the NUP file.");
+        MarkError(r, _("Corrupt file offset"),
+                  _("At least one entry has a file offset + size that overflows 64-bit bounds."),
+                  _("The container table looks damaged; rebuild or re-transfer the NUP file."));
     }
     if (r.furthest_data > r.total_size) {
         r.missing_bytes = r.furthest_data - r.total_size;
         const std::string part_hint =
-            r.parts > 1 ? "A split part is missing or was not copied whole."
-                        : "The copy was cut short, or other split parts are missing beside this file.";
-        MarkError(r, "Container is incomplete",
-                  "File data reaches " + FormatBytes(r.furthest_data) + " but only " + FormatBytes(r.total_size) +
-                      " is on the SD card (" + FormatBytes(r.missing_bytes) + " missing).",
-                  part_hint + " Transfer or copy the container again.");
+            r.parts > 1 ? _("A split part is missing or was not copied whole.")
+                        : _("The copy was cut short, or other split parts are missing beside this file.");
+        MarkError(r, _("Container is incomplete"),
+                  _("File data reaches ") + FormatBytes(r.furthest_data) + _(" but only ") + FormatBytes(r.total_size) +
+                      _(" is on the SD card (") + FormatBytes(r.missing_bytes) + _(" missing)."),
+                  part_hint + _(" Transfer or copy the container again."));
     }
     if (r.unknown_codec_files > 0) {
-        MarkError(r, "Unsupported compression codec",
-                  "Contains " + Plural(r.unknown_codec_files, "file", "files") +
-                      " using an unknown compression codec.",
-                  "Repack the NUP container with standard uncompressed or Zstandard entries.");
+        MarkError(r, _("Unsupported compression codec"),
+                  _("Contains ") + Plural(r.unknown_codec_files, "file", "files") +
+                      _(" using an unknown compression codec."),
+                  _("Repack the NUP container with standard uncompressed or Zstandard entries."));
     }
     if (game_or_update_pkgs == 0) {
-        MarkError(r, "No game in container",
-                  "This container holds only add-on content and no base game or update package.",
-                  "Include the base game package in the NUP container.");
+        MarkError(r, _("No game in container"),
+                  _("This container holds only add-on content and no base game or update package."),
+                  _("Include the base game package in the NUP container."));
     } else if (r.files > 0 && !r.has_program) {
-        MarkError(r, "No program folder in container",
-                  "No base game or update package references an ExeFS program folder.",
-                  "Rebuild the NUP container with the game's ExeFS included.");
+        MarkError(r, _("No program folder in container"),
+                  _("No base game or update package references an ExeFS program folder."),
+                  _("Rebuild the NUP container with the game's ExeFS included."));
     }
 
     // Warnings (still added to issues even if an error is present, so full diagnostics show).
     if (r.oversized_zstd_files > 0) {
-        const std::string who = r.largest_zstd_name.empty() ? "largest entry" : r.largest_zstd_name;
-        r.issues.push_back("Found " + Plural(r.oversized_zstd_files, "Zstandard file", "Zstandard files") +
-                           " larger than " + FormatBytes(zstd_warn_bytes) + " unpacked (largest: " + who + ", " +
+        const std::string who = r.largest_zstd_name.empty() ? _("largest entry") : r.largest_zstd_name;
+        r.issues.push_back(_("Found ") + Plural(r.oversized_zstd_files, _("Zstandard file"), _("Zstandard files")) +
+                           _(" larger than ") + FormatBytes(zstd_warn_bytes) + _(" unpacked (largest: ") + who + ", " +
                            FormatBytes(r.largest_zstd_unpacked) + ").");
         if (r.status == HealthStatus::Ok) {
             r.status = HealthStatus::Warning;
-            r.summary = "Large compressed file (" + FormatBytes(r.largest_zstd_unpacked) + ")";
-            r.advice = "The loader unpacks Zstandard files whole into memory. Entries over " +
+            r.summary = _("Large compressed file (") + FormatBytes(r.largest_zstd_unpacked) + ")";
+            r.advice = _("The loader unpacks Zstandard files whole into memory. Entries over ") +
                        FormatBytes(zstd_warn_bytes) +
-                       " can run out of memory at runtime; repack uncompressed or raise Loader memory reserve in Advanced options.";
+                       _(" can run out of memory at runtime; repack uncompressed or raise Loader memory reserve in Advanced options.");
         }
     }
     if (r.mismatched_part > 0) {
-        r.issues.push_back("Split part " + std::to_string(r.mismatched_part) + " has a different size (" +
-                           FormatBytes(live[static_cast<std::size_t>(r.mismatched_part - 1)].size) + ") from part 1 (" +
+        r.issues.push_back(_("Split part ") + std::to_string(r.mismatched_part) + _(" has a different size (") +
+                           FormatBytes(live[static_cast<std::size_t>(r.mismatched_part - 1)].size) + _(") from part 1 (") +
                            FormatBytes(live[0].size) + ").");
         if (r.status == HealthStatus::Ok) {
             r.status = HealthStatus::Warning;
-            r.summary = "Split part size mismatch";
-            r.advice = "All split parts except the last should share the same size. Verify your copy if "
-                       "the game fails to load.";
+            r.summary = _("Split part size mismatch");
+            r.advice = _("All split parts except the last should share the same size. Verify your copy if "
+                       "the game fails to load.");
         }
     }
 
     if (r.status == HealthStatus::Ok) {
-        r.summary = "Container looks healthy";
+        r.summary = _("Container looks healthy");
     }
     return r;
 }

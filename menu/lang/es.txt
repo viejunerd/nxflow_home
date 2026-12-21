@@ -1,0 +1,5646 @@
+# nx2-flow in Spanish: each English text of the menu, then its translation ("" shows the English).
+# The order is the sources'; tools/make_lang.py adds what is new and makes source/lang_es.h.
+
+en "Start"
+es "Inicio"
+
+en "Performance"
+es "Rendimiento"
+
+en "Overlay"
+es "Overlay"
+
+en "Mods"
+es "Mods"
+
+en "Saved data"
+es "Datos guardados"
+
+en "Troubleshooting"
+es "Solución de problemas"
+
+en "Library"
+es "Biblioteca"
+
+en "Covers"
+es "Carátulas"
+
+en "Frame rate limit"
+es "Límite de fotogramas"
+
+en "Game's own"
+es "El del juego"
+
+en "Unlocked"
+es "Sin límite"
+
+en "30 fps"
+es "30 fps"
+
+en "40 fps"
+es "40 fps"
+
+en "60 fps"
+es "60 fps"
+
+en "120 fps"
+es "120 fps"
+
+en "The most frames a second, in place of the game's own limit. A game with a limit of its own besides, or too heavy for the console, stays below. Experimental.\002Many games count their time in frames: they run too fast or too slow, or misbehave. Set it back if this one does."
+es "Los fotogramas por segundo como máximo, en lugar del límite del juego. Un juego que además tiene un límite propio, o que es demasiado pesado para la consola, se queda por debajo. Experimental.\002Muchos juegos miden su tiempo en fotogramas: van demasiado rápido o demasiado lento, o fallan. Si a este le pasa, vuelve a dejarlo como estaba."
+
+en "Screen refresh rate"
+es "Frecuencia de la pantalla"
+
+en "Automatic"
+es "Automático"
+
+en "How often the screen refreshes: it isn't the game's fps. Automatic: 120 Hz with a limit of 40 or 120 fps, else as the console has it. A screen that can't do 120 Hz stays at 60. Experimental."
+es "Cada cuánto se refresca la pantalla: no son los fps del juego. Automático: 120 Hz con un límite de 40 o 120 fps; si no, como la tenga la consola. Una pantalla que no admite 120 Hz se queda en 60. Experimental."
+
+en "3D resolution (EXPERIMENTAL)"
+es "Resolución 3D (EXPERIMENTAL)"
+
+en "The size the game's 3D is drawn at; the picture the TV gets keeps its size. More: sharper and slower. Less: faster. The overlay's Experimental page changes it while playing.\002\003COMPLETELY EXPERIMENTAL: it may CRASH the game or break its picture. A Switch 2 game gives its own memory for it: above 720p it may not work. Set it back to Game's own if anything goes wrong."
+es "El tamaño al que se dibuja el 3D del juego; la imagen que recibe la tele mantiene su tamaño. Más: más nítido y más lento. Menos: más rápido. La página Experimental del overlay lo cambia mientras juegas.\002\003TOTALMENTE EXPERIMENTAL: puede hacer que el juego SE CUELGUE o que se rompa su imagen. Un juego de Switch 2 pone su propia memoria para ello: por encima de 720p puede no funcionar. Si algo va mal, vuelve a dejarlo en El del juego."
+
+en "Force frame rate (EXPERIMENTAL)"
+es "Forzar fotogramas (EXPERIMENTAL)"
+
+en "Off"
+es "No"
+
+en "90 fps"
+es "90 fps"
+
+en "Past the game's own limit, for a game that waits for the screen. Over 60 fps only a 120 Hz screen shows them.\002\003COMPLETELY EXPERIMENTAL: a game that counts its time in frames runs much too fast, and some can't be forced at all."
+es "Por encima del límite del juego, para un juego que espera a la pantalla. Más de 60 fps solo se ven en una pantalla de 120 Hz.\002\003TOTALMENTE EXPERIMENTAL: un juego que mide su tiempo en fotogramas va demasiado rápido, y algunos no se pueden forzar."
+
+en "CPU boost"
+es "Aceleración de CPU"
+
+en "Always"
+es "Siempre"
+
+en "A faster CPU all the time, not only while the game loads.\002The console slows the GPU down for it, so most games LOSE frames. Only for a game held back by the CPU."
+es "Una CPU más rápida todo el tiempo, no solo mientras carga el juego.\002La consola baja la GPU para ello, así que la mayoría de los juegos PIERDEN fotogramas. Solo para un juego al que frena la CPU."
+
+en "CPU cores"
+es "Núcleos de CPU"
+
+en "Three (as made)"
+es "Tres (como se hizo)"
+
+en "Six (wide)"
+es "Seis (amplio)"
+
+en "A Switch game is made for three cores. Six: its main thread keeps a core to itself and its other threads also run on the Switch 2's cores 3 to 5. The overlay switches it too (More CPU cores).\002If the game doesn't start, or crashes, with Six, set it back to Three."
+es "Un juego de Switch está hecho para tres núcleos. Seis: su hilo principal tiene un núcleo para él solo y sus otros hilos también usan los núcleos 3 a 5 de la Switch 2. El overlay también lo cambia (Más núcleos de CPU).\002Si el juego no arranca, o se cuelga, con Seis, vuelve a ponerlo en Tres."
+
+en "Console mode"
+es "Modo de la consola"
+
+en "Console's"
+es "El de la consola"
+
+en "Handheld"
+es "Portátil"
+
+en "Docked"
+es "Sobremesa"
+
+en "Changes only the picture the game makes (its size and detail), as it would in that mode. It doesn't change the console's speeds: that is Docked speeds in handheld.\002Docked while in handheld: a larger picture at the handheld speeds. Some games show fewer frames."
+es "Solo cambia la imagen que crea el juego (su tamaño y detalle), como lo haría en ese modo. No cambia las velocidades de la consola: eso es Velocidades de sobremesa en portátil.\002Sobremesa en modo portátil: una imagen más grande a las velocidades del modo portátil. Algunos juegos muestran menos fotogramas."
+
+en "Docked speeds in handheld"
+es "Velocidades de sobremesa en portátil"
+
+en "On a charger"
+es "Con cargador"
+
+en "In handheld on a charger, the speeds the console uses docked: a faster GPU. It does nothing docked or on the battery, and it isn't Nintendo's Handheld Mode Boost.\002More heat, and the charger may not keep the battery up."
+es "En modo portátil con cargador, las velocidades que la consola usa en sobremesa: una GPU más rápida. No hace nada en sobremesa ni con batería, y no es el Handheld Mode Boost de Nintendo.\002Más calor, y puede que el cargador no mantenga la batería."
+
+en "FSR 1 (sharper picture)"
+es "FSR 1 (imagen más nítida)"
+
+en "On"
+es "Sí"
+
+en "On, sharper"
+es "Sí, más nítido"
+
+en "Off, no memory kept"
+es "No, sin reservar memoria"
+
+en "AMD's FSR 1 on the finished picture: a game that shows 720p is made 1080p and sharpened, one at 1080p is sharpened only. It costs some GPU. The overlay switches it too; the last choice gives the game the 16 MB it keeps ready."
+es "El FSR 1 de AMD sobre la imagen final: un juego que muestra 720p pasa a 1080p y se enfoca; uno a 1080p solo se enfoca. Gasta algo de GPU. El overlay también lo cambia; la última opción le da al juego los 16 MB que tiene reservados."
+
+en "Compat memory"
+es "Memoria de compatibilidad"
+
+en "Automatic (up to 3072 MB)"
+es "Automática (hasta 3072 MB)"
+
+en "Memory kept for the Switch 2's Switch graphics code. Less gives the game more, for heavy texture mods; it adds no frames.\002Too little may break the graphics or CRASH the game, even hours into it: save often."
+es "Memoria reservada para el código gráfico de Switch de la Switch 2. Menos le da más al juego, para mods de texturas pesados; no añade fotogramas.\002Demasiado poca puede romper los gráficos o hacer que el juego SE CUELGUE, incluso tras horas de juego: guarda a menudo."
+
+en "Variable refresh (VRR)"
+es "Frecuencia variable (VRR)"
+
+en "Unchanged"
+es "Sin cambios"
+
+en "The screen's variable refresh while the game runs.\002Some screens flicker with it when the frame rate jumps: set it to Off then."
+es "La frecuencia variable de la pantalla mientras se juega.\002Algunas pantallas parpadean con ella cuando los fotogramas saltan: entonces ponla en No."
+
+en "Frame rate panel"
+es "Panel de fotogramas"
+
+en "Shows the panel with the frame rate at the top left from the start."
+es "Muestra desde el principio el panel con los fotogramas arriba a la izquierda."
+
+en "Panel on the screen"
+es "Panel en pantalla"
+
+en "Shown"
+es "Visible"
+
+en "Hidden"
+es "Oculto"
+
+en "Hidden: the panel stays off until the overlay's menu turns it on; what it shows is kept. The overlay's Performance panel row is this one."
+es "Oculto: el panel no se ve hasta que el menú del overlay lo activa; se guarda lo que muestra. La fila Panel de rendimiento del overlay es esta."
+
+en "Panel opacity"
+es "Opacidad del panel"
+
+en "Solid"
+es "Opaco"
+
+en "How see-through the panel is."
+es "Cuánto se ve a través del panel."
+
+en "Panel"
+es "Panel"
+
+en "Default"
+es "Predeterminado"
+
+en "Frame rate only"
+es "Solo fotogramas"
+
+en "Compact"
+es "Compacto"
+
+en "Full"
+es "Completo"
+
+en "Graphs"
+es "Gráficas"
+
+en "How much the panel shows, and how."
+es "Cuánto muestra el panel, y cómo."
+
+en "Panel shows CPU"
+es "El panel muestra la CPU"
+
+en "The CPU's load, besides the frame rate."
+es "La carga de la CPU, además de los fotogramas."
+
+en "Panel shows GPU"
+es "El panel muestra la GPU"
+
+en "The GPU's load, besides the frame rate."
+es "La carga de la GPU, además de los fotogramas."
+
+en "Panel shows memory"
+es "El panel muestra la memoria"
+
+en "The memory the game has used, of all it can use, besides the frame rate."
+es "La memoria que ha usado el juego, de toda la que puede usar, además de los fotogramas."
+
+en "Panel shows resolution"
+es "El panel muestra la resolución"
+
+en "The game's resolution, besides the frame rate."
+es "La resolución del juego, además de los fotogramas."
+
+en "Panel shows console mode"
+es "El panel muestra el modo"
+
+en "Handheld or docked, besides the frame rate."
+es "Portátil o sobremesa, además de los fotogramas."
+
+en "Panel background"
+es "Fondo del panel"
+
+en "One box"
+es "Un recuadro"
+
+en "A box under each line"
+es "Un recuadro por línea"
+
+en "One box under the whole panel, or a box under each of its lines."
+es "Un recuadro bajo todo el panel, o uno bajo cada una de sus líneas."
+
+en "GPU frame time"
+es "Tiempo de GPU por fotograma"
+
+en "Measured"
+es "Medido"
+
+en "Not measured"
+es "Sin medir"
+
+en "Not measured: the GPU's time for each frame isn't timed (the panel shows no GPU time)."
+es "Sin medir: no se cronometra el tiempo de GPU de cada fotograma (el panel no muestra tiempo de GPU)."
+
+en "Launch screen"
+es "Pantalla de inicio"
+
+en "Skipped"
+es "Omitida"
+
+en "The style's screen and intro when this game is chosen. Skipped: A on it starts it at once."
+es "La pantalla y la intro del estilo al elegir este juego. Omitida: A sobre él lo inicia al momento."
+
+en " A 32-bit game: 40 fps is taken as 30, 120 as 60."
+es " Un juego de 32 bits: 40 fps cuenta como 30, y 120 como 60."
+
+en " A 32-bit game is told it at its start: changed in the overlay, it needs a restart."
+es " A un juego de 32 bits se le dice al arrancar: si se cambia en el overlay, hay que reiniciarlo."
+
+en "Requires a kaiHEN fork that supports Whole RomFS (stock kaiHEN ignores it and runs as Off). Serves romfs.bin as the entire RomFS instead of layering individual files, allowing games with thousands of files to start (not used for unpacked romfs/ folders). Recommended: On, with the latest fork (20261208 or newer keeps romfs.bin open: smoother videos, faster starts)."
+es "Necesita una versión de kaiHEN que admita RomFS completo (kaiHEN original lo ignora y funciona como No). Sirve romfs.bin como RomFS entero en lugar de superponer archivo a archivo, lo que permite arrancar juegos con miles de archivos (no se usa con carpetas romfs/ desempaquetadas). Recomendado: Sí, con la última versión (la 20261208 o posterior mantiene romfs.bin abierto: vídeos más fluidos, inicios más rápidos)."
+
+en "Expands the donor title's save data for every console user. This writes to system save storage, cannot be undone, and has been tried on a few saves only. Existing saves are backed up to /nx2/.donor-saves/<title>/before-enlarge/, but power loss, SD removal, or an error can corrupt that title's save or, in the worst case, the console's save storage. Continue at your own risk?"
+es "Amplía los datos guardados del título donante para todos los usuarios de la consola. Escribe en el almacenamiento de partidas del sistema, no se puede deshacer y solo se ha probado con unas pocas partidas. Las partidas existentes se copian en /nx2/.donor-saves/<title>/before-enlarge/, pero un corte de luz, sacar la SD o un error pueden dañar las partidas de ese título o, en el peor caso, el almacenamiento de partidas de la consola. ¿Continuar bajo tu responsabilidad?"
+
+en "This game is 32-bit, and the donor title's architecture could not be verified. Over a 64-bit donor, the game will close on launch (nothing is damaged) and keep its save swap active until you reopen nx2-flow. If the screen stays black, open the host title plainly (press A), close it, then reopen it holding R."
+es "Este juego es de 32 bits, y no se ha podido comprobar la arquitectura del título donante. Sobre un donante de 64 bits, el juego se cerrará al iniciarse (no se daña nada) y mantendrá activo el cambio de partidas hasta que vuelvas a abrir nx2-flow. Si la pantalla se queda en negro, abre el título anfitrión normalmente (pulsa A), ciérralo y vuelve a abrirlo manteniendo R."
+
+en "System"
+es "Sistema"
+
+en "Japanese"
+es "Japonés"
+
+en "English (US)"
+es "Inglés (EE. UU.)"
+
+en "English (UK)"
+es "Inglés (Reino Unido)"
+
+en "French"
+es "Francés"
+
+en "French (Canada)"
+es "Francés (Canadá)"
+
+en "German"
+es "Alemán"
+
+en "Italian"
+es "Italiano"
+
+en "Spanish"
+es "Español"
+
+en "Spanish (Latin America)"
+es "Español (Latinoamérica)"
+
+en "Dutch"
+es "Neerlandés"
+
+en "Portuguese"
+es "Portugués"
+
+en "Portuguese (Brazil)"
+es "Portugués (Brasil)"
+
+en "Russian"
+es "Ruso"
+
+en "Korean"
+es "Coreano"
+
+en "Chinese (Simplified)"
+es "Chino (simplificado)"
+
+en "Chinese (Traditional)"
+es "Chino (tradicional)"
+
+en "Views"
+es "Vistas"
+
+en "USB drive and PC"
+es "Disco USB y PC"
+
+en "Starting games"
+es "Inicio de juegos"
+
+en "Transfer"
+es "Transferencia"
+
+en "Look"
+es "Aspecto"
+
+en "Sound"
+es "Sonido"
+
+en "Plus"
+es "Más"
+
+en "Minus"
+es "Menos"
+
+en "Up"
+es "Arriba"
+
+en "Down"
+es "Abajo"
+
+en "Left"
+es "Izquierda"
+
+en "Right"
+es "Derecha"
+
+en "Left stick"
+es "Stick izquierdo"
+
+en "Right stick"
+es "Stick derecho"
+
+en "No buttons"
+es "Sin botones"
+
+en "At once"
+es "Al momento"
+
+en "Held "
+es "Mantener "
+
+en "No limit"
+es "Sin límite"
+
+en "Could not restore previous session"
+es "No se pudo recuperar la sesión anterior"
+
+en "OK"
+es "Aceptar"
+
+en "Back"
+es "Atrás"
+
+en "No sound: "
+es "Sin sonido: "
+
+en "{game} was moved to another place: from {from} to {to}. Its HOME shortcut will be reinstalled, so that its icon shows where it is now."
+es "{game} se ha movido de sitio: antes estaba en {from} y ahora en {to}. Su acceso directo del menú HOME se reinstalará para que su icono muestre dónde está ahora."
+
+en " games were moved to another place:"
+es " juegos se han movido de sitio:"
+
+en " (to "
+es " (ahora en "
+
+en " and "
+es " y "
+
+en " more."
+es " más."
+
+en " Their HOME shortcuts will be reinstalled, so that their icons show where they are now."
+es " Sus accesos directos del menú HOME se reinstalarán para que sus iconos muestren dónde están ahora."
+
+en "A game was moved"
+es "Un juego ha cambiado de sitio"
+
+en "Some games were moved"
+es "Algunos juegos han cambiado de sitio"
+
+en "Reinstall"
+es "Reinstalar"
+
+en "Later"
+es "Más tarde"
+
+en "HOME icons can't be installed: "
+es "No se pueden instalar iconos en HOME: "
+
+en "Could not save settings to SD card"
+es "No se pudieron guardar los ajustes en la tarjeta SD"
+
+en "Game card dump (.xci), one of its "
+es "Volcado de tarjeta de juego (.xci), uno de sus "
+
+en " games"
+es " juegos"
+
+en " + Update"
+es " + Actualización"
+
+en "On a game card"
+es "En una tarjeta de juego"
+
+en "Installed"
+es "Instalado"
+
+en "On the console"
+es "En la consola"
+
+en "Too slow for games: use a faster drive, a USB 3 one if the port takes it, or the SD card."
+es "Demasiado lento para juegos: usa un disco más rápido, uno USB 3 si el puerto lo admite, o la tarjeta SD."
+
+en "Slow: games of the first Switch load slowly and may pause; Switch 2 games aren't advised from it."
+es "Lento: los juegos de la primera Switch cargan despacio y pueden pararse; no se recomiendan juegos de Switch 2 desde él."
+
+en "Fine for games of the first Switch. Switch 2 games are made for much faster storage: they load slowly from it and may fail."
+es "Bien para juegos de la primera Switch. Los juegos de Switch 2 están hechos para un almacenamiento mucho más rápido: cargan despacio desde él y pueden fallar."
+
+en "Good for games of the first Switch; Switch 2 games may load slowly."
+es "Bueno para juegos de la primera Switch; los de Switch 2 pueden cargar despacio."
+
+en "Good for games of both consoles."
+es "Bueno para juegos de las dos consolas."
+
+en "no games on it (.nup, .nsp and .xci files, or folders with a romfs.bin and its exefs/)"
+es "no hay juegos (archivos .nup, .nsp y .xci, o carpetas con un romfs.bin y su exefs/)"
+
+en "Looking for the PC's games..."
+es "Buscando los juegos del PC..."
+
+en "Reading the USB drive..."
+es "Leyendo el disco USB..."
+
+en "Games from the PC at "
+es "Juegos del PC en "
+
+en "game"
+es "juego"
+
+en "games"
+es "juegos"
+
+en ". It serves at "
+es ". Sirve a "
+
+en " over Wi-Fi"
+es " por Wi-Fi"
+
+en " over the cable"
+es " por cable"
+
+en "USB drive: "
+es "Disco USB: "
+
+en "Games from the USB drive: "
+es "Juegos del disco USB: "
+
+en ". It reads at "
+es ". Lee a "
+
+en "the PC"
+es "el PC"
+
+en "the USB drive"
+es "el disco USB"
+
+en "its romfs.bin on "
+es "su romfs.bin en "
+
+en " can't be read"
+es " no se puede leer"
+
+en "its code isn't on "
+es "su código no está en "
+
+en " (exefs/ beside romfs.bin) or in "
+es " (exefs/ junto a romfs.bin) ni en "
+
+en ", on "
+es ", en "
+
+en "a 32-bit game: only LayeredFS runs it, from the SD card"
+es "un juego de 32 bits: solo LayeredFS lo arranca, desde la tarjeta SD"
+
+en " of "
+es " de "
+
+en "Reading the SD card: "
+es "Leyendo la tarjeta SD: "
+
+en "SD card: "
+es "Tarjeta SD: "
+
+en " isn't there"
+es " no está"
+
+en "USB drive"
+es "Disco USB"
+
+en ": turned off in Settings > USB drive and PC"
+es ": desactivado en Ajustes > Disco USB y PC"
+
+en ": their programs can't be given a game on "
+es ": a sus programas no se les puede dar un juego en "
+
+en "a USB drive"
+es "un disco USB"
+
+en " (their plugins have no "
+es " (sus plugins no tienen la línea "
+
+en " = line), so their games there aren't listed"
+es " =), así que no se muestran sus juegos de ahí"
+
+en ": only games are read from it (the menu's own, and those of plugins whose programs read one)"
+es ": solo se leen juegos de él (los del menú y los de los plugins cuyos programas leen uno)"
+
+en "Looking for the PC..."
+es "Buscando el PC..."
+
+en "Opening the USB drive..."
+es "Abriendo el disco USB..."
+
+en "not found"
+es "no encontrado"
+
+en "Reading the PC: "
+es "Leyendo el PC: "
+
+en "Reading the USB drive: "
+es "Leyendo el disco USB: "
+
+en "Reading this view's folders..."
+es "Leyendo las carpetas de esta vista..."
+
+en "item"
+es "elemento"
+
+en "items"
+es "elementos"
+
+en "Reading the SD card..."
+es "Leyendo la tarjeta SD..."
+
+en "Games from the SD card: "
+es "Juegos de la tarjeta SD: "
+
+en "All games"
+es "Todos los juegos"
+
+en "Homebrew"
+es "Homebrew"
+
+en "Everything"
+es "Todo"
+
+en "Switch 2"
+es "Switch 2"
+
+en "Switch 1"
+es "Switch 1"
+
+en "Could not write views to the SD card"
+es "No se pudieron guardar las vistas en la tarjeta SD"
+
+en "View: "
+es "Vista: "
+
+en "Using software renderer: "
+es "Usando el renderizado por software: "
+
+en "Getting the Switch modules ready... "
+es "Preparando los módulos de Switch... "
+
+en "Switch modules ready"
+es "Módulos de Switch listos"
+
+en "The three modules the game loader needs for Switch games were not on the card. nx2-flow took them out of your console's memory, checked them and put them in /nx2-flow/compat/. It won't be needed again. Now start the game once more."
+es "Los tres módulos que el cargador de juegos necesita para los juegos de Switch no estaban en la tarjeta. nx2-flow los ha sacado de la memoria de tu consola, los ha comprobado y los ha puesto en /nx2-flow/compat/. No hará falta otra vez. Ahora inicia el juego de nuevo."
+
+en "Switch modules not written"
+es "Módulos de Switch no guardados"
+
+en "They couldn't be put on the card: "
+es "No se pudieron poner en la tarjeta: "
+
+en "Style: "
+es "Estilo: "
+
+en "Cannot back up game card"
+es "No se puede copiar la tarjeta de juego"
+
+en "Could not read game card: "
+es "No se pudo leer la tarjeta de juego: "
+
+en "Game card"
+es "Tarjeta de juego"
+
+en "Back up game card?"
+es "¿Copiar la tarjeta de juego?"
+
+en "The card is only read: nothing is written to it. Card size: "
+es "La tarjeta solo se lee: no se escribe nada en ella. Tamaño de la tarjeta: "
+
+en " free on SD). Save to "
+es " libres en la SD). Guardar en "
+
+en " as an .xci file"
+es " como archivo .xci"
+
+en " or extract directly to a LayeredFS folder"
+es " o extraer directamente a una carpeta LayeredFS"
+
+en " (largest of "
+es " (el mayor de "
+
+en " titles)."
+es " títulos)."
+
+en " (place keys at "
+es " (pon las claves en "
+
+en " to extract directly)."
+es " para extraer directamente)."
+
+en " Keep it for yourself: a backup is only for the console that owns the card."
+es " Guárdala para ti: una copia solo sirve para la consola dueña de la tarjeta."
+
+en "XCI file"
+es "Archivo XCI"
+
+en "LayeredFS folder"
+es "Carpeta LayeredFS"
+
+en "Not enough space on SD card"
+es "No hay espacio suficiente en la tarjeta SD"
+
+en "Backup requires about "
+es "La copia necesita unos "
+
+en " free ("
+es " libres ("
+
+en " available)."
+es " disponibles)."
+
+en "Could not back up game card: "
+es "No se pudo copiar la tarjeta de juego: "
+
+en "Risk not known yet: this game has no log. Start it once without the overlay, and this message compares the memory it had to spare."
+es "Riesgo aún desconocido: este juego no tiene registro. Inícialo una vez sin el overlay, y este mensaje comparará la memoria que le sobraba."
+
+en "HIGH RISK: in its last run this game asked for more memory than there was ("
+es "RIESGO ALTO: en su última partida este juego pidió más memoria de la que había ("
+
+en " refusal"
+es " rechazo"
+
+en "+ refusals"
+es "+ rechazos"
+
+en "). The overlay's "
+es "). Los "
+
+en " come out of that same memory: the game may stutter more or close with an error."
+es " del overlay salen de esa misma memoria: el juego puede ir a tirones o cerrarse con un error."
+
+en "Risk not known: the game's last log has no memory figures. The overlay takes "
+es "Riesgo desconocido: el último registro del juego no tiene datos de memoria. El overlay ocupa "
+
+en " of the game's memory."
+es " de la memoria del juego."
+
+en "HIGH RISK: in its last run this game had only about "
+es "RIESGO ALTO: en su última partida a este juego solo le sobraban unos "
+
+en " MB to spare; the overlay takes "
+es " MB; el overlay ocupa "
+
+en "Some risk: in its last run this game had about "
+es "Algo de riesgo: en su última partida a este juego le sobraban unos "
+
+en "Low risk: in its last run this game had at least about "
+es "Riesgo bajo: en su última partida a este juego le sobraban al menos unos "
+
+en "Getting the Switch modules ready..."
+es "Preparando los módulos de Switch..."
+
+en "Switch modules not found"
+es "No se encontraron los módulos de Switch"
+
+en "The game loader runs Switch games with three modules of your own console. They couldn't be taken out: "
+es "El cargador de juegos arranca los juegos de Switch con tres módulos de tu propia consola. No se pudieron sacar: "
+
+en "Switch modules needed (only once)"
+es "Hacen falta los módulos de Switch (solo una vez)"
+
+en "The game loader runs Switch games with three modules of your own console, which it only loads with a SWITCH game. Now nx2-flow is open over a Switch 2 game. Close it (HOME, X), start any Switch game holding R, open nx2-flow there and start this game again: nx2-flow takes the modules out and keeps them on the card. nx2-compat-extract.nro, run the same way, does it too."
+es "El cargador de juegos arranca los juegos de Switch con tres módulos de tu propia consola, que solo carga con un juego de SWITCH. Ahora nx2-flow está abierto sobre un juego de Switch 2. Ciérralo (HOME, X), inicia cualquier juego de Switch manteniendo R, abre nx2-flow ahí e inicia este juego otra vez: nx2-flow saca los módulos y los guarda en la tarjeta. nx2-compat-extract.nro, abierto igual, también lo hace."
+
+en "Use LayeredFS"
+es "Usar LayeredFS"
+
+en "Waiting for this game's USB drive... (B: don't wait)"
+es "Esperando al disco USB de este juego... (B: no esperar)"
+
+en "the SD card"
+es "la tarjeta SD"
+
+en ", the USB drive"
+es ", el disco USB"
+
+en " and the USB drive"
+es " y el disco USB"
+
+en " and the PC"
+es " y el PC"
+
+en "The icon's game wasn't found"
+es "No se encontró el juego del icono"
+
+en "The game "
+es "El juego "
+
+en " isn't on "
+es " no está en "
+
+en " It was on a USB drive: plug it in"
+es " Estaba en un disco USB: conéctalo"
+
+en ", turn on USB drive in Settings"
+es ", activa Disco USB en Ajustes"
+
+en " and open the icon again."
+es " y vuelve a abrir el icono."
+
+en " It was on a PC: it has to be on and serving"
+es " Estaba en un PC: tiene que estar encendido y sirviendo juegos"
+
+en ", and PC turned on in Settings."
+es ", y PC activado en Ajustes."
+
+en "The game of that icon is in none of the views: add it to one (Settings, Views)"
+es "El juego de ese icono no está en ninguna vista: añádelo a una (Ajustes, Vistas)"
+
+en "No HOME icon: the game isn't in the games folder or source of Settings, only in this view's folders"
+es "Sin icono en HOME: el juego no está en la carpeta de juegos ni en el origen de Ajustes, solo en las carpetas de esta vista"
+
+en "HOME icon not made: "
+es "No se hizo el icono de HOME: "
+
+en "Its program isn't on the SD card: "
+es "Su programa no está en la tarjeta SD: "
+
+en "LayeredFS unavailable ("
+es "LayeredFS no disponible ("
+
+en "): starting without mods"
+es "): se inicia sin mods"
+
+en "Starting..."
+es "Iniciando..."
+
+en "Cannot start game: "
+es "No se puede iniciar el juego: "
+
+en "Delete duplicate archive?"
+es "¿Borrar el archivo duplicado?"
+
+en "Unpacked files already exist in "
+es "Ya hay archivos desempaquetados en "
+
+en "/. Delete "
+es "/. ¿Borrar "
+
+en ") to free space? Saves and settings are kept, and the game loader can still start the unpacked folder."
+es ") para liberar espacio? Se conservan las partidas y los ajustes, y el cargador de juegos puede seguir iniciando la carpeta desempaquetada."
+
+en "Delete and start"
+es "Borrar e iniciar"
+
+en "Keep and start"
+es "Conservar e iniciar"
+
+en "Atmosphère required"
+es "Hace falta Atmosphère"
+
+en "This is a 32-bit game, which the game loader can't run: it starts in place of an installed title through Atmosphère's contents folder. "
+es "Este es un juego de 32 bits, que el cargador de juegos no puede arrancar: se inicia en lugar de un título instalado mediante la carpeta contents de Atmosphère. "
+
+en "LayeredFS required"
+es "Hace falta LayeredFS"
+
+en "This game requires kaiHEN LayeredFS (kaiHEN 20261128.1 or later). "
+es "Este juego necesita LayeredFS de kaiHEN (kaiHEN 20261128.1 o posterior). "
+
+en "LayeredFS unavailable; starting with game loader"
+es "LayeredFS no disponible; se inicia con el cargador de juegos"
+
+en "Game loader missing: "
+es "Falta el cargador de juegos: "
+
+en "The USB drive is still being read: try again in a moment"
+es "Aún se está leyendo el disco USB: inténtalo de nuevo en un momento"
+
+en "The PC's games are still being read: try again in a moment"
+es "Aún se están leyendo los juegos del PC: inténtalo de nuevo en un momento"
+
+en "Keys missing: "
+es "Faltan las claves: "
+
+en " (the game loader opens the file with them)"
+es " (el cargador de juegos abre el archivo con ellas)"
+
+en "Incomplete NUP archive"
+es "Archivo NUP incompleto"
+
+en "Launch anyway"
+es "Iniciar de todos modos"
+
+en "Open nx2-flow over a Switch 2 game"
+es "Abre nx2-flow sobre un juego de Switch 2"
+
+en "The game loader runs a Switch 2 game with the memory of the title the homebrew menu was opened over, and this one doesn't have enough for many of them. Best: close it, and hold R while you start a Switch 2 game."
+es "El cargador de juegos arranca un juego de Switch 2 con la memoria del título sobre el que se abrió el menú homebrew, y este no tiene suficiente para muchos de ellos. Lo mejor: ciérralo y mantén R mientras inicias un juego de Switch 2."
+
+en " Or start this game through LayeredFS, from now on."
+es " O inicia este juego mediante LayeredFS, a partir de ahora."
+
+en "Start anyway"
+es "Iniciar de todos modos"
+
+en "Bring your LayeredFS save?"
+es "¿Traer tu partida de LayeredFS?"
+
+en "You played this game through LayeredFS, which keeps its saves apart from the game loader's. Copy "
+es "Jugaste a este juego mediante LayeredFS, que guarda sus partidas aparte de las del cargador de juegos. ¿Copiar "
+
+en "the newest one, "
+es "la más reciente, la de "
+
+en "the one of "
+es "la de "
+
+en "'s (the others are in its options > Saved data)"
+es " (las demás están en sus opciones > Datos guardados)"
+
+en ", and go on from there? The original is kept."
+es " y seguir desde ahí? La original se conserva."
+
+en "Copy and start"
+es "Copiar e iniciar"
+
+en "Start without it"
+es "Iniciar sin ella"
+
+en "This USB drive read at "
+es "Este disco USB leyó a "
+
+en " (a "
+es " (enlace "
+
+en " link)"
+es ")"
+
+en "This USB drive is too slow for games"
+es "Este disco USB es demasiado lento para juegos"
+
+en "Under "
+es "Por debajo de "
+
+en " a game takes minutes at every loading screen, its sound and video stop, and it may freeze or close with an error"
+es " un juego tarda minutos en cada pantalla de carga, su sonido y vídeo se cortan, y puede congelarse o cerrarse con un error"
+
+en ", a Switch 2 game most of all"
+es ", sobre todo un juego de Switch 2"
+
+en ". Use a faster drive (a USB 3 one, if the port takes it) or keep the game on the SD card."
+es ". Usa un disco más rápido (uno USB 3, si el puerto lo admite) o deja el juego en la tarjeta SD."
+
+en "Start it all the same"
+es "Iniciarlo de todos modos"
+
+en "A Switch 2 game from a slow USB drive"
+es "Un juego de Switch 2 desde un disco USB lento"
+
+en "Switch 2 games are made for storage that reads hundreds of MB/s (the console's own, a microSD Express card): from this drive expect long loading screens and pauses, and the game may freeze or close with an error. Games of the first Switch are the ones advised from a USB drive. Start it all the same?"
+es "Los juegos de Switch 2 están hechos para un almacenamiento que lee cientos de MB/s (el de la consola, una tarjeta microSD Express): desde este disco espera pantallas de carga largas y parones, y el juego puede congelarse o cerrarse con un error. Los juegos de la primera Switch son los recomendados desde un disco USB. ¿Iniciarlo de todos modos?"
+
+en "Start it"
+es "Iniciarlo"
+
+en "A Switch 2 game from a USB drive"
+es "Un juego de Switch 2 desde un disco USB"
+
+en "That is less than the storage Switch 2 games are made for: its loading screens may take longer, and it may pause now and then. Start it?"
+es "Eso es menos que el almacenamiento para el que están hechos los juegos de Switch 2: sus pantallas de carga pueden tardar más, y puede pararse de vez en cuando. ¿Iniciarlo?"
+
+en "This USB drive is slow"
+es "Este disco USB es lento"
+
+en "Games of the first Switch load as from their own card from "
+es "Los juegos de la primera Switch cargan como desde su propia tarjeta a partir de "
+
+en " on: from this drive loading takes longer, and video or music may pause. Start it?"
+es ": desde este disco la carga tarda más, y el vídeo o la música pueden cortarse. ¿Iniciarlo?"
+
+en "The PC served this console at "
+es "El PC sirvió a esta consola a "
+
+en "The console reaches the PC"
+es "La consola llega al PC"
+
+en "The PC serves too slowly for games"
+es "El PC sirve demasiado lento para juegos"
+
+en "Bring the console nearer the router, or better, use a network cable to the PC."
+es "Acerca la consola al router o, mejor, usa un cable de red al PC."
+
+en "See that the cable and the PC's port are of a gigabit network, and that the PC isn't busy."
+es "Comprueba que el cable y el puerto del PC son de una red gigabit, y que el PC no está ocupado."
+
+en "A Switch 2 game from a PC over Wi-Fi"
+es "Un juego de Switch 2 desde un PC por Wi-Fi"
+
+en "A game from a PC over Wi-Fi"
+es "Un juego desde un PC por Wi-Fi"
+
+en "Over Wi-Fi the speed goes up and down, and a signal lost for more than a few seconds makes the game's reads fail: it may freeze or close with an error, and what wasn't saved is lost. The PC must stay on and serving all the while. The console is also on a network that reaches the internet as it plays. "
+es "Por Wi-Fi la velocidad sube y baja, y una señal perdida más de unos segundos hace que fallen las lecturas del juego: puede congelarse o cerrarse con un error, y se pierde lo que no se haya guardado. El PC tiene que seguir encendido y sirviendo todo el rato. La consola también está en una red con salida a internet mientras juega. "
+
+en "Switch 2 games read far more than those of the first Switch, so they are the most at risk. "
+es "Los juegos de Switch 2 leen mucho más que los de la primera Switch, así que son los que más riesgo corren. "
+
+en "A network cable to the PC is what is advised. Start it all the same?"
+es "Lo recomendado es un cable de red al PC. ¿Iniciarlo de todos modos?"
+
+en "A Switch 2 game from a PC"
+es "Un juego de Switch 2 desde un PC"
+
+en "Switch 2 games are made for storage that reads hundreds of MB/s (the console's own, a microSD Express card): from this PC expect long loading screens and pauses, and the game may freeze or close with an error. The PC must stay on and serving all the while. Start it all the same?"
+es "Los juegos de Switch 2 están hechos para un almacenamiento que lee cientos de MB/s (el de la consola, una tarjeta microSD Express): desde este PC espera pantallas de carga largas y parones, y el juego puede congelarse o cerrarse con un error. El PC tiene que seguir encendido y sirviendo todo el rato. ¿Iniciarlo de todos modos?"
+
+en "The PC serves slowly"
+es "El PC sirve despacio"
+
+en " on: from this PC loading takes longer, and video or music may pause. Start it?"
+es ": desde este PC la carga tarda más, y el vídeo o la música pueden cortarse. ¿Iniciarlo?"
+
+en "32-bit compatibility risk"
+es "Riesgo de compatibilidad de 32 bits"
+
+en "Cancel"
+es "Cancelar"
+
+en "Donor save data expanded"
+es "Datos guardados del donante ampliados"
+
+en "Save expansion incomplete"
+es "Ampliación de partida incompleta"
+
+en " Press + to start."
+es " Pulsa + para iniciar."
+
+en " Press A to start."
+es " Pulsa A para iniciar."
+
+en "Donor architecture unknown"
+es "Arquitectura del donante desconocida"
+
+en " Start anyway?"
+es " ¿Iniciar de todos modos?"
+
+en "Start settings"
+es "Ajustes de inicio"
+
+en "Missing donor service permissions"
+es "Faltan permisos de servicio del donante"
+
+en "Donor save size too small"
+es "Partida del donante demasiado pequeña"
+
+en "Expand save"
+es "Ampliar partida"
+
+en "Start from HOME menu"
+es "Iniciar desde el menú HOME"
+
+en "Could not start game"
+es "No se pudo iniciar el juego"
+
+en "Console keys required"
+es "Hacen falta las claves de la consola"
+
+en "Unpacking an NSP or XCI requires "
+es "Desempaquetar un NSP o XCI necesita "
+
+en " (dumped with Lockpick_RCM). Copy it to the SD card and try again."
+es " (volcado con Lockpick_RCM). Cópialo a la tarjeta SD e inténtalo de nuevo."
+
+en "Could not read game card dump"
+es "No se pudo leer el volcado de la tarjeta de juego"
+
+en "Failed to read archive: "
+es "No se pudo leer el archivo: "
+
+en "Could not read NUP: "
+es "No se pudo leer el NUP: "
+
+en "Unpacking requires "
+es "Desempaquetar necesita "
+
+en " available). The source file is deleted only after unpacking completes."
+es " disponibles). El archivo original solo se borra cuando termina de desempaquetarse."
+
+en " Writes romfs.bin as 4 GB parts (romfs.bin/00, 01...)"
+es " Escribe romfs.bin en partes de 4 GB (romfs.bin/00, 01...)"
+
+en " per Extraction settings"
+es " según los ajustes de Extracción"
+
+en " for FAT32"
+es " para FAT32"
+
+en " (requires kaiHEN 20261201+; not tried on FAT32 yet)."
+es " (necesita kaiHEN 20261201+; aún no probado en FAT32)."
+
+en "NSP file"
+es "archivo NSP"
+
+en "NSP and update files"
+es "archivos NSP y de actualización"
+
+en "NUP file"
+es "archivo NUP"
+
+en " X unpacks it all instead ("
+es " X lo desempaqueta todo en su lugar ("
+
+en ", then deletes the "
+es ", y luego borra el "
+
+en "; DLC is not unpacked."
+es "; el DLC no se desempaqueta."
+
+en " It writes romfs.bin as 4 GB parts."
+es " Escribe romfs.bin en partes de 4 GB."
+
+en "Prepare for LayeredFS?"
+es "¿Preparar para LayeredFS?"
+
+en "Writes the game's code into a game folder with a map of its files in its NUP file. The files the NUP keeps whole or in LZ4 blocks are read from it as the game runs; those it keeps in Zstandard are written again, in LZ4 blocks ("
+es "Escribe el código del juego en una carpeta de juego con un mapa de sus archivos dentro de su archivo NUP. Los archivos que el NUP guarda enteros o en bloques LZ4 se leen de él mientras se juega; los que guarda en Zstandard se escriben de nuevo, en bloques LZ4 ("
+
+en " at the most, with the code). The service stand-in module (/nx2-flow/standin.nso) reads them, even with Service stand-in off. Experimental. The NUP file is kept and must stay where it is: moved or deleted, the game can't start. RomFS mods are not applied to a prepared game."
+es " como mucho, con el código). El módulo sustituto del servicio (/nx2-flow/standin.nso) los lee, incluso con Sustituto del servicio desactivado. Experimental. El archivo NUP se conserva y debe quedarse donde está: si se mueve o se borra, el juego no puede arrancar. Los mods de RomFS no se aplican a un juego preparado."
+
+en "Prepare"
+es "Preparar"
+
+en "Unpack instead"
+es "Desempaquetar en su lugar"
+
+en "Writes the game's code into a game folder with a map of its files in its "
+es "Escribe el código del juego en una carpeta de juego con un mapa de sus archivos dentro de su "
+
+en ": nothing unpacked. The service stand-in module (/nx2-flow/standin.nso) reads the files from the "
+es ": no se desempaqueta nada. El módulo sustituto del servicio (/nx2-flow/standin.nso) lee los archivos del "
+
+en " as the game runs, even with Service stand-in off. Experimental. The "
+es " mientras se juega, incluso con Sustituto del servicio desactivado. Experimental. El "
+
+en " is"
+es " se"
+
+en " are"
+es " se"
+
+en " kept and must stay where it is: moved or deleted, the game can't start. RomFS mods are not applied to a prepared game; DLC is not served from the "
+es " conserva y debe quedarse donde está: si se mueve o se borra, el juego no puede arrancar. Los mods de RomFS no se aplican a un juego preparado; el DLC no se sirve desde el "
+
+en "Atmosphère"
+es "Atmosphère"
+
+en "kaiHEN LayeredFS"
+es "LayeredFS de kaiHEN"
+
+en "Prepare this 32-bit game?"
+es "¿Preparar este juego de 32 bits?"
+
+en "The game loader runs 64-bit games only. Writes the game's code (about 30 MB) into a game folder with a 32-bit module that reads the game's files from its "
+es "El cargador de juegos solo arranca juegos de 64 bits. Escribe el código del juego (unos 30 MB) en una carpeta de juego con un módulo de 32 bits que lee los archivos del juego de su "
+
+en " as it runs, nothing unpacked; the game then starts in place of an installed title through "
+es " mientras se juega, sin desempaquetar nada; después el juego se inicia en lugar de un título instalado mediante "
+
+en ". Experimental. The "
+es ". Experimental. El "
+
+en " is kept, and must stay where it is: moved or deleted, the game can't start. DLC is not served."
+es " se conserva y debe quedarse donde está: si se mueve o se borra, el juego no puede arrancar. No se sirve el DLC."
+
+en "Unpack this 32-bit game?"
+es "¿Desempaquetar este juego de 32 bits?"
+
+en "The game loader runs 64-bit games only. Extracts "
+es "El cargador de juegos solo arranca juegos de 64 bits. Extrae "
+
+en " into a game folder (exefs/ and romfs.bin), which then starts in place of an installed title through Atmosphère"
+es " en una carpeta de juego (exefs/ y romfs.bin), que después se inicia en lugar de un título instalado mediante Atmosphère"
+
+en "Unpack for LayeredFS?"
+es "¿Desempaquetar para LayeredFS?"
+
+en "Extracts "
+es "Extrae "
+
+en " into a LayeredFS folder"
+es " en una carpeta LayeredFS"
+
+en " (source multi-game XCI is kept)."
+es " (se conserva el XCI original de varios juegos)."
+
+en " (source "
+es " (el "
+
+en " is kept per Extraction settings)."
+es " original se conserva según los ajustes de Extracción)."
+
+en " and deletes the source "
+es " y después borra el "
+
+en " afterward."
+es " original."
+
+en " DLC is NOT unpacked: if this file has the game's DLC, keep a copy of it."
+es " El DLC NO se desempaqueta: si este archivo tiene el DLC del juego, guarda una copia."
+
+en "Unpack"
+es "Desempaquetar"
+
+en "Could not unpack: "
+es "No se pudo desempaquetar: "
+
+en "Cancel backup?"
+es "¿Cancelar la copia?"
+
+en "Partial files will be deleted."
+es "Se borrarán los archivos a medias."
+
+en "Cancel backup"
+es "Cancelar copia"
+
+en "Continue"
+es "Continuar"
+
+en "Cancel unpacking?"
+es "¿Cancelar el desempaquetado?"
+
+en "Partial files will be deleted and the source archive kept."
+es "Se borrarán los archivos a medias y se conservará el archivo original."
+
+en "Cancel unpack"
+es "Cancelar desempaquetado"
+
+en "Backup canceled"
+es "Copia cancelada"
+
+en "Backup failed"
+es "La copia falló"
+
+en "Saved as XCI"
+es "Guardado como XCI"
+
+en "Backed up and unpacked"
+es "Copiado y desempaquetado"
+
+en "Unpack canceled"
+es "Desempaquetado cancelado"
+
+en "Prepare failed"
+es "La preparación falló"
+
+en "Unpack failed"
+es "El desempaquetado falló"
+
+en "Could not prepare game: "
+es "No se pudo preparar el juego: "
+
+en "Could not unpack game: "
+es "No se pudo desempaquetar el juego: "
+
+en "Prepared: its files stay in the "
+es "Preparado: sus archivos siguen en el "
+
+en " file. Press A to start."
+es ". Pulsa A para iniciar."
+
+en "Unpacked (source file kept). Press A to start."
+es "Desempaquetado (se conserva el archivo original). Pulsa A para iniciar."
+
+en "Unpacked. Press A to start."
+es "Desempaquetado. Pulsa A para iniciar."
+
+en "Unpacked (could not delete all source files)."
+es "Desempaquetado (no se pudieron borrar todos los archivos originales)."
+
+en "Select title to unpack"
+es "Elige el título que desempaquetar"
+
+en "Title "
+es "Título "
+
+en "Unrestored game files in donor slot"
+es "Archivos del juego sin restaurar en el hueco del donante"
+
+en " Restore those files back to "
+es " ¿Restaurar esos archivos en "
+
+en ", then start this game again?"
+es " y volver a iniciar este juego?"
+
+en "Restore here"
+es "Restaurar aquí"
+
+en "Choose folder"
+es "Elegir carpeta"
+
+en " Choose an empty folder (or create a new one) to restore those files into, then start this game again."
+es " Elige una carpeta vacía (o crea una nueva) donde restaurar esos archivos, y vuelve a iniciar este juego."
+
+en "Game files restored"
+es "Archivos del juego restaurados"
+
+en "Could not restore game files"
+es "No se pudieron restaurar los archivos del juego"
+
+en " You can now start your game again."
+es " Ya puedes volver a iniciar tu juego."
+
+en "New folder name"
+es "Nombre de la carpeta nueva"
+
+en "A folder with that name already exists; select it below or choose another name"
+es "Ya hay una carpeta con ese nombre; elígela abajo o pon otro nombre"
+
+en "That folder already contains game files"
+es "Esa carpeta ya tiene archivos de juego"
+
+en "Unrestored game files"
+es "Archivos del juego sin restaurar"
+
+en "Select destination folder"
+es "Elige la carpeta de destino"
+
+en "New folder"
+es "Carpeta nueva"
+
+en "Create a new folder in "
+es "Crear una carpeta nueva en "
+
+en "Available"
+es "Libre"
+
+en "Occupied"
+es "Ocupada"
+
+en "Create"
+es "Crear"
+
+en "Mark at least one file first"
+es "Marca al menos un archivo primero"
+
+en "Delete "
+es "Borrar "
+
+en "file"
+es "archivo"
+
+en "files"
+es "archivos"
+
+en "Deletes "
+es "Borra "
+
+en "marked archive"
+es "archivo marcado"
+
+en "marked archives"
+es "archivos marcados"
+
+en "). Unpacked LayeredFS folders, saves, and settings are kept, but without its .nup file a game can no longer start with the game loader."
+es "). Se conservan las carpetas LayeredFS desempaquetadas, las partidas y los ajustes, pero sin su archivo .nup un juego ya no puede iniciarse con el cargador de juegos."
+
+en "Delete"
+es "Borrar"
+
+en " deleted ("
+es " borrados ("
+
+en " failed)"
+es " fallidos)"
+
+en " deleted"
+es " borrados"
+
+en "Duplicates"
+es "Duplicados"
+
+en "No duplicate archives found for unpacked games."
+es "No se encontraron archivos duplicados de juegos desempaquetados."
+
+en "duplicate archive"
+es "archivo duplicado"
+
+en "duplicate archives"
+es "archivos duplicados"
+
+en " marked ("
+es " marcados ("
+
+en "   (unpacked in "
+es "   (desempaquetado en "
+
+en "Mark"
+es "Marcar"
+
+en "Mark all"
+es "Marcar todo"
+
+en "Delete marked"
+es "Borrar marcados"
+
+en "Unpacked already, in "
+es "Ya desempaquetado, en "
+
+en "It can't be unpacked: "
+es "No se puede desempaquetar: "
+
+en "The card is of the FAT32 kind: it takes no file of 4 GB or more, so this one stays in parts"
+es "La tarjeta es de tipo FAT32: no admite archivos de 4 GB o más, así que este se queda en partes"
+
+en "Join its "
+es "¿Unir sus "
+
+en " parts?"
+es " partes?"
+
+en "Its parts are added to the end of the first, one at a time, each deleted once it is there: the card needs room for its largest part ("
+es "Sus partes se añaden al final de la primera, una a una, y cada una se borra en cuanto está: la tarjeta necesita sitio para su parte más grande ("
+
+en ") besides them. "
+es ") además de ellas. "
+
+en " in all: some minutes. Don't turn the console off; if it is, the joining is finished the next time nx2-flow opens."
+es " en total: unos minutos. No apagues la consola; si se apaga, la unión se termina la próxima vez que se abra nx2-flow."
+
+en "Join them"
+es "Unirlas"
+
+en "It is under 4 GB: a card of any kind takes it whole"
+es "Ocupa menos de 4 GB: cualquier tipo de tarjeta lo admite entero"
+
+en "A game folder isn't cut in parts"
+es "Una carpeta de juego no se corta en partes"
+
+en "Cut it in "
+es "¿Cortarlo en "
+
+en "For a card of the FAT32 kind, which takes no file of 4 GB or more: "
+es "Para una tarjeta de tipo FAT32, que no admite archivos de 4 GB o más: "
+
+en " becomes "
+es " pasa a ser "
+
+en ".001, .002... of 4 GB at most, which nx2-flow"
+es ".001, .002... de 4 GB como mucho, que nx2-flow"
+
+en " and its game loader read"
+es " y su cargador de juegos leen"
+
+en " reads"
+es " lee"
+
+en " as the one file. The card needs room for one part (4 GB) besides it. Some minutes; don't turn the console off (if it is, the cutting is finished the next time nx2-flow opens)."
+es " como un solo archivo. La tarjeta necesita sitio para una parte (4 GB) además de él. Unos minutos; no apagues la consola (si se apaga, el corte se termina la próxima vez que se abra nx2-flow)."
+
+en "Cut it"
+es "Cortarlo"
+
+en " in "
+es " en "
+
+en " parts"
+es " partes"
+
+en ", and its update's file"
+es ", y el archivo de su actualización"
+
+en "It isn't unpacked: the game is gone from the card with it (its saves and settings stay)."
+es "No está desempaquetado: el juego desaparece de la tarjeta con él (se conservan sus partidas y ajustes)."
+
+en "Its game stays, unpacked in "
+es "Su juego se queda, desempaquetado en "
+
+en "The parts weren't joined"
+es "No se unieron las partes"
+
+en "The file wasn't cut"
+es "No se cortó el archivo"
+
+en "It can't be done: "
+es "No se puede hacer: "
+
+en "A file was left half cut or joined"
+es "Un archivo se quedó a medio cortar o unir"
+
+en "It can't be finished: "
+es "No se puede terminar: "
+
+en ". The file: "
+es ". El archivo: "
+
+en "Finishing what was cut short"
+es "Terminando lo que quedó a medias"
+
+en "It can't be stopped half way: the file would be neither whole nor in parts"
+es "No se puede parar a medias: el archivo no quedaría ni entero ni en partes"
+
+en "The parts weren't all joined"
+es "No se unieron todas las partes"
+
+en "The file wasn't all cut"
+es "No se cortó todo el archivo"
+
+en ". Nothing of the game is lost: what is to be done is written down, and is finished the next time nx2-flow opens."
+es ". No se pierde nada del juego: lo que falta por hacer está apuntado y se termina la próxima vez que se abra nx2-flow."
+
+en "Joined into one file"
+es "Unido en un solo archivo"
+
+en "Cut in parts: nx2-flow reads them as the one file"
+es "Cortado en partes: nx2-flow las lee como un solo archivo"
+
+en "Extraction"
+es "Extracción"
+
+en "Card: "
+es "Tarjeta: "
+
+en " free"
+es " libres"
+
+en "No NUP, NSP or game card file is on the card."
+es "No hay archivos NUP, NSP ni de tarjeta de juego en la tarjeta."
+
+en " unpacked already, "
+es " ya desempaquetado, "
+
+en " in parts"
+es " en partes"
+
+en "Once a file is unpacked"
+es "Cuando se desempaqueta un archivo"
+
+en "Keep the file"
+es "Conservar el archivo"
+
+en "Delete the file"
+es "Borrar el archivo"
+
+en "What is done with a NUP, NSP or game card file once its game is unpacked for LayeredFS. Deleted, it keeps room; kept, a NUP can still start with the game loader. A game card's dump of several games is always kept."
+es "Qué se hace con un archivo NUP, NSP o de tarjeta de juego cuando su juego se desempaqueta para LayeredFS. Si se borra, ahorra espacio; si se conserva, un NUP todavía puede iniciarse con el cargador de juegos. El volcado de una tarjeta con varios juegos siempre se conserva."
+
+en "A game's files (romfs.bin)"
+es "Los archivos de un juego (romfs.bin)"
+
+en "Always in parts"
+es "Siempre en partes"
+
+en "In parts when the card needs it"
+es "En partes cuando la tarjeta lo necesite"
+
+en "Unpacked, a game's files are one image, romfs.bin. On a card of the FAT32 kind, which takes no file of 4 GB or more, a larger one is written as a folder of parts (romfs.bin/00, 01... of 4 GB), which kaiHEN 20261201 and later reads as one. Always: in parts on any card. Not tried on a FAT32 card yet."
+es "Desempaquetados, los archivos de un juego son una sola imagen, romfs.bin. En una tarjeta de tipo FAT32, que no admite archivos de 4 GB o más, uno más grande se escribe como una carpeta de partes (romfs.bin/00, 01... de 4 GB), que kaiHEN 20261201 y posteriores leen como una sola. Siempre: en partes en cualquier tarjeta. Aún no probado en una tarjeta FAT32."
+
+en "  -  not unpacked"
+es "  -  sin desempaquetar"
+
+en "  -  unpacked"
+es "  -  desempaquetado"
+
+en " and its update "
+es " y su actualización "
+
+en "   It can't be unpacked: "
+es "   No se puede desempaquetar: "
+
+en "   Over 4 GB on a card of the FAT32 kind: X cuts it in parts."
+es "   Más de 4 GB en una tarjeta de tipo FAT32: X lo corta en partes."
+
+en "Change"
+es "Cambiar"
+
+en "Join parts"
+es "Unir partes"
+
+en "Cut in parts"
+es "Cortar en partes"
+
+en "Joining its parts"
+es "Uniendo sus partes"
+
+en "Cutting it in parts"
+es "Cortándolo en partes"
+
+en "Don't turn the console off. If it is, this is finished the next time nx2-flow opens."
+es "No apagues la consola. Si se apaga, esto se termina la próxima vez que se abra nx2-flow."
+
+en "Expand donor save data?"
+es "¿Ampliar los datos guardados del donante?"
+
+en "No"
+es "No"
+
+en "Yes, expand"
+es "Sí, ampliar"
+
+en "Deleted"
+es "Borrado"
+
+en "Not all of it could be deleted"
+es "No se pudo borrar todo"
+
+en "Expanding save data. Do not power off..."
+es "Ampliando los datos guardados. No apagues la consola..."
+
+en "Could not delete all of \""
+es "No se pudo borrar todo \""
+
+en "\" deleted (reverted to default)"
+es "\" borrado (vuelve al predeterminado)"
+
+en "\" deleted"
+es "\" borrado"
+
+en "This backup doesn't say which slot it is from: it can't be put back"
+es "Esta copia no dice de qué hueco es: no se puede restaurar"
+
+en "The backup "
+es "La copia "
+
+en " was put back"
+es " se ha restaurado"
+
+en "The backup couldn't be put back: "
+es "No se pudo restaurar la copia: "
+
+en " was deleted"
+es " se ha borrado"
+
+en "The backup couldn't be deleted"
+es "No se pudo borrar la copia"
+
+en "The saves from before are back in \""
+es "Las partidas de antes vuelven a estar en \""
+
+en "The saves from before couldn't be put back: "
+es "No se pudieron restaurar las partidas de antes: "
+
+en "Sure? This can't be undone"
+es "¿Seguro? No se puede deshacer"
+
+en "The file is deleted for good: there is no bin to take it back from. Its saves and settings stay."
+es "El archivo se borra para siempre: no hay papelera de donde recuperarlo. Sus partidas y ajustes se quedan."
+
+en "No, keep it"
+es "No, conservarlo"
+
+en "Yes, delete it"
+es "Sí, borrarlo"
+
+en "Deleted "
+es "Borrado: "
+
+en "Could not delete "
+es "No se pudo borrar "
+
+en "Folder deleted: what was in it is in sdmc:"
+es "Carpeta borrada: lo que tenía está en sdmc:"
+
+en "thing"
+es "cosa"
+
+en "things"
+es "cosas"
+
+en " could not be moved out (one of that name is there)"
+es " no se pudo sacar (ya hay una con ese nombre)"
+
+en "nx2-flow comes back here after plugins"
+es "nx2-flow vuelve aquí después de los plugins"
+
+en "The homebrew menu is back as sdmc:/hbmenu.nro"
+es "El menú homebrew vuelve a ser sdmc:/hbmenu.nro"
+
+en "The save wasn't copied, and the game wasn't started: "
+es "No se copió la partida ni se inició el juego: "
+
+en "Imported "
+es "Importada la partida de LayeredFS de "
+
+en "'s LayeredFS save into \""
+es " en \""
+
+en "Copy failed: "
+es "La copia falló: "
+
+en "Delete permanently?"
+es "¿Borrar para siempre?"
+
+en "Permanently delete the marked files from the SD card?"
+es "¿Borrar para siempre los archivos marcados de la tarjeta SD?"
+
+en "Could not delete all archive files"
+es "No se pudieron borrar todos los archivos"
+
+en "Unreadable game file"
+es "Archivo de juego ilegible"
+
+en "Could not write to SD card"
+es "No se pudo escribir en la tarjeta SD"
+
+en "Loose patches"
+es "Parches sueltos"
+
+en "Patch not switched: "
+es "Parche sin cambiar: "
+
+en " on; "
+es " activado; "
+
+en " off (one "
+es " desactivado (un "
+
+en " patch at a time)"
+es " parche a la vez)"
+
+en " on"
+es " activado"
+
+en " off"
+es " desactivado"
+
+en "kaiHEN patch: "
+es "Parche de kaiHEN: "
+
+en "Patches in exefs_patches/"
+es "Parches en exefs_patches/"
+
+en "Patch: "
+es "Parche: "
+
+en "Some on ("
+es "Algunos activados ("
+
+en "NOT FOR THIS VERSION: none of its files is named for this game's modules, so it changes nothing. "
+es "NO ES PARA ESTA VERSIÓN: ninguno de sus archivos lleva el nombre de los módulos de este juego, así que no cambia nada. "
+
+en "One "
+es "Un "
+
+en " patch at a time: turning this on turns the others off. "
+es " parche a la vez: activar este desactiva los demás. "
+
+en "patch file"
+es "archivo de parche"
+
+en "patch files"
+es "archivos de parche"
+
+en "/ (Off renames them to .ips.off). "
+es "/ (No los renombra a .ips.off). "
+
+en "kaiHEN applies it to every title it starts that it is made for, not only through nx2-flow."
+es "kaiHEN lo aplica a cada título para el que está hecho que inicie, no solo a través de nx2-flow."
+
+en "Used by the game loader and, through LayeredFS, by kaiHEN (copied to "
+es "Lo usa el cargador de juegos y, mediante LayeredFS, kaiHEN (copiado en "
+
+en ", and "
+es ", y "
+
+en "A types it; nothing: "
+es "A para escribirlo; vacío: "
+
+en "Left and right change it, A types it ("
+es "Izquierda y derecha lo cambian, A para escribirlo ("
+
+en " to "
+es " a "
+
+en "Program's own: what "
+es "El del programa: lo que tiene para ello el programa de "
+
+en "'s program has for it. Another value is given to it for this game only ("
+es ". Otro valor se le da solo para este juego ("
+
+en "START GAME"
+es "INICIAR JUEGO"
+
+en "Starts it with "
+es "Lo inicia con "
+
+en "Views and folders"
+es "Vistas y carpetas"
+
+en "Add or remove this game from custom views and folders."
+es "Añade o quita este juego de las vistas y carpetas personalizadas."
+
+en "Lays mods over this title's own files through kaiHEN LayeredFS when it starts: "
+es "Superpone mods sobre los archivos de este título mediante LayeredFS de kaiHEN al iniciarse: "
+
+en "/mods, or the sets checked below ("
+es "/mods, o los conjuntos marcados abajo ("
+
+en "/modsets/<name>). The title's code and files are never replaced. Mods already in kaiHEN's own folder for it are set aside while nx2-flow's are in place."
+es "/modsets/<name>). El código y los archivos del título nunca se sustituyen. Los mods que ya hay en la carpeta de kaiHEN para él se apartan mientras están puestos los de nx2-flow."
+
+en "Mod: "
+es "Mod: "
+
+en "Overlays /modsets/"
+es "Superpone /modsets/"
+
+en " via LayeredFS. Lower checked mods override higher ones."
+es " mediante LayeredFS. Los mods marcados más abajo prevalecen sobre los de arriba."
+
+en "Console saves"
+es "Partidas de la consola"
+
+en "Console saves: the title's own, as they are. Or copy them to the card as a slot, and start the title with a slot swapped in (the console's own come back when nx2-flow opens again)."
+es "Partidas de la consola: las del título, tal cual. O cópialas a la tarjeta como un hueco, e inicia el título con un hueco cambiado (las de la consola vuelven cuando se abre nx2-flow otra vez)."
+
+en "Add or remove this title from custom views and folders."
+es "Añade o quita este título de las vistas y carpetas personalizadas."
+
+en "Game loader"
+es "Cargador de juegos"
+
+en "LayeredFS"
+es "LayeredFS"
+
+en "Default ("
+es "Predeterminado ("
+
+en "LayeredFS)"
+es "LayeredFS)"
+
+en "Game loader)"
+es "Cargador de juegos)"
+
+en "A 32-bit game: the game loader runs 64-bit games only, so it is unpacked once and runs in place of an installed title through Atmosphère's contents folder (no overlay)."
+es "Un juego de 32 bits: el cargador de juegos solo arranca juegos de 64 bits, así que se desempaqueta una vez y se ejecuta en lugar de un título instalado mediante la carpeta contents de Atmosphère (sin overlay)."
+
+en "Runs in place of an installed title via kaiHEN LayeredFS."
+es "Se ejecuta en lugar de un título instalado mediante LayeredFS de kaiHEN."
+
+en "Read straight from where it is, with the game loader. For LayeredFS, copy it to the SD card."
+es "Se lee directamente desde donde está, con el cargador de juegos. Para LayeredFS, cópialo a la tarjeta SD."
+
+en "Game loader: straight from the .nsp or .xci file (and its update beside it), through the Switch 2's compatibility modules in /nx2-flow/compat/. LayeredFS: in place of an installed title (unpacks once), for a game that fails with the game loader."
+es "Cargador de juegos: directamente desde el archivo .nsp o .xci (y su actualización al lado), mediante los módulos de compatibilidad de la Switch 2 en /nx2-flow/compat/. LayeredFS: en lugar de un título instalado (se desempaqueta una vez), para un juego que falla con el cargador de juegos."
+
+en "Game loader: reads exefs/ and romfs.bin where they are (a Switch game's through the Switch 2's compatibility modules in /nx2-flow/compat/). LayeredFS: in place of an installed title, for a game that fails with the game loader."
+es "Cargador de juegos: lee exefs/ y romfs.bin donde están (los de un juego de Switch, mediante los módulos de compatibilidad de la Switch 2 en /nx2-flow/compat/). LayeredFS: en lugar de un título instalado, para un juego que falla con el cargador de juegos."
+
+en "Game loader: from the game's own file beside this folder. LayeredFS: in place of an installed title, for a game that fails with the game loader."
+es "Cargador de juegos: desde el archivo del juego junto a esta carpeta. LayeredFS: en lugar de un título instalado, para un juego que falla con el cargador de juegos."
+
+en "Game loader: straight from its file. LayeredFS: in place of an installed title (unpacks once), for a game that fails with the game loader."
+es "Cargador de juegos: directamente desde su archivo. LayeredFS: en lugar de un título instalado (se desempaqueta una vez), para un juego que falla con el cargador de juegos."
+
+en " The other options follow from this one."
+es " Las demás opciones dependen de esta."
+
+en "Start with"
+es "Iniciar con"
+
+en "Current host title"
+es "Título anfitrión actual"
+
+en "Random"
+es "Aleatorio"
+
+en "Requires a native Switch 2 title."
+es "Necesita un título nativo de Switch 2."
+
+en "Requires a Switch 2 Edition or 64-bit Switch 1 title."
+es "Necesita un título Nintendo Switch 2 Edition o de Switch 1 de 64 bits."
+
+en "Any installed Switch title with a RomFS of its own (most games): Atmosphère makes the process from this game's main.npdm. A prepared game's saves stay in its slot on the card (Saves on the card); an unpacked one's are swapped into that title's while it runs."
+es "Cualquier título de Switch instalado con RomFS propio (la mayoría de los juegos): Atmosphère crea el proceso a partir del main.npdm de este juego. Las partidas de un juego preparado se quedan en su hueco de la tarjeta (Partidas en la tarjeta); las de uno desempaquetado se cambian por las de ese título mientras se juega."
+
+en "Requires a 32-bit Switch 1 title with matching address space (or a 64-bit Switch 1 title with a scanned main.npdm on kaiHEN 20261201+). Never a native Switch 2 title or a Switch 2 Edition."
+es "Necesita un título de Switch 1 de 32 bits con el mismo espacio de direcciones (o un título de Switch 1 de 64 bits con un main.npdm analizado en kaiHEN 20261201+). Nunca un título nativo de Switch 2 ni un Nintendo Switch 2 Edition."
+
+en "Requires a Switch 1 title."
+es "Necesita un título de Switch 1."
+
+en "In place of"
+es "En lugar de"
+
+en "Installed donor title replaced at launch. With Saves on the card off, its saves are swapped with the game's while it runs and restored when nx2-flow reopens. "
+es "El título donante instalado que se sustituye al iniciar. Con Partidas en la tarjeta desactivado, sus partidas se cambian por las del juego mientras se juega y se restauran cuando se vuelve a abrir nx2-flow. "
+
+en "May replace its own copy"
+es "Puede sustituir su propia copia"
+
+en "Yes"
+es "Sí"
+
+en "Allow running over this game's own installed copy. It then uses the installed update, DLC and saves, which may not match the version unpacked here."
+es "Permite ejecutarlo sobre la copia instalada de este mismo juego. Entonces usa la actualización, el DLC y las partidas instaladas, que pueden no coincidir con la versión desempaquetada aquí."
+
+en "Service stand-in"
+es "Sustituto del servicio"
+
+en "Not used (in place of itself)"
+es "No se usa (en lugar de sí mismo)"
+
+en "On (32-bit module)"
+es "Sí (módulo de 32 bits)"
+
+en "IF THE GAME CLOSES WITH AN ERROR ON LAUNCH, SET THIS TO OFF. A 32-bit module that enables Saves on the card; turning it Off swaps saves with the donor title instead."
+es "SI EL JUEGO SE CIERRA CON UN ERROR AL INICIARSE, PON ESTO EN NO. Un módulo de 32 bits que permite Partidas en la tarjeta; si se desactiva, las partidas se cambian con las del título donante."
+
+en "IF THE GAME CLOSES WITH AN ERROR ON LAUNCH, SET THIS TO OFF. Provides missing system services and enables Saves on the card; turning it Off swaps saves with the donor title instead."
+es "SI EL JUEGO SE CIERRA CON UN ERROR AL INICIARSE, PON ESTO EN NO. Aporta los servicios del sistema que faltan y permite Partidas en la tarjeta; si se desactiva, las partidas se cambian con las del título donante."
+
+en "Whole RomFS"
+es "RomFS completo"
+
+en "On)"
+es "Sí)"
+
+en "Off)"
+es "No)"
+
+en "Default (On)"
+es "Predeterminado (Sí)"
+
+en "Hold + and - for two seconds in the game (or the buttons of Settings > Overlay buttons): frame rate limit, console mode, CPU boost and the performance panel. A 32-bit module: what needs the game loader (refresh rate, VRR, FSR, resolution) isn't there. On by default.\002Set it to Off if the game stutters or closes."
+es "Mantén + y - dos segundos en el juego (o los botones de Ajustes > Botones del overlay): límite de fotogramas, modo de la consola, aceleración de CPU y el panel de rendimiento. Un módulo de 32 bits: lo que necesita el cargador de juegos (frecuencia, VRR, FSR, resolución) no está. Activado por defecto.\002Ponlo en No si el juego va a tirones o se cierra."
+
+en "Game language"
+es "Idioma del juego"
+
+en "The language this game is told the console has. Default: the one in Settings. System: what the game nx2-flow is open over answers. The game must have the language."
+es "El idioma que se le dice a este juego que tiene la consola. Predeterminado: el de Ajustes. Sistema: lo que responde el juego sobre el que está abierto nx2-flow. El juego tiene que tener ese idioma."
+
+en "Restore defaults"
+es "Restablecer valores"
+
+en "All the options of this page back to their defaults. Nothing else of the game is changed."
+es "Todas las opciones de esta página vuelven a sus valores predeterminados. No se cambia nada más del juego."
+
+en "\002Switch 2 games: few have been tried with these options. Change one at a time, and come back here if the game misbehaves."
+es "\002Juegos de Switch 2: se han probado pocos con estas opciones. Cambia una cada vez, y vuelve aquí si el juego falla."
+
+en "Hold + and - for two seconds in the game: frame rate, console mode, VRR and the performance panel. On by default for Switch games."
+es "Mantén + y - dos segundos en el juego: fotogramas, modo de la consola, VRR y el panel de rendimiento. Activado por defecto en los juegos de Switch."
+
+en "Hold + and - for two seconds in the game: frame rate, console mode, VRR and the performance panel. Off by default for Switch 2 games.\002\003"
+es "Mantén + y - dos segundos en el juego: fotogramas, modo de la consola, VRR y el panel de rendimiento. Desactivado por defecto en los juegos de Switch 2.\002\003"
+
+en " Set it back to Off if the game stutters or closes."
+es " Ponlo en No si el juego va a tirones o se cierra."
+
+en "Add-on content (DLC)"
+es "Contenido descargable (DLC)"
+
+en "The donor title's"
+es "El del título donante"
+
+en "Gives the game the DLC unpacked in its folder (aoc/), through the Service stand-in. Off: it sees the donor title's DLC, if that has any."
+es "Da al juego el DLC desempaquetado en su carpeta (aoc/), mediante el Sustituto del servicio. No: ve el DLC del título donante, si tiene."
+
+en "Gives the game the DLC in its own file, or beside it. Off: it is told it has none."
+es "Da al juego el DLC de su propio archivo, o el que está a su lado. No: se le dice que no tiene."
+
+en "Starts the game with the game loader."
+es "Inicia el juego con el cargador de juegos."
+
+en "LayeredFS unavailable: "
+es "LayeredFS no disponible: "
+
+en "Cannot start. "
+es "No se puede iniciar. "
+
+en "Starts over this game's own installed copy using its console saves."
+es "Se inicia sobre la copia instalada de este juego usando sus partidas de la consola."
+
+en "Starts over this game's own installed copy using the selected SD save slot."
+es "Se inicia sobre la copia instalada de este juego usando el hueco de partida de la SD elegido."
+
+en "Starts in place of "
+es "Se inicia en lugar de "
+
+en " (or another random donor)"
+es " (u otro donante aleatorio)"
+
+en " with SD card saves (donor saves untouched)."
+es " con las partidas de la tarjeta SD (no se tocan las del donante)."
+
+en " by swapping saves with the donor."
+es " cambiando las partidas con el donante."
+
+en "Loads the mod set's files for this game. Off: the game starts with its own files only and no mod code is loaded; the mod set is kept. ExeFS patches are switched one by one below."
+es "Carga los archivos del conjunto de mods para este juego. No: el juego se inicia solo con sus propios archivos y no se carga código de mods; el conjunto se conserva. Los parches de ExeFS se activan uno a uno abajo."
+
+en "Mod set"
+es "Conjunto de mods"
+
+en "mods (default)"
+es "mods (predeterminado)"
+
+en " (missing)"
+es " (no está)"
+
+en "Active mod folder ("
+es "Carpeta de mods en uso ("
+
+en "/mods or /modsets/<name>)."
+es "/mods o /modsets/<name>)."
+
+en "Lays /modsets/"
+es "Superpone /modsets/"
+
+en " over the game's files. Several can be on, in place of the mod set above: of two that have the same file, the lower one's is used."
+es " sobre los archivos del juego. Puede haber varios activados, en lugar del conjunto de arriba: si dos tienen el mismo archivo, se usa el del de más abajo."
+
+en " file"
+es " archivo"
+
+en " files"
+es " archivos"
+
+en "Code mods"
+es "Mods de código"
+
+en "Off ("
+es "No ("
+
+en "Loads .nxh code hooks from the Code/ folder of the mods in use. They must be made for this game and this version of it."
+es "Carga los ganchos de código .nxh de la carpeta Code/ de los mods en uso. Tienen que estar hechos para este juego y para esta versión."
+
+en "ExeFS patches"
+es "Parches de ExeFS"
+
+en "None"
+es "Ninguno"
+
+en "IPS patches for the game's code go in "
+es "Los parches IPS del código del juego van en "
+
+en "/exefs_patches/<name>/<build id>.ips (or .ips32), one folder for each patch: each folder is then switched on or off here."
+es "/exefs_patches/<name>/<build id>.ips (o .ips32), una carpeta por parche: cada carpeta se activa o desactiva aquí."
+
+en "Active SD card save slot ("
+es "Hueco de partida de la tarjeta SD en uso ("
+
+en "/). Left and right switch slots; A manages them."
+es "/). Izquierda y derecha cambian de hueco; A los gestiona."
+
+en "Saves (own copy)"
+es "Partidas (copia propia)"
+
+en "Slot "
+es "Hueco "
+
+en "Console saves (recommended): the installed copy's own. With an SD card slot, the console's saves are set aside and restored the next time nx2-flow opens."
+es "Partidas de la consola (recomendado): las de la copia instalada. Con un hueco de la tarjeta SD, las partidas de la consola se apartan y se restauran la próxima vez que se abra nx2-flow."
+
+en "Saves on the card"
+es "Partidas en la tarjeta"
+
+en "Off (requires stand-in)"
+es "No (necesita el sustituto)"
+
+en "Reads and writes saves directly in "
+es "Lee y escribe las partidas directamente en "
+
+en "/ without touching donor saves (requires kaiHEN 20261201+ with the modified HEN and Service stand-in; for a 32-bit game, its 32-bit module). Set it to Off if a game has trouble saving."
+es "/ sin tocar las del donante (necesita kaiHEN 20261201+ con el HEN modificado y Sustituto del servicio; para un juego de 32 bits, su módulo de 32 bits). Ponlo en No si un juego tiene problemas para guardar."
+
+en "Detailed log"
+es "Registro detallado"
+
+en "Logs every system call for troubleshooting. Slows down loading."
+es "Registra cada llamada al sistema para solucionar problemas. Hace la carga más lenta."
+
+en "View crash log"
+es "Ver registro de fallos"
+
+en "View last log"
+es "Ver último registro"
+
+en "Open crash.txt on screen (press X inside to view log.txt)."
+es "Abre crash.txt en pantalla (pulsa X dentro para ver log.txt)."
+
+en "Open log on screen."
+es "Abre el registro en pantalla."
+
+en "Check file"
+es "Comprobar archivo"
+
+en "Reads the whole NUP file and says whether it is complete and how it is packed."
+es "Lee el archivo NUP entero y dice si está completo y cómo está empaquetado."
+
+en " MB reserve"
+es " MB de reserva"
+
+en "Advanced"
+es "Avanzado"
+
+en "Override reported RAM and loader memory reserve (game loader only)."
+es "Cambia la RAM que se informa y la reserva de memoria del cargador (solo cargador de juegos)."
+
+en "Graphics memory"
+es "Memoria gráfica"
+
+en "Forced: "
+es "Forzada: "
+
+en "The game's own"
+es "La del juego"
+
+en "Through LayeredFS, the title's main.npdm gets the game's graphics memory (its word 0x10) where the game's is larger: the game's own, the default. Forced: exactly that many MB, larger or smaller, in any title's place (kaiHEN 20261201 or later). Too little closes the game as it starts (at 1 MB a game did); nothing else is harmed."
+es "Mediante LayeredFS, el main.npdm del título recibe la memoria gráfica del juego (su palabra 0x10) si la del juego es mayor: la del juego, la predeterminada. Forzada: exactamente esos MB, más o menos, en lugar de los de cualquier título (kaiHEN 20261201 o posterior). Demasiado poca cierra el juego al iniciarse (con 1 MB un juego lo hizo); no se daña nada más."
+
+en "HOME icon"
+es "Icono en HOME"
+
+en "Puts this game on the HOME menu, with its name and icon: opened there, it starts through nx2-flow. You choose which Switch 2 game it takes its permissions from, and are asked before anything is installed. Needs prod.keys on the card. Experimental: titles that aren't Nintendo's can get a console banned."
+es "Pone este juego en el menú HOME, con su nombre e icono: al abrirlo ahí, se inicia a través de nx2-flow. Tú eliges de qué juego de Switch 2 toma sus permisos, y se te pregunta antes de instalar nada. Necesita prod.keys en la tarjeta. Experimental: los títulos que no son de Nintendo pueden hacer que se banee una consola."
+
+en "HOME icons of all games"
+es "Iconos en HOME de todos los juegos"
+
+en "The list of every game here, to put several on the HOME menu at once, or take off those that are there. Nothing is installed until you say so."
+es "La lista de todos los juegos de aquí, para poner varios en el menú HOME a la vez, o quitar los que ya están. No se instala nada hasta que lo digas."
+
+en "Name"
+es "Nombre"
+
+en "Its name on the shelf. A to type another; an empty one gives it back its own"
+es "Su nombre en la estantería. A para escribir otro; uno vacío le devuelve el suyo"
+
+en " (it has it now)."
+es " (lo tiene ahora)."
+
+en " Its own is the one its data says (read with the keys for an NSP), else its file's name."
+es " El suyo es el que dicen sus datos (leídos con las claves en un NSP); si no, el nombre de su archivo."
+
+en "Cover"
+es "Carátula"
+
+en "None (its icon)"
+es "Ninguna (su icono)"
+
+en "Whole case"
+es "Caja completa"
+
+en "Front"
+es "Portada"
+
+en "No cover file for it in /nx2-flow/covers: its icon is shown."
+es "No hay archivo de carátula para él en /nx2-flow/covers: se muestra su icono."
+
+en "The file: "
+es "El archivo: "
+
+en "GameTDB code"
+es "Código de GameTDB"
+
+en "Not known"
+es "Desconocido"
+
+en "The code GameTDB files its covers under (five letters and digits, as in art.gametdb.com/switch/cover/US/<code>.jpg), kept in /nx2-flow/covers/ids.txt. Not known: looked up by its name when covers are downloaded (Settings, Covers: Find by name). A to type it; an empty one forgets it."
+es "El código con el que GameTDB guarda sus carátulas (cinco letras y números, como en art.gametdb.com/switch/cover/US/<code>.jpg), guardado en /nx2-flow/covers/ids.txt. Desconocido: se busca por su nombre al descargar carátulas (Ajustes, Carátulas: Buscar por nombre). A para escribirlo; uno vacío lo olvida."
+
+en "Its plugin says of no GameTDB site for its games' covers (covers = in its file)."
+es "Su plugin no indica ninguna web de GameTDB para las carátulas de sus juegos (covers = en su archivo)."
+
+en "Read from its file. "
+es "Leído de su archivo. "
+
+en "Not read from its file: looked up by its name when covers are downloaded. "
+es "No leído de su archivo: se busca por su nombre al descargar carátulas. "
+
+en "Kept in /nx2-flow/covers/ids.txt. "
+es "Guardado en /nx2-flow/covers/ids.txt. "
+
+en "Its plugin's games are filed by it on GameTDB's "
+es "Los juegos de su plugin están en la web de GameTDB "
+
+en " site (art.gametdb.com/"
+es " (art.gametdb.com/"
+
+en "/cover/US/<code>). A to type another; an empty one goes back to its file's."
+es "/cover/US/<code>). A para escribir otro; uno vacío vuelve al de su archivo."
+
+en "Download its cover"
+es "Descargar su carátula"
+
+en "Working..."
+es "Trabajando..."
+
+en "Its cover from GameTDB, if it has one. "
+es "Su carátula de GameTDB, si tiene. "
+
+en "It has one: Download it again, below, to replace it. "
+es "Ya tiene una: Descargarla de nuevo, abajo, para sustituirla. "
+
+en "Download it again"
+es "Descargarla de nuevo"
+
+en "Its cover from GameTDB again, over the one it has (also one put there by hand), as Settings, Covers says (region, kind)."
+es "Su carátula de GameTDB otra vez, encima de la que tiene (también una puesta a mano), según diga Ajustes, Carátulas (región, tipo)."
+
+en ": a number from "
+es ": un número de "
+
+en "Performance options back to their defaults"
+es "Opciones de rendimiento restablecidas"
+
+en "The performance options are the defaults already"
+es "Las opciones de rendimiento ya son las predeterminadas"
+
+en "No compatible donor title installed"
+es "No hay ningún título donante compatible instalado"
+
+en "Advanced options"
+es "Opciones avanzadas"
+
+en "Incorrect values can prevent games from starting. Press X in Advanced options to reset any setting to its default."
+es "Valores incorrectos pueden impedir que los juegos se inicien. Pulsa X en Opciones avanzadas para restablecer cualquier ajuste."
+
+en "Game name"
+es "Nombre del juego"
+
+en "Could not save the name on the SD card"
+es "No se pudo guardar el nombre en la tarjeta SD"
+
+en "Its own name back: "
+es "Vuelve a su nombre: "
+
+en "Renamed to "
+es "Renombrado a "
+
+en "Could not save it in /nx2-flow/covers/ids.txt"
+es "No se pudo guardar en /nx2-flow/covers/ids.txt"
+
+en "Code forgotten: looked up by its name next time"
+es "Código olvidado: se buscará por su nombre la próxima vez"
+
+en "GameTDB code "
+es "Código de GameTDB "
+
+en ": Download it again for its cover"
+es ": Descargarla de nuevo para tener su carátula"
+
+en "Every game"
+es "Todos los juegos"
+
+en "Downloading its cover..."
+es "Descargando su carátula..."
+
+en "Checking file..."
+es "Comprobando el archivo..."
+
+en " (last start: "
+es " (último inicio: "
+
+en "Automatic ("
+es "Automático ("
+
+en " MB learned)"
+es " MB aprendidos)"
+
+en "Automatic (last start: "
+es "Automático (último inicio: "
+
+en ", ran short"
+es ", se quedó corto"
+
+en "Reported RAM"
+es "RAM informada"
+
+en "Memory reported to the game ("
+es "Memoria que se informa al juego ("
+
+en " MB). Automatic is right for nearly every game. \"Ran short\" means the last run exhausted real host RAM."
+es " MB). Automático es lo correcto para casi todos los juegos. \"Se quedó corto\" significa que la última partida agotó la RAM real del anfitrión."
+
+en "Loader memory reserve"
+es "Reserva de memoria del cargador"
+
+en "RAM reserved for the direct NUP loader ("
+es "RAM reservada para el cargador directo de NUP ("
+
+en "Auto-raise RAM on stall"
+es "Subir la RAM si se atasca"
+
+en "Automatically report more RAM (8992 MB, then 9600 MB) on next launch if startup stalls on a black screen."
+es "Informa de más RAM automáticamente (8992 MB, luego 9600 MB) en el siguiente inicio si el arranque se queda atascado en una pantalla negra."
+
+en "Cleared learned RAM value"
+es "Valor de RAM aprendido borrado"
+
+en "Auto-raise RAM reset to Off"
+es "Subir la RAM si se atasca: vuelve a No"
+
+en " reset to Automatic"
+es " vuelve a Automático"
+
+en "can't clear "
+es "no se puede vaciar "
+
+en "can't set aside "
+es "no se puede apartar "
+
+en "can't write "
+es "no se puede escribir "
+
+en "Active"
+es "En uso"
+
+en "The title's own saved data on the console, as it is: nothing is swapped."
+es "Los datos guardados del título en la consola, tal cual: no se cambia nada."
+
+en "Active (empty)"
+es "En uso (vacío)"
+
+en "Empty"
+es "Vacío"
+
+en "New empty slot"
+es "Hueco vacío nuevo"
+
+en "The game starts from scratch in it."
+es "El juego empieza desde cero en él."
+
+en "Duplicate \""
+es "Duplicar \""
+
+en "Copy the console's saved data into a new slot (the same as the last row)."
+es "Copia los datos guardados de la consola en un hueco nuevo (lo mismo que la última fila)."
+
+en "Copy the active save slot into a new slot."
+es "Copia el hueco de partida en uso en un hueco nuevo."
+
+en "Import game loader saves"
+es "Importar partidas del cargador de juegos"
+
+en "Copy saves from "
+es "Copiar partidas de "
+
+en "/ into \""
+es "/ en \""
+
+en "\" for each console user."
+es "\" para cada usuario de la consola."
+
+en "Copy the console's saved data"
+es "Copiar los datos guardados de la consola"
+
+en "Copies each user's saved data of this title from the console into a new slot, which you name. The console's own is only read. Account saves only (not device or cache data)."
+es "Copia los datos guardados de este título de cada usuario de la consola en un hueco nuevo, al que pones nombre. Los de la consola solo se leen. Solo partidas de cuenta (no datos del dispositivo ni de caché)."
+
+en "Import LayeredFS save: "
+es "Importar partida de LayeredFS: "
+
+en "Copy what "
+es "Copiar lo que "
+
+en " saved through LayeredFS into \""
+es " guardó mediante LayeredFS en \""
+
+en "\". The game loader keeps one save for all users."
+es "\". El cargador de juegos guarda una sola partida para todos los usuarios."
+
+en "Could not read console user profiles"
+es "No se pudieron leer los perfiles de usuario de la consola"
+
+en "Copy failed for "
+es "La copia falló para "
+
+en "Imported game loader saves into \""
+es "Partidas del cargador de juegos importadas en \""
+
+en "\" for "
+es "\" para "
+
+en "user"
+es "usuario"
+
+en "users"
+es "usuarios"
+
+en "New slot name"
+es "Nombre del hueco nuevo"
+
+en "Use default slot name?"
+es "¿Usar el nombre de hueco predeterminado?"
+
+en "Create slot \""
+es "¿Crear el hueco \""
+
+en "Invalid slot name. Use letters, digits, spaces, - _ . (not \"default\")."
+es "Nombre de hueco no válido. Usa letras, números, espacios, - _ . (no \"default\")."
+
+en "A slot with that name already exists"
+es "Ya hay un hueco con ese nombre"
+
+en "Copying save slot..."
+es "Copiando el hueco de partida..."
+
+en "\" created (press A to use)"
+es "\" creado (pulsa A para usarlo)"
+
+en "\" duplicated from \""
+es "\" duplicado de \""
+
+en "\" (press A to use)"
+es "\" (pulsa A para usarlo)"
+
+en "No user has saved data of this title on the console"
+es "Ningún usuario tiene datos guardados de este título en la consola"
+
+en "Name for the copy of the console's saved data"
+es "Nombre de la copia de los datos guardados de la consola"
+
+en "Copy the console's saved data into slot \""
+es "¿Copiar los datos guardados de la consola en el hueco \""
+
+en "Copy"
+es "Copiar"
+
+en "Copying the console's saved data..."
+es "Copiando los datos guardados de la consola..."
+
+en "\": the console's saved data of "
+es "\": los datos guardados de la consola de "
+
+en " user"
+es " usuario"
+
+en " users"
+es " usuarios"
+
+en " copied (press A to use)"
+es " copiados (pulsa A para usarlos)"
+
+en "Could not copy the console's saved data"
+es "No se pudieron copiar los datos guardados de la consola"
+
+en "Choose a slot first: saves are imported into the active slot"
+es "Elige primero un hueco: las partidas se importan en el hueco en uso"
+
+en "No game loader saves found"
+es "No se encontraron partidas del cargador de juegos"
+
+en "Import game loader saves?"
+es "¿Importar las partidas del cargador de juegos?"
+
+en "Copies saves from "
+es "Copia partidas de "
+
+en "\" for each console user (existing saves are backed up as <user>.before-copy)."
+es "\" para cada usuario de la consola (las partidas que ya hay se copian como <user>.before-copy)."
+
+en "Import"
+es "Importar"
+
+en "Import LayeredFS save?"
+es "¿Importar la partida de LayeredFS?"
+
+en "Copies what "
+es "Copia lo que "
+
+en "\". What the slot has now is kept as save.before-copy in the game's folder; the original stays where it is."
+es "\". Lo que tiene ahora el hueco se guarda como save.before-copy en la carpeta del juego; el original se queda donde está."
+
+en "Saved data: the console's own"
+es "Datos guardados: los de la consola"
+
+en "Slot \""
+es "El hueco \""
+
+en "\" is swapped in when it starts; the console's own come back when nx2-flow opens again"
+es "\" se pone al iniciarse; los de la consola vuelven cuando se abre nx2-flow otra vez"
+
+en "Active save slot: \""
+es "Hueco de partida en uso: \""
+
+en "The console's own saved data isn't deleted from here"
+es "Los datos guardados de la consola no se borran desde aquí"
+
+en "The default slot cannot be deleted"
+es "El hueco predeterminado no se puede borrar"
+
+en "\" has no saved files to delete"
+es "\" no tiene archivos guardados que borrar"
+
+en "Delete \""
+es "¿Borrar \""
+
+en "Permanently delete all save data in this slot?"
+es "¿Borrar para siempre todos los datos guardados de este hueco?"
+
+en " Active slot will revert to default."
+es " El hueco en uso volverá al predeterminado."
+
+en "These are the console's own saves: duplicate them into a slot, and back that up"
+es "Estas son las partidas de la consola: duplícalas en un hueco y haz copia de ese"
+
+en "Backed up \""
+es "Copia hecha de \""
+
+en "\" as "
+es "\" como "
+
+en "The backup couldn't be made"
+es "No se pudo hacer la copia"
+
+en "The backup couldn't be made: "
+es "No se pudo hacer la copia: "
+
+en "Put back the saves from before?"
+es "¿Restaurar las partidas de antes?"
+
+en "What was saved in \""
+es "Lo que había guardado en \""
+
+en "\" before the last restore is put back, and what is in the slot now is kept beside it in "
+es "\" antes de la última restauración vuelve, y lo que hay ahora en el hueco se guarda al lado en "
+
+en "/.restore/ (nothing is deleted)."
+es "/.restore/ (no se borra nada)."
+
+en "Put them back"
+es "Restaurarlas"
+
+en "Put back "
+es "¿Restaurar "
+
+en "Everything saved in \""
+es "Todo lo guardado ahora en \""
+
+en "\" now is kept aside on the card (in "
+es "\" se aparta en la tarjeta (en "
+
+en "/.restore/), and this backup's saves take its place. If it isn't the right one, the saves from before can be put back from there."
+es "/.restore/), y las partidas de esta copia ocupan su lugar. Si no es la correcta, desde ahí se pueden restaurar las partidas de antes."
+
+en "Put it back"
+es "Restaurarla"
+
+en "Delete the backup "
+es "¿Borrar la copia "
+
+en "The backup is deleted from the card. It can't be brought back. The slot's saves are not touched."
+es "La copia se borra de la tarjeta. No se puede recuperar. No se tocan las partidas del hueco."
+
+en "Delete it"
+es "Borrarla"
+
+en "Games folder"
+es "Carpeta de juegos"
+
+en "SD card folder scanned for games (.nup, .nsp, .xci, and unpacked folders)."
+es "Carpeta de la tarjeta SD donde se buscan juegos (.nup, .nsp, .xci y carpetas desempaquetadas)."
+
+en "Games from"
+es "Juegos de"
+
+en "PC (network)"
+es "PC (red)"
+
+en "SD card"
+es "Tarjeta SD"
+
+en "Where the games listed are: the card's games folder, or a USB drive or a PC turned on in USB drive and PC (the next row). Y anywhere in the settings goes to the next."
+es "Dónde están los juegos que se muestran: la carpeta de juegos de la tarjeta, o un disco USB o un PC activado en Disco USB y PC (la fila siguiente). Y en cualquier parte de los ajustes pasa al siguiente."
+
+en " Now: only the SD card is turned on."
+es " Ahora: solo está activada la tarjeta SD."
+
+en " Now: "
+es " Ahora: "
+
+en "Games from a USB drive, or from a PC on the same network that serves them with the nx2-flow companion: each turned on or off, their speed and the PC's address. A to open."
+es "Juegos de un disco USB, o de un PC de la misma red que los sirve con el compañero de nx2-flow: cada uno activado o no, su velocidad y la dirección del PC. A para abrir."
+
+en "How Switch 2 games start unless their own options say otherwise. Game loader (default): straight from the file or folder, nothing unpacked. LayeredFS: in place of an installed title; only needed for a game that fails with the game loader."
+es "Cómo se inician los juegos de Switch 2 salvo que sus propias opciones digan otra cosa. Cargador de juegos (predeterminado): directamente desde el archivo o la carpeta, sin desempaquetar nada. LayeredFS: en lugar de un título instalado; solo hace falta para un juego que falla con el cargador de juegos."
+
+en "Switch 2 games"
+es "Juegos de Switch 2"
+
+en "This is nx2-flow for the Switch 1: Switch 2 games aren't listed."
+es "Esto es nx2-flow para Switch 1: no se muestran juegos de Switch 2."
+
+en "Switch games"
+es "Juegos de Switch"
+
+en "Switch games start with the game loader, from the NSP, XCI or folder as it is, with the overlay and the performance options. Starting them through LayeredFS isn't there yet on the Switch 1."
+es "Los juegos de Switch se inician con el cargador de juegos, desde el NSP, XCI o carpeta tal cual, con el overlay y las opciones de rendimiento. Iniciarlos mediante LayeredFS aún no está disponible en Switch 1."
+
+en "32-bit Switch games"
+es "Juegos de Switch de 32 bits"
+
+en "The game loader runs 64-bit games only. A 32-bit game is unpacked on the SD card once, then started in place of a title installed on the console: its code and files go in atmosphere/contents/<title>/ (exefs/ and romfs.bin) and its own main.npdm makes the process 32-bit. Its saves are swapped into the title's, and the title's own are kept on the card; the next start of nx2-flow puts everything back. No overlay. Experimental."
+es "El cargador de juegos solo arranca juegos de 64 bits. Un juego de 32 bits se desempaqueta una vez en la tarjeta SD y luego se inicia en lugar de un título instalado en la consola: su código y archivos van en atmosphere/contents/<title>/ (exefs/ y romfs.bin) y su propio main.npdm hace el proceso de 32 bits. Sus partidas se cambian por las del título, y las del título se guardan en la tarjeta; el siguiente inicio de nx2-flow lo devuelve todo a su sitio. Sin overlay. Experimental."
+
+en "How Switch games start unless their own options say otherwise. Game loader: from the NSP, XCI or folder as it is, with the overlay and the performance options. 32-bit games always start through LayeredFS."
+es "Cómo se inician los juegos de Switch salvo que sus propias opciones digan otra cosa. Cargador de juegos: desde el NSP, XCI o carpeta tal cual, con el overlay y las opciones de rendimiento. Los juegos de 32 bits siempre se inician mediante LayeredFS."
+
+en "The language games are told the console has, with the game loader, unless a game's own options say another. System: what the game nx2-flow is open over answers. The game must have the language."
+es "El idioma que se le dice a los juegos que tiene la consola, con el cargador de juegos, salvo que las opciones de un juego digan otro. Sistema: lo que responde el juego sobre el que está abierto nx2-flow. El juego tiene que tener ese idioma."
+
+en "Style"
+es "Estilo"
+
+en "Library layout and theme. Press A to manage styles or export one to /nx2-flow/styles/."
+es "Disposición y tema de la biblioteca. Pulsa A para gestionar los estilos o exportar uno a /nx2-flow/styles/."
+
+en "Show box art from /nx2-flow/covers/ or game icons only."
+es "Muestra carátulas de /nx2-flow/covers/ o solo los iconos de los juegos."
+
+en "Covers as cases"
+es "Carátulas como cajas"
+
+en "Render covers as 3D cases or flat cards."
+es "Muestra las carátulas como cajas 3D o tarjetas planas."
+
+en "Theme"
+es "Tema"
+
+en "Light"
+es "Claro"
+
+en "Dark"
+es "Oscuro"
+
+en "Download missing covers"
+es "Descargar carátulas que faltan"
+
+en "Download from GameTDB the covers the games don't have yet. A game GameTDB's code isn't known for is looked up by its name (Find by name, below)."
+es "Descarga de GameTDB las carátulas que aún no tienen los juegos. Un juego cuyo código de GameTDB no se conoce se busca por su nombre (Buscar por nombre, abajo)."
+
+en "Receive files from a computer"
+es "Recibir archivos de un ordenador"
+
+en "Receive files over Wi-Fi on port 28302."
+es "Recibe archivos por Wi-Fi en el puerto 28302."
+
+en "Transfer speed limit"
+es "Límite de velocidad de transferencia"
+
+en "Cap Wi-Fi receive speed if SD card writes stall."
+es "Limita la velocidad de recepción por Wi-Fi si la escritura en la tarjeta SD se atasca."
+
+en "Rescan library"
+es "Volver a leer la biblioteca"
+
+en "Check for duplicates"
+es "Buscar duplicados"
+
+en "Find and delete source archives for games that are already unpacked."
+es "Busca y borra los archivos originales de los juegos que ya están desempaquetados."
+
+en "Unpack NUP, NSP, and XCI archives, split or join files for FAT32, or delete source files."
+es "Desempaqueta archivos NUP, NSP y XCI, divide o une archivos para FAT32, o borra archivos originales."
+
+en "Software"
+es "Software"
+
+en "Automatic: the GPU, unless it failed before. Software: never the GPU. Takes effect next time nx2-flow opens."
+es "Automático: la GPU, salvo que fallara antes. Software: nunca la GPU. Se aplica la próxima vez que se abra nx2-flow."
+
+en "Renderer"
+es "Renderizado"
+
+en " (Software)"
+es " (Software)"
+
+en "Show frame rate"
+es "Mostrar fotogramas"
+
+en "Endless shelf"
+es "Estantería sin fin"
+
+en "Wrap around when scrolling past the end of horizontal shelves."
+es "Vuelve al principio al pasar del final en las estanterías horizontales."
+
+en "Views: games, folders and layouts"
+es "Vistas: juegos, carpetas y disposiciones"
+
+en "Which views L-Stick goes through, what each shows, the folders of the SD card, a USB drive or a PC its games are read from, and its layout. Now: "
+es "Qué vistas recorre el stick izquierdo, qué muestra cada una, las carpetas de la tarjeta SD, de un disco USB o de un PC de las que se leen sus juegos, y su disposición. Ahora: "
+
+en "Back up a game card"
+es "Copiar una tarjeta de juego"
+
+en "Dump the inserted game card to .xci or an unpacked LayeredFS folder. Only for the console that owns the card."
+es "Vuelca la tarjeta de juego insertada a .xci o a una carpeta LayeredFS desempaquetada. Solo para la consola dueña de la tarjeta."
+
+en "Low"
+es "Bajo"
+
+en "Medium"
+es "Medio"
+
+en "High"
+es "Alto"
+
+en "Sounds"
+es "Sonidos"
+
+en "Menu sounds (moving, choosing, going back). A style may have its own."
+es "Sonidos del menú (moverse, elegir, volver). Un estilo puede tener los suyos."
+
+en "Music"
+es "Música"
+
+en "Music of the styles that have one (a WAV file in the style's folder)."
+es "Música de los estilos que tienen una (un archivo WAV en la carpeta del estilo)."
+
+en "Button labels"
+es "Etiquetas de botones"
+
+en "Show controller button badges on on-screen controls."
+es "Muestra los iconos de los botones del mando en los controles de la pantalla."
+
+en "Loading screens"
+es "Pantallas de carga"
+
+en "Show progress while preparing or restoring LayeredFS files."
+es "Muestra el progreso al preparar o restaurar archivos de LayeredFS."
+
+en "Overlay buttons"
+es "Botones del overlay"
+
+en " combinations"
+es " combinaciones"
+
+en "The buttons that open the game loader's overlay menu while a game runs, each held for a time of its own (none, or up to 10 seconds). For games started with the game loader. A to change them."
+es "Los botones que abren el menú del overlay del cargador de juegos mientras se juega, cada uno mantenido el tiempo que tenga (nada, o hasta 10 segundos). Para los juegos iniciados con el cargador de juegos. A para cambiarlos."
+
+en "Back here after plugins"
+es "Volver aquí tras los plugins"
+
+en "Programs started by a plugin (an emulator) end in the homebrew menu. On: nx2-flow puts a small program of its own in place of sdmc:/hbmenu.nro, which comes back here after them and opens the homebrew menu (kept as /nx2-flow/hbmenu.nro) the rest of the time. Off puts the homebrew menu back."
+es "Los programas que inicia un plugin (un emulador) terminan en el menú homebrew. Sí: nx2-flow pone un pequeño programa suyo en lugar de sdmc:/hbmenu.nro, que vuelve aquí después de ellos y abre el menú homebrew (guardado como /nx2-flow/hbmenu.nro) el resto del tiempo. No vuelve a poner el menú homebrew."
+
+en "The layout's own"
+es "El de la disposición"
+
+en "Changed"
+es "Cambiado"
+
+en "Colours and fonts"
+es "Colores y fuentes"
+
+en "The layout in use with colours of your own (its background, accent, text, panels), its font and the size of its text, and its glass, without making a layout of your own: the layout itself stays as it is. A to open."
+es "La disposición en uso con colores tuyos (su fondo, acento, texto, paneles), su fuente y el tamaño de su texto, y su cristal, sin hacer una disposición propia: la disposición en sí se queda como está. A para abrir."
+
+en "Download all covers again"
+es "Volver a descargar todas las carátulas"
+
+en "Every game's cover downloaded again, over the one it has (one put there by hand too), and GameTDB's list of names read again. For covers of the wrong game or region, or a smaller one than GameTDB has now."
+es "Se vuelve a descargar la carátula de cada juego, encima de la que tiene (también una puesta a mano), y se lee de nuevo la lista de nombres de GameTDB. Para carátulas del juego o la región equivocados, o más pequeñas de las que tiene ahora GameTDB."
+
+en "Find by name"
+es "Buscar por nombre"
+
+en "GameTDB files covers under a code of its own, which a game's file doesn't have. On: a game with no code in /nx2-flow/covers/ids.txt is looked up by its name in GameTDB's list of games (downloaded once), and the code found is kept. A game's own settings (Covers) can give its code by hand."
+es "GameTDB guarda las carátulas con un código propio, que el archivo de un juego no tiene. Sí: un juego sin código en /nx2-flow/covers/ids.txt se busca por su nombre en la lista de juegos de GameTDB (descargada una vez), y se guarda el código encontrado. Los ajustes de un juego (Carátulas) pueden dar su código a mano."
+
+en "Cover region"
+es "Región de las carátulas"
+
+en "By the game"
+es "Según el juego"
+
+en "The region GameTDB's art is tried in first. By the game: as its code says (US, then Europe, then Japan)."
+es "La región en la que se prueba primero el arte de GameTDB. Según el juego: lo que diga su código (EE. UU., luego Europa, luego Japón)."
+
+en "Cover kind"
+es "Tipo de carátula"
+
+en "Front only"
+es "Solo la portada"
+
+en "Whole case, else front"
+es "Caja completa, si no la portada"
+
+en "Whole case: the back, the spine and the front, which a case on the shelf turns to; the front alone when GameTDB has no more. Front only: never the whole case."
+es "Caja completa: la contraportada, el lomo y la portada, que gira una caja en la estantería; solo la portada cuando GameTDB no tiene más. Solo la portada: nunca la caja completa."
+
+en "Cover quality"
+es "Calidad de las carátulas"
+
+en "How large the pictures are downloaded: low (GameTDB's small ones), medium or high (its largest), and the backgrounds the same way. A size GameTDB doesn't have, the next smaller. Larger pictures take more of the console's memory: medium is the Switch 1's own, high the Switch 2's. Downloading all again brings them in it."
+es "El tamaño con el que se descargan las imágenes: bajo (las pequeñas de GameTDB), medio o alto (las más grandes), y los fondos igual. Si GameTDB no tiene ese tamaño, el siguiente más pequeño. Las imágenes más grandes ocupan más memoria de la consola: medio es el de Switch 1, alto el de Switch 2. Volver a descargarlas todas las trae a ese tamaño."
+
+en "Backgrounds"
+es "Fondos"
+
+en "On (needs a key)"
+es "Sí (necesita una clave)"
+
+en "With a game's cover, its own background for the layouts that show one behind it (SteamGridDB's, by the game's name, into /nx2-flow/backgrounds). GameTDB has none: it needs a SteamGridDB key, the row below."
+es "Con la carátula de un juego, su propio fondo para las disposiciones que muestran uno detrás (de SteamGridDB, por el nombre del juego, en /nx2-flow/backgrounds). GameTDB no tiene: hace falta una clave de SteamGridDB, la fila de abajo."
+
+en "SteamGridDB key"
+es "Clave de SteamGridDB"
+
+en "Set ("
+es "Puesta ("
+
+en "Your own key for SteamGridDB, where the backgrounds come from: steamgriddb.com, Preferences, API. Kept in /nx2-flow/menu.cfg. A to type it; empty takes it out."
+es "Tu propia clave de SteamGridDB, de donde vienen los fondos: steamgriddb.com, Preferences, API. Se guarda en /nx2-flow/menu.cfg. A para escribirla; vacía la quita."
+
+en "Place on HOME icons"
+es "Ubicación en los iconos de HOME"
+
+en "A game's icon on the HOME menu shows where the game is, in a corner of its picture: the microSD card, a USB drive or a PC. Icons already on HOME change when they are put there again (Library, HOME icons of all games)."
+es "El icono de un juego en el menú HOME muestra dónde está el juego, en una esquina de su imagen: la tarjeta microSD, un disco USB o un PC. Los iconos que ya están en HOME cambian cuando se vuelven a poner (Biblioteca, Iconos en HOME de todos los juegos)."
+
+en "Menu language"
+es "Idioma del menú"
+
+en "The language of nx2-flow's own text: the console's (Spanish when the console is in Spanish, English otherwise), English or Spanish. Games' names and the styles' own text stay as they are."
+es "El idioma de los textos de nx2-flow: el de la consola (español si la consola está en español, inglés si no), inglés o español. Los nombres de los juegos y los textos propios de los estilos se quedan como están."
+
+en "SteamGridDB API key"
+es "Clave de la API de SteamGridDB"
+
+en "Renderer change takes effect on next launch"
+es "El cambio de renderizado se aplica en el próximo inicio"
+
+en "Hide loading screens?"
+es "¿Ocultar las pantallas de carga?"
+
+en "While preparing or restoring LayeredFS files, the screen will remain black for several seconds instead of showing progress. It can look as if the console had frozen: it hasn't."
+es "Al preparar o restaurar archivos de LayeredFS, la pantalla se quedará en negro varios segundos en lugar de mostrar el progreso. Puede parecer que la consola se ha colgado: no es así."
+
+en "Hide"
+es "Ocultar"
+
+en "Stop coming back here after plugins?"
+es "¿Dejar de volver aquí tras los plugins?"
+
+en "The homebrew menu goes back to sdmc:/hbmenu.nro, and programs started by a plugin end there again."
+es "El menú homebrew vuelve a sdmc:/hbmenu.nro, y los programas que inicia un plugin vuelven a terminar ahí."
+
+en "Turn off"
+es "Desactivar"
+
+en "This build of nx2-flow doesn't have the stand-in in it"
+es "Esta versión de nx2-flow no lleva el sustituto"
+
+en "Come back here after plugins?"
+es "¿Volver aquí tras los plugins?"
+
+en "sdmc:/hbmenu.nro is copied to /nx2-flow/hbmenu.nro, and a small program of nx2-flow's takes its place: after a plugin's program it starts nx2-flow, otherwise the homebrew menu as before. A homebrew menu copied over it later undoes it. Turn it off here to put things back."
+es "sdmc:/hbmenu.nro se copia en /nx2-flow/hbmenu.nro, y un pequeño programa de nx2-flow ocupa su lugar: tras el programa de un plugin inicia nx2-flow; si no, el menú homebrew como antes. Si más tarde se copia un menú homebrew encima, se deshace. Desactívalo aquí para dejarlo todo como estaba."
+
+en "Turn on"
+es "Activar"
+
+en " found"
+es " encontrados"
+
+en "Games from the SD card only: turn on a USB drive or a PC in Settings, USB drive and PC"
+es "Juegos solo de la tarjeta SD: activa un disco USB o un PC en Ajustes, Disco USB y PC"
+
+en "Off (SD card only)"
+es "No (solo la tarjeta SD)"
+
+en "USB drive, PC"
+es "Disco USB, PC"
+
+en " The game loader reads them with any kaiHEN; LayeredFS needs the nx2 fork's files (hen/main and ro/main)"
+es " El cargador de juegos los lee con cualquier kaiHEN; LayeredFS necesita los archivos de la versión nx2 (hen/main y ro/main)"
+
+en ", which this card has."
+es ", que esta tarjeta tiene."
+
+en ", which this card doesn't have."
+es ", que esta tarjeta no tiene."
+
+en " Experimental."
+es " Experimental."
+
+en "Games from a USB drive (NUP, NSP and XCI files, and unpacked folders), read from it as they run."
+es "Juegos de un disco USB (archivos NUP, NSP y XCI, y carpetas desempaquetadas), leídos de él mientras se juega."
+
+en "PC on the network"
+es "PC en la red"
+
+en "Games from a PC on the same network that serves them with the nx2-flow companion, read from there as they run. A cable is advised; Wi-Fi is slow for most games."
+es "Juegos de un PC de la misma red que los sirve con el compañero de nx2-flow, leídos desde ahí mientras se juega. Se recomienda cable; el Wi-Fi es lento para la mayoría de los juegos."
+
+en "Both can be turned on or off later, with their speed and the PC's address: Settings, USB drive and PC."
+es "Los dos se pueden activar o desactivar más tarde, con su velocidad y la dirección del PC: Ajustes, Disco USB y PC."
+
+en "Where the games listed now are: the SD card or one of those turned on. Y anywhere in the settings goes to the next."
+es "Dónde están los juegos que se muestran ahora: la tarjeta SD o uno de los activados. Y en cualquier parte de los ajustes pasa al siguiente."
+
+en "No drive"
+es "Sin disco"
+
+en "Not in use"
+es "Sin usar"
+
+en "How fast the USB drive reads, measured each time it is opened: what games may be run from it. Games of the first Switch are the ones advised from a USB drive; Switch 2 games are made for storage many times faster, and from most drives they load slowly and may fail. Under "
+es "Lo rápido que lee el disco USB, medido cada vez que se abre: qué juegos se pueden ejecutar desde él. Los juegos de la primera Switch son los recomendados desde un disco USB; los de Switch 2 están hechos para un almacenamiento muchas veces más rápido, y desde la mayoría de los discos cargan despacio y pueden fallar. Por debajo de "
+
+en " is too slow for any game. A measures it again."
+es " es demasiado lento para cualquier juego. A lo vuelve a medir."
+
+en "Measuring..."
+es "Midiendo..."
+
+en "Now: "
+es "Ahora: "
+
+en " in a row"
+es " seguidos"
+
+en " at places apart"
+es " en sitios separados"
+
+en "USB drive speed"
+es "Velocidad del disco USB"
+
+en "How fast the PC serves this console, measured each time its games are listed, as a game reads: what games may be run from it. Under "
+es "Lo rápido que el PC sirve a esta consola, medido cada vez que se listan sus juegos, como lee un juego: qué juegos se pueden ejecutar desde él. Por debajo de "
+
+en " (cable)"
+es " (cable)"
+
+en " over Wi-Fi. "
+es " por Wi-Fi. "
+
+en " over the cable. "
+es " por cable. "
+
+en "PC speed"
+es "Velocidad del PC"
+
+en "PC address"
+es "Dirección del PC"
+
+en "Found by itself"
+es "Encontrada sola"
+
+en " (found)"
+es " (encontrada)"
+
+en "The PC that serves games. Left to itself, the console asks the network which PC is serving, each time the games are listed. A types an address instead, like 192.168.0.67 (with :port after it when the companion says another than 28380); typing auto leaves it to itself again."
+es "El PC que sirve los juegos. Si se deja solo, la consola pregunta a la red qué PC está sirviendo, cada vez que se listan los juegos. A para escribir una dirección, como 192.168.0.67 (con :puerto detrás si el compañero dice otro que no sea 28380); escribir auto lo deja solo otra vez."
+
+en "Games from is not the USB drive: set it to the drive to measure it"
+es "Juegos de no es el disco USB: ponlo en el disco para medirlo"
+
+en "Games from is not the PC: set it to the PC to measure it"
+es "Juegos de no es el PC: ponlo en el PC para medirlo"
+
+en "The PC's address (auto: found by itself)"
+es "La dirección del PC (auto: encontrada sola)"
+
+en "Where are your games?"
+es "¿Dónde están tus juegos?"
+
+en "The SD card is always read"
+es "La tarjeta SD siempre se lee"
+
+en "nx2-flow lists the games of the card's games folder. It can also list games from a USB drive, or from a PC on the same network that serves them with the nx2-flow companion. Turn on what you use; it can be changed later in Settings."
+es "nx2-flow muestra los juegos de la carpeta de juegos de la tarjeta. También puede mostrar juegos de un disco USB, o de un PC de la misma red que los sirve con el compañero de nx2-flow. Activa lo que uses; se puede cambiar más tarde en Ajustes."
+
+en "Select"
+es "Elegir"
+
+en "Left and right: how long the buttons are held before the menu opens (at once, or 1 to 10 seconds). A: its buttons. X: take it away."
+es "Izquierda y derecha: cuánto se mantienen los botones antes de que se abra el menú (al momento, o de 1 a 10 segundos). A: sus botones. X: quitarla."
+
+en "Add a combination"
+es "Añadir una combinación"
+
+en "Two buttons or more, held together."
+es "Dos botones o más, mantenidos a la vez."
+
+en "Back to the defaults"
+es "Volver a los predeterminados"
+
+en "Plus + Minus held 2 seconds, and L + Up + Right stick at once."
+es "Más + Menos mantenidos 2 segundos, y L + Arriba + Stick derecho al momento."
+
+en "At least one combination is kept: without one the overlay menu couldn't be opened"
+es "Se mantiene al menos una combinación: sin ninguna no se podría abrir el menú del overlay"
+
+en "The overlay's buttons are the defaults again"
+es "Los botones del overlay vuelven a ser los predeterminados"
+
+en "Not added: a combination needs two buttons or more"
+es "No añadida: una combinación necesita dos botones o más"
+
+en "Not changed: a combination needs two buttons or more"
+es "Sin cambiar: una combinación necesita dos botones o más"
+
+en "That combination is there already"
+es "Esa combinación ya está"
+
+en " These open the overlay in every game started with the game loader; they take effect at the next start."
+es " Abren el overlay en cada juego iniciado con el cargador de juegos; se aplican en el próximo inicio."
+
+en "Time held"
+es "Tiempo mantenido"
+
+en "Buttons"
+es "Botones"
+
+en "Take away"
+es "Quitar"
+
+en "A new combination"
+es "Una combinación nueva"
+
+en "The combination's buttons"
+es "Los botones de la combinación"
+
+en "In it"
+es "Incluido"
+
+en "Two buttons or more. They are held together, all at the same time."
+es "Dos botones o más. Se mantienen juntos, todos a la vez."
+
+en "In or out"
+es "Incluir o quitar"
+
+en "Done"
+es "Hecho"
+
+en " found in "
+es " encontrados en "
+
+en " received - "
+es " recibidos - "
+
+en " in library"
+es " en la biblioteca"
+
+en "Transfer in progress"
+es "Transferencia en curso"
+
+en "Leaving now cancels the current transfer and deletes the partial file."
+es "Salir ahora cancela la transferencia actual y borra el archivo a medias."
+
+en "Stop transfer"
+es "Parar la transferencia"
+
+en "Stay"
+es "Quedarse"
+
+en "This folder is empty"
+es "Esta carpeta está vacía"
+
+en "No movies found"
+es "No se encontraron películas"
+
+en "No games found"
+es "No se encontraron juegos"
+
+en "Nothing in this view"
+es "No hay nada en esta vista"
+
+en "B: back to the folder it is in."
+es "B: volver a la carpeta en la que está."
+
+en "Add mp4 or mkv files to "
+es "Añade archivos mp4 o mkv a "
+
+en "; L or R: back to the games."
+es "; L o R: volver a los juegos."
+
+en "Nothing found in its folders (Settings > Views). L-Stick: another view."
+es "No se encontró nada en sus carpetas (Ajustes > Vistas). Stick izquierdo: otra vista."
+
+en "Press L-Stick to switch views."
+es "Pulsa el stick izquierdo para cambiar de vista."
+
+en "Serve NSP, XCI or NUP files, or unpacked game folders, from the Companion App, or change Settings > Games from."
+es "Sirve archivos NSP, XCI o NUP, o carpetas de juegos desempaquetadas, desde la Companion App, o cambia Ajustes > Juegos de."
+
+en "Add NSP, XCI or NUP files, or unpacked game folders, to the USB drive, or change Settings > Games from."
+es "Añade archivos NSP, XCI o NUP, o carpetas de juegos desempaquetadas, al disco USB, o cambia Ajustes > Juegos de."
+
+en "Add games to "
+es "Añade juegos a "
+
+en " or open Settings > Receive files from a computer."
+es " o abre Ajustes > Recibir archivos de un ordenador."
+
+en "Switch view"
+es "Cambiar de vista"
+
+en "Moving "
+es "Moviendo "
+
+en ": press A to place, B to cancel"
+es ": pulsa A para colocar, B para cancelar"
+
+en "Empty slot: hold A on a game to move it"
+es "Hueco vacío: mantén A sobre un juego para moverlo"
+
+en "Slot: "
+es "Hueco: "
+
+en "Cannot start: "
+es "No se puede iniciar: "
+
+en "Play"
+es "Jugar"
+
+en "Flip"
+es "Girar"
+
+en "Game settings"
+es "Ajustes del juego"
+
+en "Settings"
+es "Ajustes"
+
+en "Receive"
+es "Recibir"
+
+en "Exit"
+es "Salir"
+
+en "Back up card"
+es "Copiar tarjeta"
+
+en " parts)"
+es " partes)"
+
+en "Error: "
+es "Error: "
+
+en "L / R  other games"
+es "L / R  otros juegos"
+
+en "loose patches"
+es "parches sueltos"
+
+en ", no patches on"
+es ", ningún parche activado"
+
+en "; patches: "
+es "; parches: "
+
+en "Starts with"
+es "Se inicia con"
+
+en "Size"
+es "Tamaño"
+
+en "Atmosphère (in place of a title)"
+es "Atmosphère (en lugar de un título)"
+
+en "Can't start (needs Atmosphère)"
+es "No se puede iniciar (necesita Atmosphère)"
+
+en "Game loader (LayeredFS unavailable)"
+es "Cargador de juegos (LayeredFS no disponible)"
+
+en "Save slot"
+es "Hueco de partida"
+
+en "Choose"
+es "Elegir"
+
+en " (no plugin)"
+es " (sin plugin)"
+
+en "All + Homebrew"
+es "Todos + Homebrew"
+
+en "Plugins"
+es "Plugins"
+
+en "Custom picks"
+es "Selección propia"
+
+en "One view at least stays shown"
+es "Al menos una vista sigue visible"
+
+en "View deleted"
+es "Vista borrada"
+
+en "New view name"
+es "Nombre de la vista nueva"
+
+en "Folder deleted"
+es "Carpeta borrada"
+
+en "Folder \""
+es "Carpeta \""
+
+en "\" created"
+es "\" creada"
+
+en "Folder created (shown in grid styles)"
+es "Carpeta creada (se ve en los estilos de cuadrícula)"
+
+en "Its plugin ("
+es "Su plugin ("
+
+en ".ini) names no program (nro=)."
+es ".ini) no indica ningún programa (nro=)."
+
+en " or "
+es " o "
+
+en " at sdmc:"
+es " en sdmc:"
+
+en "Its program isn't on the SD card: put "
+es "Su programa no está en la tarjeta SD: pon "
+
+en ". Until then, L and R pass this view over."
+es ". Hasta entonces, L y R se saltan esta vista."
+
+en "folder"
+es "carpeta"
+
+en "folders"
+es "carpetas"
+
+en " (hidden)"
+es " (oculta)"
+
+en " (program missing)"
+es " (falta el programa)"
+
+en "A: its page (what it shows, its folders, its layout: "
+es "A: su página (lo que muestra, sus carpetas, su disposición: "
+
+en "). Y: shown now."
+es "). Y: mostrarla ahora."
+
+en "New view"
+es "Vista nueva"
+
+en "A view of its own: what it shows, from folders of its own (the SD card, a USB drive, a PC), in its own layout."
+es "Una vista propia: lo que muestra, desde carpetas propias (la tarjeta SD, un disco USB, un PC), con su propia disposición."
+
+en "New folder in "
+es "Carpeta nueva en "
+
+en "A folder of the card's, in sdmc:"
+es "Una carpeta de la tarjeta, en sdmc:"
+
+en "/: the homebrew menu shows it too. Its programs are moved into it with Y on the shelf (Move to a folder), or carried onto it in a style with pages."
+es "/: el menú homebrew también la muestra. Sus programas se mueven dentro con Y en la estantería (Mover a una carpeta), o se arrastran a ella en un estilo con páginas."
+
+en "Folder: "
+es "Carpeta: "
+
+en "Folder in "
+es "Carpeta en "
+
+en "Create a folder for grid styles."
+es "Crea una carpeta para los estilos de cuadrícula."
+
+en "Edit"
+es "Editar"
+
+en "Shows"
+es "Muestra"
+
+en "Show now"
+es "Mostrar ahora"
+
+en "A: renamed."
+es "A: renombrar."
+
+en "What of its games it shows: all games, Switch 2's, Switch 1's, homebrew programs, a plugin's games, picks of yours (a game's options, Views and folders)..."
+es "Qué juegos suyos muestra: todos los juegos, los de Switch 2, los de Switch 1, programas homebrew, los juegos de un plugin, tu selección (opciones de un juego, Vistas y carpetas)..."
+
+en "In L-Stick's views"
+es "En las vistas del stick izquierdo"
+
+en "Hidden: L-Stick passes it over; it stays here, to show again or to open from here."
+es "Oculta: el stick izquierdo se la salta; se queda aquí, para mostrarla otra vez o abrirla desde aquí."
+
+en "Layout"
+es "Disposición"
+
+en "A: chosen from a miniature of each. Its own: "
+es "A: se elige de una miniatura de cada una. La suya: "
+
+en ", made for this kind of view (no other view can have it)."
+es ", hecha para este tipo de vista (ninguna otra vista puede tenerla)."
+
+en "A: chosen from a miniature of each. The menu's: the one in use stays as it opens."
+es "A: se elige de una miniatura de cada una. La del menú: la que esté en uso se queda al abrirse."
+
+en "Left and right: the SD card, a USB drive or a PC (the companion app serves its folders). A: its folder. X: taken off."
+es "Izquierda y derecha: la tarjeta SD, un disco USB o un PC (la app compañera sirve sus carpetas). A: su carpeta. X: quitarla."
+
+en " USB drives are turned off: Settings > USB drive and PC."
+es " Los discos USB están desactivados: Ajustes > Disco USB y PC."
+
+en " The PC is turned off: Settings > USB drive and PC."
+es " El PC está desactivado: Ajustes > Disco USB y PC."
+
+en " Only games are read from a USB drive or a PC: the menu's own, and those of plugins whose programs read one."
+es " De un disco USB o un PC solo se leen juegos: los del menú, y los de los plugins cuyos programas leen uno."
+
+en "Folder of games "
+es "Carpeta de juegos "
+
+en "Add a folder of games"
+es "Añadir una carpeta de juegos"
+
+en "None yet: it reads its plugin's "
+es "Ninguna todavía: lee los "
+
+en " as it opens (of the SD card, a USB drive or a PC, as its plugin file says). With folders of its own, it reads those instead: up to 10."
+es " de su plugin al abrirse (de la tarjeta SD, un disco USB o un PC, según diga su archivo de plugin). Con carpetas propias, lee esas en su lugar: hasta 10."
+
+en "None yet: it shows the menu's own games (Settings > Games from). With folders of its own, it reads those as it opens: up to 10, of the SD card, a USB drive or a PC. Only what it reads is searched: a view of SD folders alone never waits for a drive or the network."
+es "Ninguna todavía: muestra los juegos del menú (Ajustes > Juegos de). Con carpetas propias, lee esas al abrirse: hasta 10, de la tarjeta SD, un disco USB o un PC. Solo se busca en lo que lee: una vista solo de carpetas de la SD nunca espera a un disco ni a la red."
+
+en "Up to 10."
+es "Hasta 10."
+
+en "Back to the shelf, with this view."
+es "Volver a la estantería, con esta vista."
+
+en "Delete this view"
+es "Borrar esta vista"
+
+en "Its games stay where they are: only the view goes."
+es "Sus juegos se quedan donde están: solo se va la vista."
+
+en "View name"
+es "Nombre de la vista"
+
+en "Folder of games ("
+es "Carpeta de juegos ("
+
+en "Folder of games (SD card; left and right change it to a USB drive or a PC)"
+es "Carpeta de juegos (tarjeta SD; izquierda y derecha la cambian a un disco USB o un PC)"
+
+en "Folder"
+es "Carpeta"
+
+en "Take off"
+es "Quitar"
+
+en "White"
+es "Blanco"
+
+en "Snow"
+es "Nieve"
+
+en "Silver"
+es "Plata"
+
+en "Grey"
+es "Gris"
+
+en "Slate"
+es "Pizarra"
+
+en "Graphite"
+es "Grafito"
+
+en "Ink"
+es "Tinta"
+
+en "Black"
+es "Negro"
+
+en "Navy"
+es "Azul marino"
+
+en "Blue"
+es "Azul"
+
+en "Sky"
+es "Cielo"
+
+en "Cyan"
+es "Cian"
+
+en "Teal"
+es "Verde azulado"
+
+en "Green"
+es "Verde"
+
+en "Lime"
+es "Lima"
+
+en "Forest"
+es "Bosque"
+
+en "Yellow"
+es "Amarillo"
+
+en "Amber"
+es "Ámbar"
+
+en "Orange"
+es "Naranja"
+
+en "Red"
+es "Rojo"
+
+en "Crimson"
+es "Carmesí"
+
+en "Pink"
+es "Rosa"
+
+en "Magenta"
+es "Magenta"
+
+en "Purple"
+es "Morado"
+
+en "Plum"
+es "Ciruela"
+
+en "Brown"
+es "Marrón"
+
+en "Sand"
+es "Arena"
+
+en "Cream"
+es "Crema"
+
+en "Background"
+es "Fondo"
+
+en "Background, lower"
+es "Fondo, parte baja"
+
+en "Accent"
+es "Acento"
+
+en "Text"
+es "Texto"
+
+en "Secondary text"
+es "Texto secundario"
+
+en "Panels"
+es "Paneles"
+
+en "Left and right: another layout (it is shown at once). Each keeps a look of its own."
+es "Izquierda y derecha: otra disposición (se muestra al momento). Cada una guarda su propio aspecto."
+
+en "The layout's"
+es "El de la disposición"
+
+en "Left and right: a colour of the menu's. A: any colour, as #RRGGBB. X: the layout's own again."
+es "Izquierda y derecha: un color del menú. A: cualquier color, como #RRGGBB. X: otra vez el de la disposición."
+
+en " A picture or a video the layout has behind its games stays: only its colours change. When the text is hard to read on it, the text's colour changes too (unless you chose one)."
+es " Una imagen o un vídeo que la disposición tiene detrás de sus juegos se queda: solo cambian sus colores. Cuando el texto se lee mal sobre él, también cambia el color del texto (salvo que hayas elegido uno)."
+
+en " Hard to read on the background? A shadow is put under it (Text shadow: Automatic)."
+es " ¿Se lee mal sobre el fondo? Se le pone una sombra debajo (Sombra del texto: Automática)."
+
+en " The boxes and bars of the layout, and the plates behind its games."
+es " Los recuadros y barras de la disposición, y las placas detrás de sus juegos."
+
+en " A colour the layout names in its palette."
+es " Un color que la disposición nombra en su paleta."
+
+en "Colour: "
+es "Color: "
+
+en "Font"
+es "Fuente"
+
+en "The menu's"
+es "La del menú"
+
+en "Bold"
+es "Negrita"
+
+en "Pixels"
+es "Píxeles"
+
+en "The font of the shelf's text: the layout's, the menu's, the menu's in bold, or a font of pixels."
+es "La fuente del texto de la estantería: la de la disposición, la del menú, la del menú en negrita, o una fuente de píxeles."
+
+en "Smaller"
+es "Más pequeño"
+
+en "Larger"
+es "Más grande"
+
+en "Large"
+es "Grande"
+
+en "Largest"
+es "Enorme"
+
+en "Text size"
+es "Tamaño del texto"
+
+en "The size of the shelf's text: its titles, its labels and its words."
+es "El tamaño del texto de la estantería: sus títulos, sus etiquetas y sus palabras."
+
+en "Text shadow"
+es "Sombra del texto"
+
+en "A shadow under the shelf's text. Automatic: when your colours make it hard to read."
+es "Una sombra bajo el texto de la estantería. Automática: cuando tus colores lo hacen difícil de leer."
+
+en "Glass"
+es "Cristal"
+
+en "Glass: what is behind the layout's panels and the plates of its games, blurred and tinted. On makes all of them glass; off, none."
+es "Cristal: lo que hay detrás de los paneles de la disposición y de las placas de sus juegos, desenfocado y teñido. Sí lo hace todo de cristal; No, nada."
+
+en "Strong"
+es "Fuerte"
+
+en "Glass blur"
+es "Desenfoque del cristal"
+
+en "How much what is behind the glass is blurred."
+es "Cuánto se desenfoca lo que hay detrás del cristal."
+
+en "Frosted"
+es "Esmerilado"
+
+en "Clear"
+es "Transparente"
+
+en "Smoke"
+es "Ahumado"
+
+en "Glass tint"
+es "Tinte del cristal"
+
+en "The colour the glass is tinted with."
+es "El color con el que se tiñe el cristal."
+
+en "Back to the layout's own look"
+es "Volver al aspecto de la disposición"
+
+en "Every change of yours to this layout undone."
+es "Se deshacen todos tus cambios en esta disposición."
+
+en "Could not write /nx2-flow/style-looks.json"
+es "No se pudo escribir /nx2-flow/style-looks.json"
+
+en "Colour (#RRGGBB) for "
+es "Color (#RRGGBB) para "
+
+en "Not a colour: write it as #RRGGBB"
+es "No es un color: escríbelo como #RRGGBB"
+
+en ": its own look again"
+es ": otra vez su propio aspecto"
+
+en "  (changed)"
+es "  (cambiado)"
+
+en "Colour"
+es "Color"
+
+en "Layout's"
+es "El de la disposición"
+
+en "Undo all"
+es "Deshacer todo"
+
+en "'s layout: "
+es " (disposición): "
+
+en "the menu's"
+es "la del menú"
+
+en "Its plugin's: "
+es "La de su plugin: "
+
+en "its plugin's: "
+es "la de su plugin: "
+
+en "Its own: "
+es "La suya: "
+
+en "its own: "
+es "la suya: "
+
+en "Cannot use style: "
+es "No se puede usar el estilo: "
+
+en " is made for the "
+es " está hecho solo para la vista "
+
+en " view only"
+es "."
+
+en "Layout of "
+es "Disposición de "
+
+en "Its plugin's ("
+es "La de su plugin ("
+
+en "Its own ("
+es "La suya ("
+
+en "The menu's (now "
+es "La del menú (ahora "
+
+en " (error)"
+es " (error)"
+
+en " only)"
+es " solamente)"
+
+en "Use"
+es "Usar"
+
+en "Move"
+es "Mover"
+
+en "Manage folders in Settings > Views"
+es "Gestiona las carpetas en Ajustes > Vistas"
+
+en "No custom views or folders yet. Create them in Settings > Views."
+es "Aún no hay vistas ni carpetas personalizadas. Créalas en Ajustes > Vistas."
+
+en "Toggle"
+es "Cambiar"
+
+en "Game \""
+es "Juego \""
+
+en "\" not found"
+es "\" no encontrado"
+
+en "Homebrew not found: "
+es "Homebrew no encontrado: "
+
+en "Style \""
+es "Estilo \""
+
+en "View \""
+es "Vista \""
+
+en "\" not found in this view"
+es "\" no está en esta vista"
+
+en "Exit nx2-flow?"
+es "¿Salir de nx2-flow?"
+
+en "Return to the homebrew menu."
+es "Volver al menú homebrew."
+
+en "movie"
+es "película"
+
+en "movies"
+es "películas"
+
+en "Starred"
+es "Con estrella"
+
+en "Unpacked"
+es "Desempaquetado"
+
+en "Moved to \""
+es "Movido a \""
+
+en "A folder with that name already exists"
+es "Ya hay una carpeta con ese nombre"
+
+en "program"
+es "programa"
+
+en "programs"
+es "programas"
+
+en "It is in that folder already"
+es "Ya está en esa carpeta"
+
+en "A folder can't go into itself"
+es "Una carpeta no puede ir dentro de sí misma"
+
+en "/ has a "
+es "/ ya tiene un "
+
+en " already"
+es " dentro"
+
+en "Could not move it to sdmc:"
+es "No se pudo mover a sdmc:"
+
+en "Moved to sdmc:"
+es "Movido a sdmc:"
+
+en "A folder's name can't be empty, start with a dot or have / \\ : * ? \" < > |"
+es "El nombre de una carpeta no puede estar vacío, empezar por un punto ni tener / \\ : * ? \" < > |"
+
+en "Could not make sdmc:"
+es "No se pudo crear sdmc:"
+
+en "Folder sdmc:"
+es "Carpeta sdmc:"
+
+en "/ made"
+es "/ creada"
+
+en "A: moved to sdmc:"
+es "A: se mueve a sdmc:"
+
+en "/ on the card. The homebrew menu shows it there too."
+es "/ en la tarjeta. El menú homebrew también lo muestra ahí."
+
+en "New folder here, and in it"
+es "Carpeta nueva aquí, y dentro"
+
+en "A folder made in sdmc:"
+es "Una carpeta creada en sdmc:"
+
+en "/, named now, and this moved into it."
+es "/, con nombre ahora, y esto movido dentro."
+
+en "Open"
+es "Abrir"
+
+en "What is in it."
+es "Lo que tiene dentro."
+
+en "Started now, as the homebrew menu starts it: nx2-flow closes, and the program runs in its place."
+es "Se inicia ahora, como lo inicia el menú homebrew: nx2-flow se cierra y el programa se ejecuta en su lugar."
+
+en "Star"
+es "Estrella"
+
+en "Starred: listed first. The star is the homebrew menu's own (a small file beside it), so the homebrew menu shows it too."
+es "Con estrella: sale primero. La estrella es la del propio menú homebrew (un pequeño archivo al lado), así que el menú homebrew también la muestra."
+
+en "Move to a folder"
+es "Mover a una carpeta"
+
+en "Moved on the card, into another folder of sdmc:"
+es "Se mueve en la tarjeta, a otra carpeta de sdmc:"
+
+en "/ (or back to it)."
+es "/ (o de vuelta a ella)."
+
+en "New folder here"
+es "Carpeta nueva aquí"
+
+en "A folder of the card's made in sdmc:"
+es "Una carpeta de la tarjeta creada en sdmc:"
+
+en "/, named now."
+es "/, con nombre ahora."
+
+en "Rename"
+es "Renombrar"
+
+en "The folder renamed on the card."
+es "La carpeta se renombra en la tarjeta."
+
+en "Delete the folder"
+es "Borrar la carpeta"
+
+en "What is in it goes up a level; the folder is then deleted. No program is deleted."
+es "Lo que tiene dentro sube un nivel; luego se borra la carpeta. No se borra ningún programa."
+
+en "In views of picks of yours, and in this view's folders."
+es "En tus vistas de selección propia, y en las carpetas de esta vista."
+
+en "Its file deleted from the card, for good (its own folder too, when nothing else is in it)."
+es "Su archivo se borra de la tarjeta, para siempre (también su carpeta, si no hay nada más en ella)."
+
+en "Starred: listed first"
+es "Con estrella: sale primero"
+
+en "Star taken off"
+es "Estrella quitada"
+
+en "Folder name"
+es "Nombre de la carpeta"
+
+en "A folder's name can't start with a dot or have / \\ : * ? \" < > |"
+es "El nombre de una carpeta no puede empezar por un punto ni tener / \\ : * ? \" < > |"
+
+en "Could not rename it (is there one of that name?)"
+es "No se pudo renombrar (¿hay otra con ese nombre?)"
+
+en "Could not delete the folder"
+es "No se pudo borrar la carpeta"
+
+en "Delete the folder "
+es "¿Borrar la carpeta "
+
+en "What is in it ("
+es "Lo que tiene dentro ("
+
+en ") goes up to sdmc:"
+es ") sube a sdmc:"
+
+en "/, then the folder is deleted. Nothing in it is deleted."
+es "/, y luego se borra la carpeta. No se borra nada de lo que tiene."
+
+en "Move out and delete"
+es "Sacar y borrar"
+
+en " is deleted for good: there is no bin to take it back from. Its settings and data, kept elsewhere, stay."
+es " se borra para siempre: no hay papelera de donde recuperarlo. Sus ajustes y datos, guardados en otra parte, se quedan."
+
+en "Folder - "
+es "Carpeta - "
+
+en "Move to"
+es "Mover a"
+
+en "Move here"
+es "Mover aquí"
+
+en "\" failed: "
+es "\" falló: "
+
+en " (see /nx2-flow/style-log.txt)"
+es " (mira /nx2-flow/style-log.txt)"
+
+en "Active style cannot be hidden from L / R"
+es "El estilo en uso no se puede ocultar de L / R"
+
+en "Exported to "
+es "Exportado a "
+
+en "Reloaded "
+es "Recargado: "
+
+en "style"
+es "estilo"
+
+en "styles"
+es "estilos"
+
+en "Styles"
+es "Estilos"
+
+en "  (custom)"
+es "  (personalizado)"
+
+en "Error"
+es "Error"
+
+en "Hidden in L / R"
+es "Oculto en L / R"
+
+en "Apply"
+es "Aplicar"
+
+en "Export copy"
+es "Exportar copia"
+
+en "Reload"
+es "Recargar"
+
+en "32-bit module"
+es "Módulo de 32 bits"
+
+en "L / R: category"
+es "L / R: categoría"
+
+en "LayeredFS unavailable"
+es "LayeredFS no disponible"
+
+en "No compatible donor title"
+es "Ningún título donante compatible"
+
+en "Outdated standin.nso on SD card"
+es "standin.nso desactualizado en la tarjeta SD"
+
+en "The /nx2-flow/standin.nso on your SD card closes Switch 2 games on launch. Copy standin.nso from this release's zip (separate from nx2-flow.nro), or set Service stand-in to Off."
+es "El /nx2-flow/standin.nso de tu tarjeta SD cierra los juegos de Switch 2 al iniciarse. Copia standin.nso del zip de esta versión (aparte de nx2-flow.nro), o pon Sustituto del servicio en No."
+
+en "Save data for "
+es "Datos guardados de "
+
+en ", journal "
+es ", registro "
+
+en ") is smaller than this game requires ("
+es ") son más pequeños de lo que necesita este juego ("
+
+en ", based on SD card save"
+es ", según la partida de la tarjeta SD"
+
+en "): the game may close when it saves. Press X to expand it (it asks first), + to start anyway, or choose another donor title."
+es "): el juego puede cerrarse al guardar. Pulsa X para ampliarlos (pregunta antes), + para iniciar de todos modos, o elige otro título donante."
+
+en "Required save size unknown"
+es "Tamaño de partida necesario desconocido"
+
+en "No control metadata or SD save found. Saving into "
+es "No se encontraron metadatos de control ni partida en la SD. Guardar en "
+
+en " may close the game with an error if it is too small. Press X to expand (it asks first) to "
+es " puede cerrar el juego con un error si es demasiado pequeño. Pulsa X para ampliar (pregunta antes) a "
+
+en " MB (journal "
+es " MB (registro "
+
+en " MB), + to start anyway, or choose another donor title."
+es " MB), + para iniciar de todos modos, o elige otro título donante."
+
+en " lacks permissions for: "
+es " no tiene permisos para: "
+
+en ". Enable Service stand-in, press + to start anyway, or choose another donor title."
+es ". Activa Sustituto del servicio, pulsa + para iniciar de todos modos, o elige otro título donante."
+
+en "Could not verify if "
+es "No se pudo comprobar si "
+
+en " is 32-bit. Starting a 32-bit game over a 64-bit donor will close with an error on launch (nothing is damaged)."
+es " es de 32 bits. Iniciar un juego de 32 bits sobre un donante de 64 bits lo cerrará con un error al iniciarse (no se daña nada)."
+
+en "Copy standin.nso from this release's zip to /nx2-flow/ (separate from nx2-flow.nro). This game can still start."
+es "Copia standin.nso del zip de esta versión en /nx2-flow/ (aparte de nx2-flow.nro). Este juego aún puede iniciarse."
+
+en "Runs in place of: "
+es "Se ejecuta en lugar de: "
+
+en " (own installed copy)"
+es " (su copia instalada)"
+
+en "Runs in place of (random): "
+es "Se ejecuta en lugar de (aleatorio): "
+
+en " (64-bit)"
+es " (64 bits)"
+
+en " (32-bit)"
+es " (32 bits)"
+
+en " (game card not inserted; start from HOME)"
+es " (tarjeta de juego no insertada; inícialo desde HOME)"
+
+en "If the game closes with an error on launch, set Service stand-in to Off and start again."
+es "Si el juego se cierra con un error al iniciarse, pon Sustituto del servicio en No e inícialo otra vez."
+
+en "(none yet: make this folder, or modsets/<name>)"
+es "(ninguno aún: crea esta carpeta, o modsets/<name>)"
+
+en "Log"
+es "Registro"
+
+en "(none yet)"
+es "(ninguno aún)"
+
+en "Start log"
+es "Registro de inicio"
+
+en "Crash report"
+es "Informe de fallo"
+
+en "(crash recorded - attach to bug reports)"
+es "(fallo registrado: adjúntalo a los informes de errores)"
+
+en "(none)"
+es "(ninguno)"
+
+en "The console's own"
+es "Las de la consola"
+
+en "Title"
+es "Título"
+
+en "File"
+es "Archivo"
+
+en "Start game"
+es "Iniciar juego"
+
+en "Close"
+es "Cerrar"
+
+en "Put on HOME"
+es "Poner en HOME"
+
+en "Slot"
+es "Hueco"
+
+en "Manage"
+es "Gestionar"
+
+en "Category"
+es "Categoría"
+
+en "Categories"
+es "Categorías"
+
+en "Container check"
+es "Comprobación del contenedor"
+
+en "All referenced tables and file data are present on the card."
+es "Todas las tablas y datos de archivos referenciados están en la tarjeta."
+
+en " (part "
+es " (la parte "
+
+en " size differs)"
+es " tiene otro tamaño)"
+
+en " (single file)"
+es " (un solo archivo)"
+
+en "Container"
+es "Contenedor"
+
+en "Contents"
+es "Contenido"
+
+en "package"
+es "paquete"
+
+en "packages"
+es "paquetes"
+
+en " missing)"
+es " faltan)"
+
+en " (complete)"
+es " (completo)"
+
+en "Verified data"
+es "Datos verificados"
+
+en "No file entries"
+es "Sin entradas de archivos"
+
+en "None ("
+es "Ninguna ("
+
+en " stored)"
+es " guardados)"
+
+en "LZ4B file"
+es "archivo LZ4B"
+
+en "LZ4B files"
+es "archivos LZ4B"
+
+en "Zstd file"
+es "archivo Zstd"
+
+en "Zstd files"
+es "archivos Zstd"
+
+en " stored"
+es " guardados"
+
+en "Compression"
+es "Compresión"
+
+en " unpacked ("
+es " desempaquetado ("
+
+en " packed)"
+es " empaquetado)"
+
+en "Largest Zstd"
+es "Mayor en Zstd"
+
+en "Game loader overrides"
+es "Ajustes del cargador de juegos"
+
+en "Incorrect values can prevent games from starting. Press X on a row to reset it to its default."
+es "Valores incorrectos pueden impedir que los juegos se inicien. Pulsa X sobre una fila para restablecerla."
+
+en "Written to "
+es "Escrito en "
+
+en "Reset"
+es "Restablecer"
+
+en "Use slot"
+es "Usar hueco"
+
+en "Backups"
+es "Copias"
+
+en "No backup yet."
+es "Aún no hay copias."
+
+en "backup"
+es "copia"
+
+en "backups"
+es "copias"
+
+en " on the card"
+es " en la tarjeta"
+
+en "from "
+es "de "
+
+en " (LayeredFS)"
+es " (LayeredFS)"
+
+en "A puts it back in the slot it was made from. What is in that slot then is kept on the card too."
+es "A la restaura en el hueco del que se hizo. Lo que haya entonces en ese hueco también se guarda en la tarjeta."
+
+en "The saves from before"
+es "Las partidas de antes"
+
+en "in \""
+es "en \""
+
+en "\" before the last restore, kept in "
+es "\" antes de la última restauración, guardadas en "
+
+en "/.restore/. A puts the newest of them back in the slot; what is in the slot then is kept beside the others."
+es "/.restore/. A restaura la más reciente en el hueco; lo que haya entonces en el hueco se guarda junto a las demás."
+
+en "A backup is a copy of the slot's saves on the card; the slot itself is untouched."
+es "Una copia es un duplicado de las partidas del hueco en la tarjeta; el hueco en sí no se toca."
+
+en "Back up now"
+es "Hacer copia ahora"
+
+en "Put one back"
+es "Restaurar una"
+
+en "Missing "
+es "Falta "
+
+en "No subfolders."
+es "No hay subcarpetas."
+
+en "Use this folder"
+es "Usar esta carpeta"
+
+en "Not connected to a network"
+es "Sin conexión a una red"
+
+en "Connect to Wi-Fi in System Settings to display the console's IP address."
+es "Conéctate a una red Wi-Fi en la Configuración de la consola para ver su dirección IP."
+
+en "Send to"
+es "Enviar a"
+
+en "port "
+es "puerto "
+
+en "Stopped"
+es "Parado"
+
+en "Opening port..."
+es "Abriendo el puerto..."
+
+en "Waiting for network..."
+es "Esperando a la red..."
+
+en "Waiting for connection..."
+es "Esperando una conexión..."
+
+en "Connected"
+es "Conectado"
+
+en "Received: "
+es "Recibido: "
+
+en "Limit: "
+es "Límite: "
+
+en "SD write buffer: "
+es "Búfer de escritura en la SD: "
+
+en "Last log"
+es "Último registro"
+
+en "This file is empty."
+es "Este archivo está vacío."
+
+en "   (header + last 120 lines)"
+es "   (cabecera + últimas 120 líneas)"
+
+en "Lines "
+es "Líneas "
+
+en "Up Down"
+es "Arriba Abajo"
+
+en "Scroll"
+es "Desplazar"
+
+en "Page"
+es "Página"
+
+en "Preparing the 32-bit game"
+es "Preparando el juego de 32 bits"
+
+en "Preparing for LayeredFS"
+es "Preparando para LayeredFS"
+
+en "Unpacking for LayeredFS"
+es "Desempaquetando para LayeredFS"
+
+en "Backing up game card"
+es "Copiando la tarjeta de juego"
+
+en "Backing up game card for LayeredFS"
+es "Copiando la tarjeta de juego para LayeredFS"
+
+en "   about "
+es "   unos "
+
+en " min"
+es " min"
+
+en " left"
+es " restantes"
+
+en "This style has no Media section"
+es "Este estilo no tiene sección de vídeos"
+
+en "No movies in "
+es "No hay películas en "
+
+en " (mp4 or mkv)"
+es " (mp4 o mkv)"
+
+en "Can't play "
+es "No se puede reproducir "
+
+en "Resumed at "
+es "Se reanuda en "
+
+en " (Y: from the start)"
+es " (Y: desde el principio)"
+
+en "Playback stopped: "
+es "Reproducción detenida: "
+
+en "Loading..."
+es "Cargando..."
+
+en "  (no sound)"
+es "  (sin sonido)"
+
+en "A Pause   Left Right 10 s   Up Down 1 min   L R 5 min   X Info   B Back"
+es "A Pausa   Izquierda Derecha 10 s   Arriba Abajo 1 min   L R 5 min   X Info   B Atrás"
+
+en "it can't be read"
+es "no se puede leer"
+
+en "it isn't an RVZ or WIA file"
+es "no es un archivo RVZ ni WIA"
+
+en "its head can't be read"
+es "no se puede leer su cabecera"
+
+en "its compression isn't read here (RVZ with zstd is)"
+es "su compresión no se lee aquí (RVZ con zstd sí)"
+
+en "its chunk size is unknown"
+es "su tamaño de bloque es desconocido"
+
+en "its tables are unknown"
+es "sus tablas son desconocidas"
+
+en "its partitions can't be read"
+es "no se pueden leer sus particiones"
+
+en "its tables can't be read"
+es "no se pueden leer sus tablas"
+
+en "its layout isn't readable"
+es "su diseño no se puede leer"
+
+en "its layout draws nothing"
+es "su diseño no dibuja nada"
+
+en "its banner isn't readable"
+es "su banner no se puede leer"
+
+en "its banner's archive isn't readable"
+es "el archivo de su banner no se puede leer"
+
+en "its game partition isn't found"
+es "no se encuentra la partición del juego"
+
+en "a Wii disc's files are kept encrypted in this form (RVZ keeps them readable)"
+es "los archivos de un disco de Wii se guardan cifrados en este formato (RVZ los deja legibles)"
+
+en "it isn't a disc image read here"
+es "no es una imagen de disco que se lea aquí"
+
+en "it has no banner (opening.bnr)"
+es "no tiene banner (opening.bnr)"
+
+en "its banner can't be read"
+es "su banner no se puede leer"
+
+en "its banner has no icon"
+es "su banner no tiene icono"
+
+en "its kept banner is damaged"
+es "el banner guardado está dañado"
+
+en "its sound isn't BNS"
+es "su sonido no es BNS"
+
+en "its sound is damaged"
+es "su sonido está dañado"
+
+en "its sound is of a kind not read"
+es "su sonido es de un tipo que no se lee"
+
+en "its sound is empty"
+es "su sonido está vacío"
+
+en "its sound is a WAV of a kind not read"
+es "su sonido es un WAV de un tipo que no se lee"
+
+en "its banner has no sound"
+es "su banner no tiene sonido"
+
+en "a GameCube disc's banner is its icon"
+es "el banner de un disco de GameCube es su icono"
+
+en "its banner has no banner.bin"
+es "su banner no tiene banner.bin"
+
+en "they aren't in this game's memory"
+es "no están en la memoria de este juego"
+
+en "only some of them are in this game's memory"
+es "solo algunos están en la memoria de este juego"
+
+en "this game has used them already. Close it (HOME, X) and start it again holding R"
+es "este juego ya los ha usado. Ciérralo (HOME, X) y vuelve a iniciarlo manteniendo R"
+
+en "SteamGridDB didn't answer (is the key right?)"
+es "SteamGridDB no respondió (¿es correcta la clave?)"
+
+en "Downloading GameTDB's list of games ("
+es "Descargando la lista de juegos de GameTDB ("
+
+en "GameTDB's list couldn't be downloaded"
+es "No se pudo descargar la lista de GameTDB"
+
+en "Reading GameTDB's list of games..."
+es "Leyendo la lista de juegos de GameTDB..."
+
+en "what GameTDB sent isn't its list of games"
+es "lo que envió GameTDB no es su lista de juegos"
+
+en "no game in GameTDB's list"
+es "ningún juego en la lista de GameTDB"
+
+en "Downloading backgrounds: "
+es "Descargando fondos: "
+
+en "Downloading covers: "
+es "Descargando carátulas: "
+
+en " cover"
+es " carátula"
+
+en " covers"
+es " carátulas"
+
+en " downloaded"
+es " descargadas"
+
+en " background"
+es " fondo"
+
+en " backgrounds"
+es " fondos"
+
+en " not on GameTDB"
+es " no están en GameTDB"
+
+en " game"
+es " juego"
+
+en " not found by name (Game settings, Covers: its GameTDB code)"
+es " no encontrados por nombre (Ajustes del juego, Carátulas: su código de GameTDB)"
+
+en "Every game has its cover and its background"
+es "Todos los juegos tienen su carátula y su fondo"
+
+en "No internet connection (or fetch covers on PC with tools/fetch_covers.py)"
+es "Sin conexión a internet (o descarga las carátulas en el PC con tools/fetch_covers.py)"
+
+en " game has"
+es " juego no tiene"
+
+en " games have"
+es " juegos no tienen"
+
+en " no GameTDB code (Game settings, Covers; or Settings, Covers: Find by name)"
+es " código de GameTDB (Ajustes del juego, Carátulas; o Ajustes, Carátulas: Buscar por nombre)"
+
+en "Every game has its cover"
+es "Todos los juegos tienen su carátula"
+
+en "not a 3DS program"
+es "no es un programa de 3DS"
+
+en "encrypted (only a decrypted dump's icon and banner can be read)"
+es "cifrado (solo se pueden leer el icono y el banner de un volcado descifrado)"
+
+en "it has no ExeFS"
+es "no tiene ExeFS"
+
+en "its ExeFS can't be read"
+es "no se puede leer su ExeFS"
+
+en "it has no icon"
+es "no tiene icono"
+
+en "can't be read"
+es "no se puede leer"
+
+en "a homebrew with no icon"
+es "un homebrew sin icono"
+
+en "an installable of a kind not read"
+es "un instalable de un tipo que no se lee"
+
+en "encrypted (only a CIA whose content isn't can be read)"
+es "cifrado (solo se puede leer un CIA cuyo contenido no lo esté)"
+
+en "not a 3DS game"
+es "no es un juego de 3DS"
+
+en "it has no banner"
+es "no tiene banner"
+
+en "its banner isn't one read"
+es "su banner no es de los que se leen"
+
+en "Host"
+es "Anfitrión"
+
+en "Running in applet mode"
+es "Ejecutándose en modo applet"
+
+en "Started over a Switch 1 title"
+es "Iniciado sobre un título de Switch 1"
+
+en "Low-memory host title"
+es "Título anfitrión con poca memoria"
+
+en "Applet hosts only provide "
+es "Los anfitriones applet solo dan "
+
+en " of memory. Hold R while starting a game to open the homebrew menu over it."
+es " de memoria. Mantén R al iniciar un juego para abrir el menú homebrew sobre él."
+
+en " of memory. Hold R while starting a Switch 2 game (0400...) to launch over a full title."
+es " de memoria. Mantén R al iniciar un juego de Switch 2 (0400...) para iniciar sobre un título completo."
+
+en "Host "
+es "Anfitrión "
+
+en " has "
+es " tiene "
+
+en " of memory. Switch 2 games need a Switch 2 title (0400...) as host for full RAM, GPU memory and system resources."
+es " de memoria. Los juegos de Switch 2 necesitan un título de Switch 2 (0400...) como anfitrión para tener toda la RAM, la memoria gráfica y los recursos del sistema."
+
+en "This host has "
+es "Este anfitrión tiene "
+
+en " of memory (Switch 2 titles provide ~9100 MB). Start the homebrew menu over a Switch 2 title (0400...) if the game crashes."
+es " de memoria (los títulos de Switch 2 dan ~9100 MB). Inicia el menú homebrew sobre un título de Switch 2 (0400...) si el juego se cuelga."
+
+en "The file could not be opened."
+es "No se pudo abrir el archivo."
+
+en "Could not determine file size."
+es "No se pudo saber el tamaño del archivo."
+
+en " lines omitted ("
+es " líneas omitidas ("
+
+en " total) ---"
+es " en total) ---"
+
+en "--- middle omitted ("
+es "--- parte central omitida ("
+
+en ": file and folder share the same name"
+es ": un archivo y una carpeta tienen el mismo nombre"
+
+en "not a valid NUP archive"
+es "no es un archivo NUP válido"
+
+en "unsupported or damaged NUP table of contents"
+es "índice del NUP dañado o no compatible"
+
+en "could not read NUP table of contents"
+es "no se pudo leer el índice del NUP"
+
+en "could not read "
+es "no se pudo leer "
+
+en " from archive"
+es " del archivo"
+
+en "could not write "
+es "no se pudo escribir "
+
+en " (check free SD card space)"
+es " (comprueba el espacio libre de la tarjeta SD)"
+
+en ": Zstandard decompression failed (corrupt archive)"
+es ": falló la descompresión Zstandard (archivo dañado)"
+
+en ": damaged LZ4B header"
+es ": cabecera LZ4B dañada"
+
+en ": damaged LZ4B block table"
+es ": tabla de bloques LZ4B dañada"
+
+en ": invalid LZ4B block size"
+es ": tamaño de bloque LZ4B no válido"
+
+en ": damaged LZ4B block"
+es ": bloque LZ4B dañado"
+
+en ": unsupported compression codec"
+es ": códec de compresión no compatible"
+
+en ": unpacked size mismatch ("
+es ": el tamaño desempaquetado no coincide ("
+
+en " vs "
+es " frente a "
+
+en " bytes)"
+es " bytes)"
+
+en ": SHA-256 checksum mismatch (corrupt archive)"
+es ": la suma SHA-256 no coincide (archivo dañado)"
+
+en "missing exefs/main executable"
+es "falta el ejecutable exefs/main"
+
+en "could not write info.txt"
+es "no se pudo escribir info.txt"
+
+en "Building RomFS in 4 GB parts (romfs.bin/00, 01...)"
+es "Creando RomFS en partes de 4 GB (romfs.bin/00, 01...)"
+
+en "archive contains DLC only (no base game or update)"
+es "el archivo solo tiene DLC (ni juego base ni actualización)"
+
+en "table of contents is damaged"
+es "el índice está dañado"
+
+en "archive has no ExeFS \"main\" executable"
+es "el archivo no tiene el ejecutable \"main\" de ExeFS"
+
+en "could not create the add-on content folder ("
+es "no se pudo crear la carpeta del contenido descargable ("
+
+en "add-on content: table of contents is damaged"
+es "contenido descargable: el índice está dañado"
+
+en "add-on content: "
+es "contenido descargable: "
+
+en "Extracting add-on content "
+es "Extrayendo contenido descargable "
+
+en "add-on content "
+es "contenido descargable "
+
+en ": RomFS size mismatch"
+es ": el tamaño de RomFS no coincide"
+
+en "could not write add-on content "
+es "no se pudo escribir el contenido descargable "
+
+en "could not create output folder on SD card ("
+es "no se pudo crear la carpeta de salida en la tarjeta SD ("
+
+en "Extracting ExeFS: "
+es "Extrayendo ExeFS: "
+
+en "could not write exefs/"
+es "no se pudo escribir exefs/"
+
+en "could not write ExeFS stub files"
+es "no se pudieron escribir los archivos de ExeFS"
+
+en "Building RomFS ("
+es "Creando RomFS ("
+
+en " files)"
+es " archivos)"
+
+en "romfs.bin size mismatch ("
+es "el tamaño de romfs.bin no coincide ("
+
+en "could not write romfs.bin (check free SD card space)"
+es "no se pudo escribir romfs.bin (comprueba el espacio libre de la tarjeta SD)"
+
+en "Writing metadata..."
+es "Escribiendo metadatos..."
+
+en "could not rename output folder into place"
+es "no se pudo mover la carpeta de salida a su sitio"
+
+en "Canceled"
+es "Cancelado"
+
+en "could not write romfs.extra (check free SD card space)"
+es "no se pudo escribir romfs.extra (comprueba el espacio libre de la tarjeta SD)"
+
+en "too many files for the map (the NUP's parts and romfs.extra's)"
+es "demasiados archivos para el mapa (las partes del NUP y las de romfs.extra)"
+
+en "the game folder's path is too long for the map"
+es "la ruta de la carpeta del juego es demasiado larga para el mapa"
+
+en "could not create "
+es "no se pudo crear "
+
+en "the RomFS has too many pieces for the module ("
+es "el RomFS tiene demasiados trozos para el módulo ("
+
+en " blocks)"
+es " bloques)"
+
+en "could not write the map of the game's files"
+es "no se pudo escribir el mapa de los archivos del juego"
+
+en "the game has no RomFS files to prepare"
+es "el juego no tiene archivos de RomFS que preparar"
+
+en "only a NUP on the SD card can be prepared"
+es "solo se puede preparar un NUP que esté en la tarjeta SD"
+
+en "the NUP has too many parts for the map"
+es "el NUP tiene demasiadas partes para el mapa"
+
+en "preparing requires up to "
+es "preparar necesita hasta "
+
+en " MB free ("
+es " MB libres ("
+
+en " MB available on SD card)"
+es " MB disponibles en la tarjeta SD)"
+
+en "the NUP's parts and the files written again would be more than the map takes ("
+es "las partes del NUP y los archivos escritos de nuevo serían más de lo que admite el mapa ("
+
+en " files): unpack it instead"
+es " archivos): desempaquétalo en su lugar"
+
+en "Mapping the game's files ("
+es "Mapeando los archivos del juego ("
+
+en "Repacking "
+es "Reempaquetando "
+
+en "could not query game card slot"
+es "no se pudo consultar la ranura de la tarjeta de juego"
+
+en "no game card inserted"
+es "no hay ninguna tarjeta de juego insertada"
+
+en "failed to open game card storage"
+es "no se pudo abrir el almacenamiento de la tarjeta de juego"
+
+en "could not read game card header"
+es "no se pudo leer la cabecera de la tarjeta de juego"
+
+en "unrecognized game card header"
+es "cabecera de tarjeta de juego no reconocida"
+
+en "missing header_key in prod.keys"
+es "falta header_key en prod.keys"
+
+en "could not read NCA header"
+es "no se pudo leer la cabecera del NCA"
+
+en "unrecognized NCA3 header (check prod.keys)"
+es "cabecera NCA3 no reconocida (comprueba prod.keys)"
+
+en "missing title-key ticket (.tik) in archive"
+es "falta el ticket de la clave del título (.tik) en el archivo"
+
+en "missing titlekek_"
+es "falta titlekek_"
+
+en " in prod.keys (outdated keys)"
+es " en prod.keys (claves desactualizadas)"
+
+en "missing key_area_key_application_"
+es "falta key_area_key_application_"
+
+en " in prod.keys"
+es " en prod.keys"
+
+en "unsupported NCA encryption type ("
+es "tipo de cifrado de NCA no compatible ("
+
+en "could not read update patch tables"
+es "no se pudieron leer las tablas del parche de actualización"
+
+en "update NCA requires base game NCA"
+es "el NCA de actualización necesita el NCA del juego base"
+
+en "could not open file"
+es "no se pudo abrir el archivo"
+
+en "invalid XCI dump (missing \"secure\" partition)"
+es "volcado XCI no válido (falta la partición \"secure\")"
+
+en "invalid NSP archive (missing PFS0 header)"
+es "archivo NSP no válido (falta la cabecera PFS0)"
+
+en "no readable program NCA found"
+es "no se encontró ningún NCA de programa legible"
+
+en "sparse RomFS sections are not supported"
+es "las secciones de RomFS dispersas no son compatibles"
+
+en "could not read RomFS"
+es "no se pudo leer el RomFS"
+
+en "could not read RomFS block table"
+es "no se pudo leer la tabla de bloques del RomFS"
+
+en "gap in RomFS block table"
+es "hueco en la tabla de bloques del RomFS"
+
+en "unsupported RomFS block compression"
+es "compresión de bloques de RomFS no compatible"
+
+en "could not read RomFS block"
+es "no se pudo leer un bloque del RomFS"
+
+en "could not map the RomFS"
+es "no se pudo mapear el RomFS"
+
+en "a compressed RomFS block is larger than the module takes"
+es "un bloque comprimido del RomFS es mayor de lo que admite el módulo"
+
+en " stretches, "
+es " tramos, "
+
+en "could not read console keys: "
+es "no se pudieron leer las claves de la consola: "
+
+en "Reading update..."
+es "Leyendo la actualización..."
+
+en "update NSP: "
+es "NSP de actualización: "
+
+en "program NCA has no readable ExeFS \"main\" executable"
+es "el NCA de programa no tiene un ejecutable \"main\" de ExeFS legible"
+
+en "update-only NSP (place the base game NSP in the same folder)"
+es "NSP solo de actualización (pon el NSP del juego base en la misma carpeta)"
+
+en "the game has no RomFS to read from its file: unpack it instead"
+es "el juego no tiene RomFS que leer de su archivo: desempaquétalo en su lugar"
+
+en "the game's code is 32-bit: it can't be prepared for LayeredFS this way"
+es "el código del juego es de 32 bits: no se puede preparar para LayeredFS de esta manera"
+
+en "the game's code is 64-bit, not 32-bit"
+es "el código del juego es de 64 bits, no de 32"
+
+en "unpacked size requires "
+es "desempaquetado necesita "
+
+en "could not read or write exefs/"
+es "no se pudo leer o escribir exefs/"
+
+en "Writing the 32-bit module and the map of the game's files..."
+es "Escribiendo el módulo de 32 bits y el mapa de los archivos del juego..."
+
+en "the game has every subsdk module: no room for the 32-bit module"
+es "el juego tiene todos los módulos subsdk: no hay sitio para el módulo de 32 bits"
+
+en "could not read or write exefs/main.npdm"
+es "no se pudo leer o escribir exefs/main.npdm"
+
+en "Writing the map of the game's files..."
+es "Escribiendo el mapa de los archivos del juego..."
+
+en "Extracting RomFS..."
+es "Extrayendo RomFS..."
+
+en "Dumping game card..."
+es "Volcando la tarjeta de juego..."
+
+en "could not create output file (check free SD card space)"
+es "no se pudo crear el archivo de salida (comprueba el espacio libre de la tarjeta SD)"
+
+en "could not open output file for writing"
+es "no se pudo abrir el archivo de salida para escribir"
+
+en "read error at "
+es "error de lectura en "
+
+en " MB (check game card)"
+es " MB (comprueba la tarjeta de juego)"
+
+en "could not write output file (check free SD card space)"
+es "no se pudo escribir el archivo de salida (comprueba el espacio libre de la tarjeta SD)"
+
+en "failed to finalize output file"
+es "no se pudo terminar el archivo de salida"
+
+en "another extraction is already in progress"
+es "ya hay otra extracción en curso"
+
+en "Reading archive..."
+es "Leyendo el archivo..."
+
+en "only a whole NSP or XCI file on the SD card can be prepared"
+es "solo se puede preparar un archivo NSP o XCI entero que esté en la tarjeta SD"
+
+en "no program in it"
+es "no tiene ningún programa"
+
+en "shader compile failed: "
+es "falló la compilación del shader: "
+
+en "shader link failed: "
+es "falló el enlace del shader: "
+
+en "%s (EGL error %#x, GL error %#x)"
+es "%s (error de EGL %#x, error de GL %#x)"
+
+en "EGL display unavailable"
+es "pantalla EGL no disponible"
+
+en "EGL initialization failed"
+es "falló la inicialización de EGL"
+
+en "no compatible EGL config"
+es "ninguna configuración EGL compatible"
+
+en "EGL window surface creation failed"
+es "falló la creación de la superficie de ventana EGL"
+
+en "OpenGL ES context creation failed"
+es "falló la creación del contexto de OpenGL ES"
+
+en "OpenGL ES setup error"
+es "error al preparar OpenGL ES"
+
+en "deko3d: no device"
+es "deko3d: sin dispositivo"
+
+en "deko3d: no swapchain"
+es "deko3d: sin cadena de intercambio"
+
+en "deko3d: the shaders don't fit"
+es "deko3d: los shaders no caben"
+
+en "deko3d: not enough memory"
+es "deko3d: no hay memoria suficiente"
+
+en "deko3d: no queue"
+es "deko3d: sin cola"
+
+en "deko3d: no room for the layer"
+es "deko3d: no hay sitio para la capa"
+
+en "the game has no title id"
+es "el juego no tiene id de título"
+
+en "this build's launcher isn't a program"
+es "el lanzador de esta versión no es un programa"
+
+en "this build's launcher has no one place for the game's id"
+es "el lanzador de esta versión no tiene un único sitio para el id del juego"
+
+en "this build of nx2-flow doesn't have the launcher in it"
+es "esta versión de nx2-flow no lleva el lanzador"
+
+en "couldn't write "
+es "no se pudo escribir "
+
+en " (is the card full?)"
+es " (¿está llena la tarjeta?)"
+
+en "the microSD card"
+es "la tarjeta microSD"
+
+en "this build of nx2-flow doesn't have the installer in it"
+es "esta versión de nx2-flow no lleva el instalador"
+
+en "missing title ID (no info.txt or exefs/main.npdm)"
+es "falta el id de título (no hay info.txt ni exefs/main.npdm)"
+
+en " (romfs.bin in parts)"
+es " (romfs.bin en partes)"
+
+en "Prepared (reads its "
+es "Preparado (lee su "
+
+en "Game card dump (.xci)"
+es "Volcado de tarjeta de juego (.xci)"
+
+en "invalid NSP header"
+es "cabecera de NSP no válida"
+
+en "invalid NSP (missing PFS0 header)"
+es "NSP no válido (falta la cabecera PFS0)"
+
+en "NSP archive"
+es "Archivo NSP"
+
+en "NSP + Update"
+es "NSP + Actualización"
+
+en "update NSP (base game NSP missing)"
+es "NSP de actualización (falta el NSP del juego base)"
+
+en " update"
+es " actualización"
+
+en " updates"
+es " actualizaciones"
+
+en " - Duplicate archive ("
+es " - Archivo duplicado ("
+
+en "frame rate"
+es "fotogramas"
+
+en "could not rename "
+es "no se pudo renombrar "
+
+en "could not copy "
+es "no se pudo copiar "
+
+en "copied "
+es "copiado "
+
+en ", but rename failed (kept as "
+es ", pero falló el renombrado (se guarda como "
+
+en ".tmp)"
+es ".tmp)"
+
+en "the slot has no saved data to back up"
+es "el hueco no tiene datos guardados que copiar"
+
+en "the slot has nothing saved yet"
+es "el hueco aún no tiene nada guardado"
+
+en "the time couldn't be read"
+es "no se pudo leer la hora"
+
+en "the backup's note couldn't be written"
+es "no se pudo escribir la nota de la copia"
+
+en "that isn't one of this game's slots of saved data"
+es "ese no es uno de los huecos de datos guardados de este juego"
+
+en "the slot's saves couldn't be put back"
+es "no se pudieron restaurar las partidas del hueco"
+
+en "there are no saves from before to put back"
+es "no hay partidas de antes que restaurar"
+
+en "an earlier copy couldn't be cleared"
+es "no se pudo vaciar una copia anterior"
+
+en "the slot's current data couldn't be moved aside"
+es "no se pudieron apartar los datos actuales del hueco"
+
+en "the saves from before couldn't be put in place"
+es "no se pudieron poner en su sitio las partidas de antes"
+
+en "that isn't a backup"
+es "eso no es una copia"
+
+en "the backup isn't there"
+es "la copia no está"
+
+en "the backup wasn't fully made (its note is missing)"
+es "la copia no se terminó (falta su nota)"
+
+en "the backup doesn't say which slot it is from"
+es "la copia no dice de qué hueco es"
+
+en "the backup's note doesn't name one of this game's slots: it can't be put back"
+es "la nota de la copia no nombra ningún hueco de este juego: no se puede restaurar"
+
+en "an earlier restore's copy couldn't be cleared"
+es "no se pudo vaciar la copia de una restauración anterior"
+
+en "the slot's saves couldn't be brought back from beside it"
+es "no se pudieron recuperar las partidas del hueco desde su lado"
+
+en "the backup couldn't be put in place"
+es "no se pudo poner la copia en su sitio"
+
+en "could not resolve host"
+es "no se pudo resolver el servidor"
+
+en "connection failed"
+es "falló la conexión"
+
+en "TLS setup failed"
+es "falló la preparación de TLS"
+
+en "TLS handshake failed"
+es "falló el saludo TLS"
+
+en "failed to send HTTP request"
+es "no se pudo enviar la petición HTTP"
+
+en "connection closed unexpectedly"
+es "la conexión se cerró inesperadamente"
+
+en "invalid HTTP response"
+es "respuesta HTTP no válida"
+
+en "could not write to SD card"
+es "no se pudo escribir en la tarjeta SD"
+
+en "no network"
+es "sin red"
+
+en "Restoring previous session..."
+es "Recuperando la sesión anterior..."
+
+en "This game is on a PC, and the kaiHEN on the card can't read a game's files from one: that needs the nx2 fork's kaiHEN files, both of them (kaihen/bin/hen/main and kaihen/bin/ro/main, in the zip with this release), and a restart of the console. Nothing was moved."
+es "Este juego está en un PC, y el kaiHEN de la tarjeta no puede leer de ahí los archivos de un juego: hacen falta los archivos de kaiHEN de la versión nx2, los dos (kaihen/bin/hen/main y kaihen/bin/ro/main, en el zip de esta versión), y reiniciar la consola. No se ha movido nada."
+
+en "This game is on a USB drive, and the kaiHEN on the card can't read a game's files from one: that needs the nx2 fork's kaiHEN files, both of them (kaihen/bin/hen/main and kaihen/bin/ro/main, in the zip with this release), and a restart of the console. Nothing was moved."
+es "Este juego está en un disco USB, y el kaiHEN de la tarjeta no puede leer de ahí los archivos de un juego: hacen falta los archivos de kaiHEN de la versión nx2, los dos (kaihen/bin/hen/main y kaihen/bin/ro/main, en el zip de esta versión), y reiniciar la consola. No se ha movido nada."
+
+en "The game's code isn't on "
+es "El código del juego no está en "
+
+en " (exefs/ beside its romfs.bin) or in "
+es " (exefs/ junto a su romfs.bin) ni en "
+
+en "/exefs. Nothing was moved."
+es "/exefs. No se ha movido nada."
+
+en "The game's code is on "
+es "El código del juego está en "
+
+en ", which can't be read now: "
+es ", que ahora no se puede leer: "
+
+en ". Nothing was moved."
+es ". No se ha movido nada."
+
+en "Copying the game's code from the PC"
+es "Copiando el código del juego desde el PC"
+
+en "Copying the game's code from the USB drive"
+es "Copiando el código del juego desde el disco USB"
+
+en "The game's code couldn't be copied from "
+es "No se pudo copiar el código del juego desde "
+
+en "its exefs/ has no main"
+es "su exefs/ no tiene main"
+
+en "Starting game..."
+es "Iniciando el juego..."
+
+en "Restoring game files..."
+es "Restaurando los archivos del juego..."
+
+en " (own)"
+es " (propio)"
+
+en "Press any button"
+es "Pulsa cualquier botón"
+
+en "GPU failed on previous launch; select GPU to retry"
+es "La GPU falló en el inicio anterior; elige GPU para volver a intentarlo"
+
+en "This homebrew loader cannot chain-load another NRO (envSetNextLoad unavailable)."
+es "Este cargador de homebrew no puede encadenar otro NRO (envSetNextLoad no disponible)."
+
+en "This homebrew loader cannot chain-load the game loader (envSetNextLoad unavailable)."
+es "Este cargador de homebrew no puede encadenar el cargador de juegos (envSetNextLoad no disponible)."
+
+en "it could not be opened"
+es "no se pudo abrir"
+
+en "it could not be read"
+es "no se pudo leer"
+
+en "its video's codec isn't one this player has"
+es "el códec de su vídeo no es uno que tenga este reproductor"
+
+en "it has no video"
+es "no tiene vídeo"
+
+en "its video ("
+es "su vídeo ("
+
+en ") could not be decoded"
+es ") no se pudo descodificar"
+
+en "invalid NUP archive"
+es "archivo NUP no válido"
+
+en "invalid or unsupported NUP table of contents"
+es "índice del NUP no válido o no compatible"
+
+en "DLC-only NUP (base game missing)"
+es "NUP solo de DLC (falta el juego base)"
+
+en "No container files"
+es "No hay archivos contenedores"
+
+en "No container files were given to inspect."
+es "No se dio ningún archivo contenedor que revisar."
+
+en "Rescan the games folder from Settings."
+es "Vuelve a leer la carpeta de juegos desde Ajustes."
+
+en "Part "
+es "Parte "
+
+en "The NUP file"
+es "El archivo NUP"
+
+en " cannot be opened"
+es " no se puede abrir"
+
+en " is missing or unreadable on the SD card."
+es " falta o no se puede leer en la tarjeta SD."
+
+en "Check that all files of this container are present on the SD card, or transfer it again."
+es "Comprueba que todos los archivos de este contenedor están en la tarjeta SD, o vuelve a transferirlo."
+
+en "Container size overflows"
+es "El tamaño del contenedor se desborda"
+
+en "Combined part sizes exceed 64-bit range."
+es "La suma de las partes supera el rango de 64 bits."
+
+en "Verify the container files on the SD card."
+es "Comprueba los archivos del contenedor en la tarjeta SD."
+
+en "Part 1 is empty"
+es "La parte 1 está vacía"
+
+en "The first split part is 0 bytes."
+es "La primera parte ocupa 0 bytes."
+
+en "Re-split or re-transfer the container."
+es "Vuelve a dividir o a transferir el contenedor."
+
+en "Container is too short"
+es "El contenedor es demasiado corto"
+
+en "The file is smaller than a NUP header ("
+es "El archivo es más pequeño que una cabecera NUP ("
+
+en "The copy was likely cut short; transfer the NUP file again."
+es "Probablemente la copia se cortó; vuelve a transferir el archivo NUP."
+
+en "Not a NUP container"
+es "No es un contenedor NUP"
+
+en "The file does not begin with a NUP v1 header."
+es "El archivo no empieza con una cabecera NUP v1."
+
+en "Only NUP containers can be started by nx2-flow."
+es "nx2-flow solo puede iniciar contenedores NUP."
+
+en "Invalid table of contents size"
+es "Tamaño de índice no válido"
+
+en "Table of contents size ("
+es "El tamaño del índice ("
+
+en ") is outside valid bounds."
+es ") está fuera de los límites válidos."
+
+en "The container header looks damaged; rebuild or re-transfer the NUP file."
+es "La cabecera del contenedor parece dañada; vuelve a crear o a transferir el archivo NUP."
+
+en "A split part is missing or was not copied whole."
+es "Falta una parte o no se copió entera."
+
+en "The copy was cut short, or this is part 1 of a split container whose other parts are missing."
+es "La copia se cortó, o esta es la parte 1 de un contenedor dividido al que le faltan las demás partes."
+
+en "Container is incomplete"
+es "El contenedor está incompleto"
+
+en "Table of contents ends at "
+es "El índice termina en "
+
+en " but only "
+es " pero solo hay "
+
+en " is on the SD card ("
+es " en la tarjeta SD (faltan "
+
+en " missing)."
+es ")."
+
+en " Transfer or copy the container again."
+es " Vuelve a transferir o copiar el contenedor."
+
+en "Damaged table of contents"
+es "Índice dañado"
+
+en "Table of contents does not begin with a valid TOC v1 header."
+es "El índice no empieza con una cabecera TOC v1 válida."
+
+en "Rebuild or re-transfer the NUP file."
+es "Vuelve a crear o a transferir el archivo NUP."
+
+en "Corrupt package count"
+es "Número de paquetes dañado"
+
+en "Package count mismatch between superblock ("
+es "El número de paquetes no coincide entre el superbloque ("
+
+en ") and TOC ("
+es ") y el índice ("
+
+en "Corrupt TOC layout"
+es "Estructura del índice dañada"
+
+en "Directory table extends past the end of the table of contents."
+es "La tabla de carpetas pasa del final del índice."
+
+en "File table extends past the end of the table of contents."
+es "La tabla de archivos pasa del final del índice."
+
+en "String pool or children table extends past the table of contents."
+es "La tabla de nombres o de hijos pasa del final del índice."
+
+en "Unreadable package table"
+es "Tabla de paquetes ilegible"
+
+en "Could not read package entries from the container."
+es "No se pudieron leer las entradas de paquetes del contenedor."
+
+en "Verify the SD card and re-transfer the NUP file."
+es "Comprueba la tarjeta SD y vuelve a transferir el archivo NUP."
+
+en "Unreadable file table"
+es "Tabla de archivos ilegible"
+
+en "Could not read file entries from the table of contents."
+es "No se pudieron leer las entradas de archivos del índice."
+
+en "Corrupt file offset"
+es "Posición de archivo dañada"
+
+en "At least one entry has a file offset + size that overflows 64-bit bounds."
+es "Al menos una entrada tiene una posición + tamaño que se sale del rango de 64 bits."
+
+en "The container table looks damaged; rebuild or re-transfer the NUP file."
+es "La tabla del contenedor parece dañada; vuelve a crear o a transferir el archivo NUP."
+
+en "The copy was cut short, or other split parts are missing beside this file."
+es "La copia se cortó, o faltan otras partes junto a este archivo."
+
+en "File data reaches "
+es "Los datos llegan hasta "
+
+en "Unsupported compression codec"
+es "Códec de compresión no compatible"
+
+en "Contains "
+es "Contiene "
+
+en " using an unknown compression codec."
+es " con un códec de compresión desconocido."
+
+en "Repack the NUP container with standard uncompressed or Zstandard entries."
+es "Vuelve a empaquetar el contenedor NUP con entradas sin comprimir o en Zstandard."
+
+en "No game in container"
+es "No hay juego en el contenedor"
+
+en "This container holds only add-on content and no base game or update package."
+es "Este contenedor solo tiene contenido descargable, sin paquete del juego base ni de actualización."
+
+en "Include the base game package in the NUP container."
+es "Incluye el paquete del juego base en el contenedor NUP."
+
+en "No program folder in container"
+es "No hay carpeta de programa en el contenedor"
+
+en "No base game or update package references an ExeFS program folder."
+es "Ningún paquete de juego base ni de actualización hace referencia a una carpeta de programa ExeFS."
+
+en "Rebuild the NUP container with the game's ExeFS included."
+es "Vuelve a crear el contenedor NUP incluyendo el ExeFS del juego."
+
+en "largest entry"
+es "la entrada más grande"
+
+en "Found "
+es "Hay "
+
+en "Zstandard file"
+es "archivo Zstandard"
+
+en "Zstandard files"
+es "archivos Zstandard"
+
+en " larger than "
+es " de más de "
+
+en " unpacked (largest: "
+es " desempaquetados (el mayor: "
+
+en "Large compressed file ("
+es "Archivo comprimido grande ("
+
+en "The loader unpacks Zstandard files whole into memory. Entries over "
+es "El cargador desempaqueta enteros en memoria los archivos Zstandard. Las entradas de más de "
+
+en " can run out of memory at runtime; repack uncompressed or raise Loader memory reserve in Advanced options."
+es " pueden quedarse sin memoria durante el juego; vuelve a empaquetar sin comprimir o sube Reserva de memoria del cargador en Opciones avanzadas."
+
+en "Split part "
+es "La parte "
+
+en " has a different size ("
+es " tiene otro tamaño ("
+
+en ") from part 1 ("
+es ") que la parte 1 ("
+
+en "Split part size mismatch"
+es "Las partes tienen tamaños distintos"
+
+en "All split parts except the last should share the same size. Verify your copy if the game fails to load."
+es "Todas las partes menos la última deberían tener el mismo tamaño. Comprueba tu copia si el juego no carga."
+
+en "Container looks healthy"
+es "El contenedor parece estar bien"
+
+en "the file couldn't be read"
+es "no se pudo leer el archivo"
+
+en "the card couldn't be written (is it full?)"
+es "no se pudo escribir en la tarjeta (¿está llena?)"
+
+en "the file couldn't be renamed"
+es "no se pudo renombrar el archivo"
+
+en "its first part isn't there"
+es "no está su primera parte"
+
+en "Making part "
+es "Creando la parte "
+
+en "part "
+es "la parte "
+
+en " couldn't be made (is the card full?)"
+es " no se pudo crear (¿está llena la tarjeta?)"
+
+en " couldn't be put in place"
+es " no se pudo poner en su sitio"
+
+en "Adding part "
+es "Añadiendo la parte "
+
+en "its first part is shorter than it should be: nothing more was done"
+es "su primera parte es más corta de lo que debería: no se hizo nada más"
+
+en "the first part couldn't be made right again"
+es "no se pudo dejar bien otra vez la primera parte"
+
+en " couldn't be added (is the card full, or of the FAT32 kind?)"
+es " no se pudo añadir (¿está llena la tarjeta, o es de tipo FAT32?)"
+
+en " couldn't be deleted once added"
+es " no se pudo borrar tras añadirla"
+
+en "the joined file isn't as large as its parts were"
+es "el archivo unido no es tan grande como lo eran sus partes"
+
+en "the joined file couldn't be given its name"
+es "no se pudo dar su nombre al archivo unido"
+
+en "another file is being cut or joined"
+es "se está cortando o uniendo otro archivo"
+
+en "Joining the parts"
+es "Uniendo las partes"
+
+en "Cutting the file in parts"
+es "Cortando el archivo en partes"
+
+en "the file isn't there"
+es "el archivo no está"
+
+en "it is under 4 GB: a card of any kind takes it whole"
+es "ocupa menos de 4 GB: cualquier tipo de tarjeta lo admite entero"
+
+en "the card hasn't room for one part ("
+es "la tarjeta no tiene sitio para una parte ("
+
+en " MB) besides the file"
+es " MB) además del archivo"
+
+en "a file named as its first part is there already"
+es "ya hay un archivo con el nombre de su primera parte"
+
+en "what is to be done couldn't be written down first ("
+es "no se pudo apuntar antes lo que hay que hacer ("
+
+en "it isn't in parts"
+es "no está en partes"
+
+en "the whole file's name can't be told from its parts' names"
+es "no se puede saber el nombre del archivo entero por los nombres de sus partes"
+
+en "a file of its whole name is there already"
+es "ya hay un archivo con su nombre completo"
+
+en "the card is of the FAT32 kind: it takes no file of 4 GB or more"
+es "la tarjeta es de tipo FAT32: no admite archivos de 4 GB o más"
+
+en "the card hasn't room for its largest part besides the parts ("
+es "la tarjeta no tiene sitio para su parte más grande además de las partes ("
+
+en "the unfinished work's note can't be read ("
+es "no se puede leer la nota del trabajo sin terminar ("
+
+en "not known"
+es "desconocido"
+
+en "no connection to the PC"
+es "sin conexión con el PC"
+
+en "the connection to the PC broke"
+es "se cortó la conexión con el PC"
+
+en "it isn't in the folder the PC serves"
+es "no está en la carpeta que sirve el PC"
+
+en "the PC refused"
+es "el PC lo rechazó"
+
+en "the console has no network"
+es "la consola no tiene red"
+
+en "no PC answered on this network: is the companion serving games, on the same network as the console?"
+es "ningún PC respondió en esta red: ¿está el compañero sirviendo juegos, en la misma red que la consola?"
+
+en "\" isn't an address of a local network (like 192.168.0.67)"
+es "\" no es una dirección de una red local (como 192.168.0.67)"
+
+en "the PC at "
+es "el PC en "
+
+en " doesn't answer: is the companion serving games, on the same network as the console?"
+es " no responde: ¿está el compañero sirviendo juegos, en la misma red que la consola?"
+
+en "what answers at "
+es "lo que responde en "
+
+en " isn't serving games ("
+es " no está sirviendo juegos ("
+
+en " can't be read from the PC ("
+es " no se puede leer desde el PC ("
+
+en " can't be written"
+es " no se puede escribir"
+
+en "copying "
+es "la copia de "
+
+en " from the PC to "
+es " del PC a "
+
+en " failed"
+es " falló"
+
+en "not a WAV file"
+es "no es un archivo WAV"
+
+en "empty or incomplete WAV file"
+es "archivo WAV vacío o incompleto"
+
+en "unsupported WAV encoding (requires 8/16-bit PCM or IMA ADPCM)"
+es "codificación WAV no compatible (necesita PCM de 8/16 bits o IMA ADPCM)"
+
+en "unsupported WAV channels or sample rate"
+es "canales o frecuencia de muestreo WAV no compatibles"
+
+en "has no sound in it"
+es "no tiene sonido"
+
+en "could not initialize audio output (%04u-%04u)"
+es "no se pudo iniciar la salida de audio (%04u-%04u)"
+
+en "audio disabled in preview build"
+es "audio desactivado en la versión de vista previa"
+
+en "sound \""
+es "sonido \""
+
+en "music ("
+es "música ("
+
+en "Couldn't write "
+es "No se pudo escribir "
+
+en "Couldn't put "
+es "No se pudo poner "
+
+en " in place of "
+es " en lugar de "
+
+en "Couldn't read "
+es "No se pudo leer "
+
+en "The homebrew menu isn't in "
+es "El menú homebrew no está en "
+
+en ": put it back as sdmc:/hbmenu.nro first"
+es ": vuelve a ponerlo como sdmc:/hbmenu.nro antes"
+
+en "No homebrew menu at sdmc:/hbmenu.nro"
+es "No hay menú homebrew en sdmc:/hbmenu.nro"
+
+en "The copy in "
+es "La copia de "
+
+en " isn't whole"
+es " no está entera"
+
+en "sdmc:/hbmenu.nro isn't the stand-in: nothing to take away"
+es "sdmc:/hbmenu.nro no es el sustituto: no hay nada que quitar"
+
+en ": copy one to sdmc:/hbmenu.nro from a computer"
+es ": copia uno en sdmc:/hbmenu.nro desde un ordenador"
+
+en "The homebrew menu didn't go back as sdmc:/hbmenu.nro"
+es "El menú homebrew no volvió como sdmc:/hbmenu.nro"
+
+en "Receiving"
+es "Recibiendo"
+
+en "Sending"
+es "Enviando"
+
+en "Checking"
+es "Comprobando"
+
+en "no USB drive answered"
+es "ningún disco USB respondió"
+
+en "the drive is in use by another program. Close the game this menu runs over from HOME and open it again; if that doesn't help, restart the console"
+es "otro programa está usando el disco. Cierra desde HOME el juego sobre el que se abre este menú y vuelve a abrirlo; si no sirve, reinicia la consola"
+
+en "the USB drive isn't open"
+es "el disco USB no está abierto"
+
+en " can't be read from the USB drive ("
+es " no se puede leer del disco USB ("
+
+en " from the USB drive to "
+es " del disco USB a "
+
+en "USB drives can't be read here (libusbhsfs: 0x"
+es "Aquí no se pueden leer discos USB (libusbhsfs: 0x"
+
+en "the USB drive has no FAT32 or exFAT partition that could be read"
+es "el disco USB no tiene ninguna partición FAT32 ni exFAT que se pueda leer"
+
+en " can't be read from the USB drive"
+es " no se puede leer del disco USB"
+
+en "Flat covers in a curved row, rising towards the sides, in deep teal water light."
+es "Carátulas planas en una fila curva, que sube hacia los lados, con luz de agua verde azulada profunda."
+
+en "A row of 3D spines in a green library with a brass lamp; the selected case pulls out."
+es "Una fila de lomos 3D en una biblioteca verde con una lámpara de latón; la caja elegida sale hacia fuera."
+
+en "White boxes five across on a soft daylight backdrop, scrolling down: the picture, then name, maker, version and kind."
+es "Cajas blancas de cinco en cinco sobre un fondo de luz de día suave, hacia abajo: la imagen, luego nombre, fabricante, versión y tipo."
+
+en "Cards of smoked glass, three across, over slow colour: each game's icon, name and facts."
+es "Tarjetas de cristal ahumado, de tres en tres, sobre colores lentos: el icono, el nombre y los datos de cada juego."
+
+en "Flat covers scaled by distance, on a deep violet stage lit from above."
+es "Carátulas planas escaladas por la distancia, en un escenario violeta profundo iluminado desde arriba."
+
+en "8-bit cartridges in a grid on a starry night, pixel font."
+es "Cartuchos de 8 bits en cuadrícula sobre una noche estrellada, con fuente de píxeles."
+
+en "Four by three channels on pages, white pinstripes, a curved bar with the clock: in the manner of a well-known home console's menu of 2006."
+es "Cuatro por tres canales en páginas, rayas blancas finas, una barra curva con el reloj: al estilo del menú de una conocida consola de sobremesa de 2006."
+
+en "3D angled cover flow on a glossy floor, under a cool night-blue sky."
+es "Carátulas en ángulo en 3D sobre un suelo brillante, bajo un cielo azul noche frío."
+
+en "A table of wide rows on a graphite sheet: name and maker, what it is, version and size."
+es "Una tabla de filas anchas sobre una hoja de grafito: nombre y fabricante, qué es, versión y tamaño."
+
+en "Dark and cinematic: the chosen game's picture fills the screen, a row of small tiles at the top, its big title at the left with Play: in the manner of a well-known console's home screen of 2020."
+es "Oscuro y de cine: la imagen del juego elegido llena la pantalla, una fila de mosaicos pequeños arriba, su gran título a la izquierda con Jugar: al estilo de la pantalla de inicio de una conocida consola de 2020."
+
+en "Five by three tiles in frames of real glass over soft colour, a white glass bar at the top and a dock of round buttons: in the manner of a well-known console's menu of 2012."
+es "Cinco por tres mosaicos en marcos de cristal real sobre colores suaves, una barra de cristal blanco arriba y un dock de botones redondos: al estilo del menú de una conocida consola de 2012."
+
+en "The covers as cases, six across, in a dim gallery lit warm from above; the chosen one lifted and ringed."
+es "Las carátulas como cajas, de seis en seis, en una galería en penumbra con luz cálida desde arriba; la elegida, levantada y rodeada."
+
+en "One row of large square tiles on flat charcoal, a bright ring round the chosen one and its name over it, round buttons under them: in the manner of a well-known hybrid console's home screen of 2017."
+es "Una fila de mosaicos cuadrados grandes sobre carbón liso, un anillo brillante alrededor del elegido y su nombre encima, botones redondos debajo: al estilo de la pantalla de inicio de una conocida consola híbrida de 2017."
+
+en "The homebrew view's own: the card's /switch in the manner of a well-known homebrew launcher, calm dark grey, its folders and programs as a grid of square icons."
+es "La de la vista homebrew: el /switch de la tarjeta al estilo de un conocido lanzador homebrew, gris oscuro tranquilo, con sus carpetas y programas como una cuadrícula de iconos cuadrados."
+
+en "A calm vertical list: icon, name, maker and version, the chosen line lit on a midnight backdrop."
+es "Una lista vertical tranquila: icono, nombre, fabricante y versión, con la línea elegida iluminada sobre un fondo de medianoche."
+
+en "Five by three tiles in soft white frames over pastel light, the time, battery and title on frosted glass, the buttons down both sides."
+es "Cinco por tres mosaicos en marcos blancos suaves sobre luz pastel, la hora, la batería y el título en cristal esmerilado, y los botones a ambos lados."
+
+en "Cases lying in a pile on a slate desk; the selected one stands beside it in a coral light."
+es "Cajas apiladas en un escritorio de pizarra; la elegida se pone de pie al lado, con luz coral."
+
+en "A pixel-font game list in white on blue, framed, with scanlines."
+es "Una lista de juegos con fuente de píxeles en blanco sobre azul, enmarcada, con líneas de barrido."
+
+en "Upright 3D cases on a reflective floor, in warm graphite with an amber light."
+es "Cajas 3D de pie sobre un suelo que refleja, en grafito cálido con una luz ámbar."
+
+en "The chosen game large under a soft light, its facts on a pane of glass, every game in a glass dock below."
+es "El juego elegido en grande bajo una luz suave, sus datos en un panel de cristal y todos los juegos en un dock de cristal debajo."
+
+en "3D cases angled toward the center, in a dark studio with a soft light behind the selected game."
+es "Cajas 3D en ángulo hacia el centro, en un estudio oscuro con una luz suave detrás del juego elegido."
+
+en "One large case under a white spot on a black stage, the rest small along the floor."
+es "Una caja grande bajo un foco blanco en un escenario negro, y las demás pequeñas por el suelo."
+
+en "A fanned hand of cards on dark wine velvet, a rose light behind the top card."
+es "Un abanico de cartas sobre terciopelo granate oscuro, con una luz rosa detrás de la carta de arriba."
+
+en "Wide 16-bit cartridges in a row over a moving lavender check."
+es "Cartuchos anchos de 16 bits en fila sobre un cuadriculado lavanda en movimiento."
+
+en "A row of square tiles over the selected game's picture, deep blue."
+es "Una fila de mosaicos cuadrados sobre la imagen del juego elegido, azul profundo."
+
+en "A vertical list over a deep blue gradient and slow ribbons of light."
+es "Una lista vertical sobre un degradado azul profundo y lentas cintas de luz."
+

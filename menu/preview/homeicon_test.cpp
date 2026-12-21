@@ -13,6 +13,7 @@
 
 #include "homeicon.h"
 #include "library.h"
+#include "lang.h"
 
 namespace {
 
@@ -201,6 +202,23 @@ int main(int argc, char** argv) {
                   Flow::HomeIcon::InstallerArgs({id}, "sdmc:/m.nro").find("badges") == std::string::npos,
               "the place off: said to nx2-home");
     }
+
+    // the menu in Spanish: nx2-home's screens too, and its text from the catalogue
+    Lang::Choose(Lang::Spanish);
+    Check(Flow::HomeIcon::InstallerArgs({"0400f00000001000"}, "sdmc:/m.nro").find(" \"lang=es\"") != std::string::npos &&
+              std::string{Lang::Tr("Later")} == "M\xC3\xA1s tarde" && std::string{Lang::Tr("not in the catalogue")} == "not in the catalogue",
+          "Spanish: said to nx2-home, and its words");
+    Lang::Choose(Lang::English);
+    Check(Flow::HomeIcon::InstallerArgs({"0400f00000001000"}, "sdmc:/m.nro").find("lang") == std::string::npos &&
+              std::string{Lang::Tr("Later")} == "Later",
+          "English: nothing said, its words as they are");
+    Lang::SetSystem("es-419");
+    Lang::Choose(Lang::Auto);
+    Check(Lang::IsSpanish() && std::string{Lang::ChoiceKey(Lang::Chosen())} == "auto", "the console's language: Spanish of Latin America too");
+    Lang::SetSystem("en-US");
+    Lang::Choose(Lang::Auto);
+    Check(!Lang::IsSpanish(), "the console's language: English");
+    Check(Lang::Fill("{game} from {from} to {to}", {{"game", "G"}, {"from", "A"}, {"to", "B"}}) == "G from A to B", "a sentence filled in");
 
     // what nx2-home is started with
     Check(Flow::HomeIcon::InstallerArgs({"0400f00000001000", "0100f00000002000"}, "sdmc:/a b/m.nro") ==

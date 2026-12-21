@@ -15,6 +15,7 @@
 
 #include "library.h"
 #include "zstd.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace Banner {
 
@@ -69,17 +70,17 @@ public:
         file_.f = std::fopen(path.c_str(), "rb");
         u8 head[0x48];
         if (!file_.Read(0, head, sizeof head)) {
-            why = "it can't be read";
+            why = _("it can't be read");
             return false;
         }
         rvz_ = std::memcmp(head, "RVZ\x01", 4) == 0;
         if (!rvz_ && std::memcmp(head, "WIA\x01", 4) != 0) {
-            why = "it isn't an RVZ or WIA file";
+            why = _("it isn't an RVZ or WIA file");
             return false;
         }
         u8 d[0xDC];
         if (!file_.Read(0x48, d, sizeof d)) {
-            why = "its head can't be read";
+            why = _("its head can't be read");
             return false;
         }
         disc_type_ = Be32(d);
@@ -87,11 +88,11 @@ public:
         chunk_ = Be32(d + 12);
         std::memcpy(dhead_, d + 16, sizeof dhead_);
         if (compression_ != 0 && !(rvz_ && compression_ == 5)) {
-            why = "its compression isn't read here (RVZ with zstd is)";
+            why = _("its compression isn't read here (RVZ with zstd is)");
             return false;
         }
         if (chunk_ < 0x8000 || chunk_ > (64u << 20)) {
-            why = "its chunk size is unknown";
+            why = _("its chunk size is unknown");
             return false;
         }
         const u8* o = d + 16 + 0x80;
@@ -104,13 +105,13 @@ public:
         const u64 group_off = Be64(o + 20);
         const u32 group_size = Be32(o + 28);
         if (n_part > 16 || part_size < 48 || part_size > 1024 || n_raw > 4096 || n_groups > (1u << 22)) {
-            why = "its tables are unknown";
+            why = _("its tables are unknown");
             return false;
         }
         for (u32 k = 0; k < n_part; ++k) {
             u8 p[48];
             if (!file_.Read(part_off + static_cast<u64>(k) * part_size, p, sizeof p)) {
-                why = "its partitions can't be read";
+                why = _("its partitions can't be read");
                 return false;
             }
             Part part;
@@ -122,7 +123,7 @@ public:
         Bytes raw, groups;
         if (!Table(raw_off, raw_size, static_cast<std::size_t>(n_raw) * 24, raw) ||
             !Table(group_off, group_size, static_cast<std::size_t>(n_groups) * (rvz_ ? 12 : 8), groups)) {
-            why = "its tables can't be read";
+            why = _("its tables can't be read");
             return false;
         }
         for (u32 k = 0; k < n_raw; ++k) {
@@ -783,7 +784,7 @@ public:
             }
         }
         if (blyt.empty() || !Parse(files.at(blyt))) {
-            why = "its layout isn't readable";
+            why = _("its layout isn't readable");
             return false;
         }
         const std::size_t slash = blyt.find("blyt/");
@@ -837,7 +838,7 @@ public:
             ax0_ = std::max(bx0, -lw_ / 2), ax1_ = std::min(bx1, lw_ / 2), ay0_ = std::max(by0, -lh_ / 2), ay1_ = std::min(by1, lh_ / 2);
         }
         if (drawn.empty() || ax1_ - ax0_ < 1 || ay1_ - ay0_ < 1) {
-            why = "its layout draws nothing";
+            why = _("its layout draws nothing");
             return false;
         }
         return true;
@@ -1397,7 +1398,7 @@ public:
 std::shared_ptr<Flow::AnimatedIcon> CubeIcon(const Bytes& bnr, std::string& why) {
     // (BNR1 or BNR2: a 96 by 32 picture of RGB5A3 at 0x20, in blocks of 4 by 4)
     if (bnr.size() < 0x20 + 96 * 32 * 2 || (std::memcmp(bnr.data(), "BNR1", 4) != 0 && std::memcmp(bnr.data(), "BNR2", 4) != 0)) {
-        why = "its banner isn't readable";
+        why = _("its banner isn't readable");
         return nullptr;
     }
     std::vector<float> canvas(96 * 32 * 4);
@@ -1417,7 +1418,7 @@ std::shared_ptr<Flow::AnimatedIcon> CubeIcon(const Bytes& bnr, std::string& why)
 std::shared_ptr<Layout> WiiLayout(const Bytes& u8_archive, int width, std::string& why, bool whole = false) {
     Archive files;
     if (!ReadU8(u8_archive, files)) {
-        why = "its banner's archive isn't readable";
+        why = _("its banner's archive isn't readable");
         return nullptr;
     }
     auto layout = std::make_shared<Layout>();
@@ -1433,7 +1434,7 @@ bool ReadBanner(const std::string& path, Bytes& bnr, bool& wii, std::string& why
     file.f = std::fopen(path.c_str(), "rb");
     u8 head[0x80];
     if (!file.Read(0, head, sizeof head)) {
-        why = "it can't be read";
+        why = _("it can't be read");
         return false;
     }
     Reader read;
@@ -1457,7 +1458,7 @@ bool ReadBanner(const std::string& path, Bytes& bnr, bool& wii, std::string& why
                 }
             }
             if (game == r->Partitions()) {
-                why = "its game partition isn't found";
+                why = _("its game partition isn't found");
                 return false;
             }
             read = [r, game](u64 at, u8* out, std::size_t n) { return r->ReadPart(game, at, out, n); };
@@ -1468,19 +1469,19 @@ bool ReadBanner(const std::string& path, Bytes& bnr, bool& wii, std::string& why
         read = [&file](u64 at, u8* out, std::size_t n) { return file.Read(at, out, n); };
     } else {
         why = Be32(head + 0x18) == 0x5D1C9EA3u || std::memcmp(head, "WBFS", 4) == 0 || std::memcmp(head, "CISO", 4) == 0
-                  ? "a Wii disc's files are kept encrypted in this form (RVZ keeps them readable)"
-                  : "it isn't a disc image read here";
+                  ? _("a Wii disc's files are kept encrypted in this form (RVZ keeps them readable)")
+                  : _("it isn't a disc image read here");
         return false;
     }
     u64 at = 0;
     u32 size = 0;
     if (!FindFile(read, "opening.bnr", wii ? 2 : 0, at, size) || size == 0 || size > (4u << 20)) {
-        why = "it has no banner (opening.bnr)";
+        why = _("it has no banner (opening.bnr)");
         return false;
     }
     bnr.resize(size);
     if (!read(at, bnr.data(), bnr.size())) {
-        why = "its banner can't be read";
+        why = _("its banner can't be read");
         return false;
     }
     return true;
@@ -1539,7 +1540,7 @@ Kept ReadKept(const std::string& card_path, const std::string& cache) {
                 BannerPart(bnr, "meta/banner.bin", k.banner);
                 BannerPart(bnr, "meta/sound.bin", k.sound, false);
             } else {
-                why = "its banner has no icon";
+                why = _("its banner has no icon");
             }
         }
         if (k.tag.empty()) {
@@ -1580,7 +1581,7 @@ Kept ReadKept(const std::string& card_path, const std::string& cache) {
             return k;
         }
         k.tag = "NONE";
-        const std::string why = "its kept banner is damaged";
+        const std::string why = _("its kept banner is damaged");
         k.why.assign(why.begin(), why.end());
         return k;
     }
@@ -1610,13 +1611,13 @@ namespace {
 bool DecodeBns(const Bytes& b, std::vector<std::int16_t>& stereo, int& rate, long long& loop_from, std::string& why) {
     const std::size_t size = b.size();
     if (size < 0x20 || std::memcmp(b.data(), "BNS ", 4) != 0) {
-        why = "its sound isn't BNS";
+        why = _("its sound isn't BNS");
         return false;
     }
     const u32 info = Be32(b.data() + 0x10), data = Be32(b.data() + 0x18);
     if (static_cast<u64>(info) + 8 + 0x20 > size || static_cast<u64>(data) + 8 > size || std::memcmp(b.data() + info, "INFO", 4) != 0 ||
         std::memcmp(b.data() + data, "DATA", 4) != 0) {
-        why = "its sound is damaged";
+        why = _("its sound is damaged");
         return false;
     }
     const u8* in = b.data() + info + 8;
@@ -1627,23 +1628,23 @@ bool DecodeBns(const Bytes& b, std::vector<std::int16_t>& stereo, int& rate, lon
     rate = (in[4] << 8) | in[5];
     const u32 loop_start = Be32(in + 8), samples = Be32(in + 12), list = Be32(in + 16);
     if (codec != 0 || channels < 1 || channels > 2 || rate < 8000 || rate > 96000 || samples == 0 || samples > 60u * 96000u) {
-        why = "its sound is of a kind not read";
+        why = _("its sound is of a kind not read");
         return false;
     }
     std::vector<std::int16_t> ch[2];
     for (int c = 0; c < channels; ++c) {
         if (static_cast<u64>(list) + 4u * c + 4 > in_size) {
-            why = "its sound is damaged";
+            why = _("its sound is damaged");
             return false;
         }
         const u32 at = Be32(in + list + 4 * c);
         if (static_cast<u64>(at) + 8 > in_size) {
-            why = "its sound is damaged";
+            why = _("its sound is damaged");
             return false;
         }
         const u32 from = Be32(in + at), coefs_at = Be32(in + at + 4);
         if (static_cast<u64>(coefs_at) + 0x2E > in_size) {
-            why = "its sound is damaged";
+            why = _("its sound is damaged");
             return false;
         }
         std::int16_t coef[16];
@@ -1668,7 +1669,7 @@ bool DecodeBns(const Bytes& b, std::vector<std::int16_t>& stereo, int& rate, lon
     }
     const std::size_t n = channels == 2 ? std::min(ch[0].size(), ch[1].size()) : ch[0].size();
     if (n == 0) {
-        why = "its sound is empty";
+        why = _("its sound is empty");
         return false;
     }
     stereo.resize(n * 2);
@@ -1683,7 +1684,7 @@ bool DecodeBns(const Bytes& b, std::vector<std::int16_t>& stereo, int& rate, lon
 bool DecodeWav(const Bytes& b, std::vector<std::int16_t>& stereo, int& rate, long long& loop_from, std::string& why) {
     const bool aiff = b.size() >= 12 && std::memcmp(b.data(), "FORM", 4) == 0 && std::memcmp(b.data() + 8, "AIFF", 4) == 0;
     if (!aiff && (b.size() < 12 || std::memcmp(b.data(), "RIFF", 4) != 0 || std::memcmp(b.data() + 8, "WAVE", 4) != 0)) {
-        why = "its sound is of a kind not read";
+        why = _("its sound is of a kind not read");
         return false;
     }
     const auto le32 = [&](std::size_t at) { return static_cast<u32>(b[at] | b[at + 1] << 8 | b[at + 2] << 16 | static_cast<u32>(b[at + 3]) << 24); };
@@ -1699,7 +1700,7 @@ bool DecodeWav(const Bytes& b, std::vector<std::int16_t>& stereo, int& rate, lon
         }
         if (!aiff && std::memcmp(b.data() + at, "fmt ", 4) == 0 && len >= 16) {
             if (le16(body) != 1) {
-                why = "its sound is a WAV of a kind not read";
+                why = _("its sound is a WAV of a kind not read");
                 return false;
             }
             channels = static_cast<int>(le16(body + 2)), rate = static_cast<int>(le32(body + 4)), bits = static_cast<int>(le16(body + 14));
@@ -1717,7 +1718,7 @@ bool DecodeWav(const Bytes& b, std::vector<std::int16_t>& stereo, int& rate, lon
         at = body + len + (len & 1);
     }
     if (!samples || bits != 16 || channels < 1 || channels > 2 || rate < 8000 || rate > 96000) {
-        why = "its sound is of a kind not read";
+        why = _("its sound is of a kind not read");
         return false;
     }
     const std::size_t n = std::min<std::size_t>(count / (2 * channels), 60u * 96000u);
@@ -1740,7 +1741,7 @@ bool DiscSound(const std::string& card_path, const std::string& cache, std::vect
     }
     Kept k = ReadKept(card_path, cache);
     if (k.tag != "WIIB" || k.sound.size() < 16) {
-        why = k.tag == "WIIB" ? "its banner has no sound" : std::string(k.why.begin(), k.why.end());
+        why = k.tag == "WIIB" ? _("its banner has no sound") : std::string(k.why.begin(), k.why.end());
         return false;
     }
     const Bytes body = Unwrap(k.sound);
@@ -1761,7 +1762,7 @@ std::shared_ptr<Moving> DiscBanner(const std::string& card_path, const std::stri
     if (k.tag == "NONE") {
         why.assign(k.why.begin(), k.why.end());
     } else {
-        why = k.tag == "GCBN" ? "a GameCube disc's banner is its icon" : "its banner has no banner.bin";
+        why = k.tag == "GCBN" ? _("a GameCube disc's banner is its icon") : _("its banner has no banner.bin");
     }
     return nullptr;
 }

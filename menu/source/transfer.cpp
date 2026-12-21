@@ -33,6 +33,7 @@
 #include "app.h"
 #include "library.h"
 #include "nup.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace Transfer {
 namespace {
@@ -665,7 +666,7 @@ bool DoPut(int fd, const std::string& path, const std::string& shown) {
         return false;
     }
 
-    SetCurrent("Receiving", shown, size);
+    SetCurrent(_("Receiving"), shown, size);
     const Clock::time_point started = Clock::now();
     const double reserve_s = Seconds(started - reserve_started);
     g_pipe.Reset();
@@ -847,7 +848,7 @@ bool DoGet(int fd, const std::string& path, const std::string& shown, bool send_
         close(file);
         return false;
     }
-    SetCurrent(send_data ? "Sending" : "Checking", shown, size);
+    SetCurrent(send_data ? _("Sending") : _("Checking"), shown, size);
     const Clock::time_point started = Clock::now();
     g_pipe.Reset();
     u32 crc = 0;

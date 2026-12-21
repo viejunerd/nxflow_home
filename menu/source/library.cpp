@@ -18,6 +18,7 @@
 
 #include "images.h"
 #include "nup.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace Flow {
 namespace {
@@ -443,7 +444,7 @@ Game ReadFolderGame(const std::string& card_path) {
     if (game.title_id) {
         game.id = Hex16(game.title_id);
     } else {
-        game.error = "missing title ID (no info.txt or exefs/main.npdm)";
+        game.error = _("missing title ID (no info.txt or exefs/main.npdm)");
     }
     if (game.kind == 0 && game.title_id) {
         // (not said: a 04 id is a native game's; a 01 one is taken as a compatibility-mode game's, which a Switch 2 Edition's
@@ -494,14 +495,14 @@ Game ReadFolderGame(const std::string& card_path) {
             std::fclose(out);
         }
     }
-    game.note = "Unpacked";
+    game.note = _("Unpacked");
     struct stat st;
     if (stat(OnCard(card_path + "/romfs.bin").c_str(), &st) == 0) {
         game.size = RomfsBytes(card_path + "/romfs.bin");
         game.loader_folder = game.size && Exists(card_path + "/exefs/main");
         game.mtime = st.st_mtime;
         if (S_ISDIR(st.st_mode)) {
-            game.note += " (romfs.bin in parts)";
+            game.note += _(" (romfs.bin in parts)");
         }
     }
     else if (stat(OnCard(card_path + "/rom32.map").c_str(), &st) == 0 || stat(OnCard(card_path + "/romfs.map").c_str(), &st) == 0) {
@@ -526,7 +527,7 @@ Game ReadFolderGame(const std::string& card_path) {
             }
         }
         game.mtime = st.st_mtime;
-        game.note = "Prepared (reads its " + from + ")";
+        game.note = _("Prepared (reads its ") + from + ")";
         game.prepared = true;
     }
     return game;
@@ -568,7 +569,7 @@ void NspHead(Game& game, const std::vector<unsigned char>& head, std::size_t par
     if (head.size() >= 0x104 && std::memcmp(head.data() + 0x100, "HEAD", 4) == 0) {
         // a game card's dump (XCI): which game (or games) it holds is read when it is unpacked, with the keys
         game.card_dump = true;
-        game.note = "Game card dump (.xci)";
+        game.note = _("Game card dump (.xci)");
     } else if (head.size() >= 16 && std::memcmp(head.data(), "PFS0", 4) == 0) {
         const std::uint32_t n = Le32(head.data() + 4), strsize = Le32(head.data() + 8);
         const std::size_t names = 16 + 24 * static_cast<std::size_t>(n);
@@ -585,10 +586,10 @@ void NspHead(Game& game, const std::vector<unsigned char>& head, std::size_t par
                 at += name.size() + 1;
             }
         } else {
-            game.error = "invalid NSP header";
+            game.error = _("invalid NSP header");
         }
     } else {
-        game.error = "invalid NSP (missing PFS0 header)";
+        game.error = _("invalid NSP (missing PFS0 header)");
     }
     if (!game.title_id) {
         game.title_id = IdInName(game.file);
@@ -600,10 +601,10 @@ void NspHead(Game& game, const std::vector<unsigned char>& head, std::size_t par
     // (of parts, "Game [id].nsp.001": the ending of the part first)
     game.title = PlainName(parts > 1 ? game.file.substr(0, game.file.rfind('.')) : game.file);
     if (parts > 1) {
-        game.note += " (" + std::to_string(parts) + " parts)";
+        game.note += " (" + std::to_string(parts) + _(" parts)");
     }
     if (game.note.empty()) {
-        game.note = "NSP archive";
+        game.note = _("NSP archive");
     }
 }
 
@@ -639,13 +640,13 @@ void TakeNsps(std::vector<Game>& nsps, std::vector<Game>& games) {
     }
     for (Game& nsp : nsps) {
         if (!nsp.update.empty()) {
-            nsp.note = "NSP + Update";
+            nsp.note = _("NSP + Update");
         }
         if (nsp.addons) {
             nsp.note = (nsp.update.empty() ? std::string{"NSP"} : nsp.note) + " + " + std::to_string(nsp.addons) + " DLC";
         }
         if ((nsp.title_id & 0xFFF) == 0x800) {
-            nsp.error = "update NSP (base game NSP missing)";
+            nsp.error = _("update NSP (base game NSP missing)");
         }
         if (nsp.title_id != 0 || !nsp.error.empty() || nsp.id.empty()) {
             games.push_back(std::move(nsp));
@@ -906,7 +907,7 @@ std::vector<Game> ScanGames(const std::string& games_folder, bool only_there) {
                 game.publisher = Flat(info.publisher);
                 game.version = Flat(info.display_version);
                 if (info.updates != 0) {
-                    game.note = std::to_string(info.updates) + (info.updates == 1 ? " update" : " updates");
+                    game.note = std::to_string(info.updates) + (info.updates == 1 ? _(" update") : _(" updates"));
                 }
                 if (info.addons != 0) {
                     game.note += (game.note.empty() ? "" : ", ") + std::to_string(info.addons) +
@@ -984,7 +985,7 @@ std::vector<Game> ScanGames(const std::string& games_folder, bool only_there) {
             for (const Game& d : folder.dups) {
                 size += d.size;
             }
-            folder.note += " - Duplicate archive (" + HumanSize(size) + ")";
+            folder.note += _(" - Duplicate archive (") + HumanSize(size) + ")";
         }
     }
     games.erase(std::remove_if(games.begin(), games.end(), [](const Game& g) { return g.title_id == ~0ull; }), games.end());
@@ -1320,7 +1321,7 @@ std::string PatchGroup(const std::string& folder, const std::string& name) {
     }
     const std::string low = Lower(name);
     if (low.find("fps") != std::string::npos || low.find("framerate") != std::string::npos || low.find("frame-rate") != std::string::npos) {
-        return "frame rate";
+        return _("frame rate");
     }
     if (low.find("4k") != std::string::npos) {
         return "resolution";
@@ -1419,13 +1420,13 @@ bool SwitchPatches(const PatchFolder& folder, bool on, std::string& why) {
                 aside = folder.path + "/" + to + ".prev" + std::to_string(n);
             }
             if (std::rename(OnCard(folder.path + "/" + to).c_str(), OnCard(aside).c_str()) != 0) {
-                why = "could not rename " + folder.path + "/" + to + " (" + std::strerror(errno) + ")";
+                why = _("could not rename ") + folder.path + "/" + to + " (" + std::strerror(errno) + ")";
                 ok = false;
                 continue;
             }
         }
         if (std::rename(OnCard(folder.path + "/" + f).c_str(), OnCard(folder.path + "/" + to).c_str()) != 0) {
-            why = "could not rename " + folder.path + "/" + f + " (" + std::strerror(errno) + ")";
+            why = _("could not rename ") + folder.path + "/" + f + " (" + std::strerror(errno) + ")";
             ok = false;
         }
     }
@@ -1488,14 +1489,14 @@ bool CopyFileAtomic(const std::string& src_path, const std::string& dst_path,
                     const std::string& name, std::vector<char>& block, std::string& error) {
     std::FILE* in = std::fopen(src_path.c_str(), "rb");
     if (!in) {
-        error = "could not read " + name;
+        error = _("could not read ") + name;
         return false;
     }
     const std::string tmp_path = dst_path + ".tmp";
     std::FILE* out = std::fopen(tmp_path.c_str(), "wb");
     if (!out) {
         std::fclose(in);
-        error = "could not write " + name;
+        error = _("could not write ") + name;
         return false;
     }
     bool ok = true;
@@ -1519,7 +1520,7 @@ bool CopyFileAtomic(const std::string& src_path, const std::string& dst_path,
     }
     if (!ok) {
         std::remove(tmp_path.c_str());
-        error = "could not copy " + name + " (check free SD card space)";
+        error = _("could not copy ") + name + _(" (check free SD card space)");
         return false;
     }
     if (std::rename(tmp_path.c_str(), dst_path.c_str()) != 0) {
@@ -1541,8 +1542,8 @@ bool CopyFileAtomic(const std::string& src_path, const std::string& dst_path,
             if (!removed) {
                 std::remove(tmp_path.c_str());
             }
-            error = removed ? "copied " + name + ", but rename failed (kept as " + name + ".tmp)"
-                            : "could not copy " + name + " (check free SD card space)";
+            error = removed ? _("copied ") + name + _(", but rename failed (kept as ") + name + _(".tmp)")
+                            : _("could not copy ") + name + _(" (check free SD card space)");
             return false;
         }
     }
@@ -1708,18 +1709,18 @@ bool MakeBackup(const Game& game, const std::string& slot, const std::string& fr
                 std::string& error) {
     name.clear();
     if (!IsFolder(from_folder)) {
-        error = "the slot has no saved data to back up";
+        error = _("the slot has no saved data to back up");
         return false;
     }
     std::vector<std::string> files;
     if (ListFolders(from_folder, &files).empty() && files.empty()) {
         // (nothing saved yet: a backup of nothing would only be offered to put back over a slot that has since filled)
-        error = "the slot has nothing saved yet";
+        error = _("the slot has nothing saved yet");
         return false;
     }
     const std::string stamp = BackupStamp(std::time(nullptr));
     if (stamp.empty()) {
-        error = "the time couldn't be read";
+        error = _("the time couldn't be read");
         return false;
     }
     // (a backup made twice in the same second: the later one gets a -2, -3 ... so neither is lost)
@@ -1739,7 +1740,7 @@ bool MakeBackup(const Game& game, const std::string& slot, const std::string& fr
     meta["title"] = game.title;
     if (!WriteSettings(folder + "/" + candidate + ".meta", meta)) {
         RemoveFolder(folder + "/" + candidate);
-        error = "the backup's note couldn't be written";
+        error = _("the backup's note couldn't be written");
         return false;
     }
     name = candidate;
@@ -1838,7 +1839,7 @@ std::vector<std::string> ListAsides(const Game& game, const std::string& folder)
 
 bool RestoreAside(const Game& game, const std::string& folder, std::string& error) {
     if (!IsSlotFolder(game, folder)) {
-        error = "that isn't one of this game's slots of saved data";
+        error = _("that isn't one of this game's slots of saved data");
         return false;
     }
     const std::string base = RestoreArea(game) + "/" + SlotTag(folder);
@@ -1852,19 +1853,19 @@ bool RestoreAside(const Game& game, const std::string& folder, std::string& erro
             MakeFolders(folder.substr(0, slash));
         }
         if (rename(OnCard(pending).c_str(), OnCard(folder).c_str()) != 0) {
-            error = "the slot's saves couldn't be put back";
+            error = _("the slot's saves couldn't be put back");
             return false;
         }
         return true;
     }
     const std::vector<std::string> asides = ListAsides(game, folder);
     if (asides.empty()) {
-        error = "there are no saves from before to put back";
+        error = _("there are no saves from before to put back");
         return false;
     }
     RemoveFolder(staging); // (an earlier copy that couldn't be put in place)
     if (IsFolder(staging)) {
-        error = "an earlier copy couldn't be cleared";
+        error = _("an earlier copy couldn't be cleared");
         return false;
     }
     // (a leftover `.pending` with the slot there: an earlier restore got its copy in but was cut off before it set the
@@ -1881,7 +1882,7 @@ bool RestoreAside(const Game& game, const std::string& folder, std::string& erro
     const bool had_old = IsFolder(folder);
     if (had_old && rename(OnCard(folder).c_str(), OnCard(pending).c_str()) != 0) {
         RemoveFolder(staging);
-        error = "the slot's current data couldn't be moved aside";
+        error = _("the slot's current data couldn't be moved aside");
         return false;
     }
     if (rename(OnCard(staging).c_str(), OnCard(folder).c_str()) != 0) {
@@ -1889,7 +1890,7 @@ bool RestoreAside(const Game& game, const std::string& folder, std::string& erro
             rename(OnCard(pending).c_str(), OnCard(folder).c_str());
         }
         RemoveFolder(staging);
-        error = "the saves from before couldn't be put in place";
+        error = _("the saves from before couldn't be put in place");
         return false;
     }
     if (had_old) {
@@ -1901,24 +1902,24 @@ bool RestoreAside(const Game& game, const std::string& folder, std::string& erro
 
 bool RestoreBackup(const Game& game, const std::string& backup, const std::string& to_folder, std::string& error) {
     if (backup.empty() || backup[0] == '.' || backup.find('/') != std::string::npos) {
-        error = "that isn't a backup";
+        error = _("that isn't a backup");
         return false;
     }
     const std::string from = BackupsFolder(game) + "/" + backup;
     if (!IsFolder(from)) {
-        error = "the backup isn't there";
+        error = _("the backup isn't there");
         return false;
     }
     if (BackupSlot(game, backup).empty()) {
-        error = "the backup wasn't fully made (its note is missing)";
+        error = _("the backup wasn't fully made (its note is missing)");
         return false;
     }
     if (to_folder.empty()) {
-        error = "the backup doesn't say which slot it is from";
+        error = _("the backup doesn't say which slot it is from");
         return false;
     }
     if (!IsSlotFolder(game, to_folder)) {
-        error = "the backup's note doesn't name one of this game's slots: it can't be put back";
+        error = _("the backup's note doesn't name one of this game's slots: it can't be put back");
         return false;
     }
     const std::string to = to_folder;
@@ -1930,12 +1931,12 @@ bool RestoreBackup(const Game& game, const std::string& backup, const std::strin
     const std::string pending = base + ".pending";
     RemoveFolder(staging); // (an earlier cut-off restore's copy, if any)
     if (IsFolder(staging)) {
-        error = "an earlier restore's copy couldn't be cleared";
+        error = _("an earlier restore's copy couldn't be cleared");
         return false;
     }
     // (a slot moved aside by a cut-off restore, and the slot is gone now: bring it back before this one)
     if (!RecoverSlot(game, to)) {
-        error = "the slot's saves couldn't be brought back from beside it";
+        error = _("the slot's saves couldn't be brought back from beside it");
         return false;
     }
     // (a leftover `.pending` with the slot now present: an earlier restore got the backup in but was cut off before it
@@ -1950,7 +1951,7 @@ bool RestoreBackup(const Game& game, const std::string& backup, const std::strin
     const bool had_old = IsFolder(to);
     if (had_old && rename(OnCard(to).c_str(), OnCard(pending).c_str()) != 0) {
         RemoveFolder(staging);
-        error = "the slot's current data couldn't be moved aside";
+        error = _("the slot's current data couldn't be moved aside");
         return false;
     }
     if (rename(OnCard(staging).c_str(), OnCard(to).c_str()) != 0) {
@@ -1959,7 +1960,7 @@ bool RestoreBackup(const Game& game, const std::string& backup, const std::strin
             rename(OnCard(pending).c_str(), OnCard(to).c_str());
         }
         RemoveFolder(staging);
-        error = "the backup couldn't be put in place";
+        error = _("the backup couldn't be put in place");
         return false;
     }
     if (had_old) {

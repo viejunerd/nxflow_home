@@ -2,12 +2,12 @@
 
 > [!IMPORTANT]
 > **This is a modified copy of [SeedSwap](https://github.com/Hinoaaaaaf212/SeedSwap) 1.11.0 (`cc9a33c`)**, changed by viejunerd on
-> 2026-12-20 to build `nx2-home.nro`, the program in nx2-flow that puts the games' icons on the HOME menu
+> 2026-12-20 (and 2026-12-21: the icons' screens in Spanish) to build `nx2-home.nro`, the program in nx2-flow that puts the games' icons on the HOME menu
 > ([what it is](../menu/homeput/README.md)). For SeedSwap itself, go to its own repository.
 >
 > - Added: `forwarder/` (the package maker of [SW2 NRO Forwarder](https://github.com/ImDella/sw2-nro-forwarder), GPL-2.0-only, and
 >   [ounce-hbloader](https://github.com/ouncebrew/ounce-hbloader), ISC, with a patch), `seedswap/forwarder/loader_main` (built from
->   it) and `seedswap/source/shortcut.c`, `shortcut.h`, `shortcut_ui.c` and `shortcutmod.S`.
+>   it) and `seedswap/source/shortcut.c`, `shortcut.h`, `shortcut_ui.c`, `shortcutmod.S`, `tr.c` and `tr.h`.
 > - Changed: `seedswap/Makefile` and, in `seedswap/source/`, `home.c`, `home.h`, `main.c`, `plat_host.c`, `plat_switch.c` and
 >   `platform.h`.
 > - Its signature patch plugin and its handling of keys are untouched. Started without arguments, it is SeedSwap as it was.

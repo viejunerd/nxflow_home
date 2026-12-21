@@ -15,6 +15,7 @@
 
 #include "nup.h"
 #include "ui_views.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace Flow {
 
@@ -221,9 +222,9 @@ struct FolderColor {
     const char* name;
     std::uint32_t rgb;
 };
-inline constexpr FolderColor kFolderColors[] = {{"Yellow", 0xF2B53A}, {"Blue", 0x3D8BF2},   {"Green", 0x3DBE6A}, {"Red", 0xE5534B},
-                                                {"Purple", 0x9B6BE8}, {"Pink", 0xEC6FB0},   {"Orange", 0xF28C38}, {"Teal", 0x2FB8B0},
-                                                {"Grey", 0x8A939C},   {"Black", 0x3A3F47}};
+inline constexpr FolderColor kFolderColors[] = {{N_("Yellow"), 0xF2B53A}, {N_("Blue"), 0x3D8BF2},   {N_("Green"), 0x3DBE6A}, {N_("Red"), 0xE5534B},
+                                                {N_("Purple"), 0x9B6BE8}, {N_("Pink"), 0xEC6FB0},   {N_("Orange"), 0xF28C38}, {N_("Teal"), 0x2FB8B0},
+                                                {N_("Grey"), 0x8A939C},   {N_("Black"), 0x3A3F47}};
 /// A folder's colour from views.txt's words ("blue", "#3D8BF2"); the first of kFolderColors when it says none.
 std::uint32_t FolderColorOf(const std::string& said);
 /// A folder's name as a file's name there (characters a file's name can't have, as "_").

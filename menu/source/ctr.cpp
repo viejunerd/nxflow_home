@@ -19,6 +19,8 @@
 #include <switch.h>
 #endif
 
+#include "lang.h" // (last: its _() is a macro)
+
 namespace Ctr {
 namespace {
 using u8 = std::uint8_t;
@@ -88,7 +90,7 @@ struct Read {
 bool ReadNcch(File& f, u64 at, Read& out, bool want_banner, std::string& why) {
     u8 h[0x200];
     if (!f.Read(at, h, sizeof h) || std::memcmp(h + 0x100, "NCCH", 4) != 0) {
-        why = "not a 3DS program";
+        why = _("not a 3DS program");
         return false;
     }
     out.title_id = Le64(h + 0x118);
@@ -98,18 +100,18 @@ bool ReadNcch(File& f, u64 at, Read& out, bool want_banner, std::string& why) {
         out.code = product.substr(dash + 1);
     }
     if (!(h[0x188 + 7] & 0x4)) {
-        why = "encrypted (only a decrypted dump's icon and banner can be read)";
+        why = _("encrypted (only a decrypted dump's icon and banner can be read)");
         return false;
     }
     const u64 exefs = at + static_cast<u64>(Le32(h + 0x1A0)) * kUnit;
     const u64 exefs_size = static_cast<u64>(Le32(h + 0x1A4)) * kUnit;
     if (exefs_size < 0x200) {
-        why = "it has no ExeFS";
+        why = _("it has no ExeFS");
         return false;
     }
     u8 e[0x200];
     if (!f.Read(exefs, e, sizeof e)) {
-        why = "its ExeFS can't be read";
+        why = _("its ExeFS can't be read");
         return false;
     }
     for (int k = 0; k < 10; ++k) {
@@ -130,7 +132,7 @@ bool ReadNcch(File& f, u64 at, Read& out, bool want_banner, std::string& why) {
     }
     if (out.smdh.size() < 0x36C0 || std::memcmp(out.smdh.data(), "SMDH", 4) != 0) {
         out.smdh.clear();
-        why = "it has no icon";
+        why = _("it has no icon");
         return false;
     }
     return true;
@@ -139,7 +141,7 @@ bool ReadNcch(File& f, u64 at, Read& out, bool want_banner, std::string& why) {
 bool ReadGameIn(File& f, Read& out, bool want_banner, std::string& why) {
     u8 h[0x200];
     if (!f.Open() || !f.Read(0, h, sizeof h)) {
-        why = "can't be read";
+        why = _("can't be read");
         return false;
     }
     if (std::memcmp(h + 0x100, "NCSD", 4) == 0) {
@@ -152,18 +154,18 @@ bool ReadGameIn(File& f, Read& out, bool want_banner, std::string& why) {
     if (std::memcmp(h, "3DSX", 4) == 0) {
         // (a homebrew: its icon in its header's extension; no banner)
         if ((Le32(h + 4) & 0xFFFF) < 44) { // (its header's size: one with an extension holds where its icon is)
-            why = "a homebrew with no icon";
+            why = _("a homebrew with no icon");
             return false;
         }
         const u32 at = Le32(h + 0x20), size = Le32(h + 0x24);
         if (size < 0x36C0 || size > (1u << 20)) {
-            why = "a homebrew with no icon";
+            why = _("a homebrew with no icon");
             return false;
         }
         out.smdh.resize(size);
         if (!f.Read(at, out.smdh.data(), size) || std::memcmp(out.smdh.data(), "SMDH", 4) != 0) {
             out.smdh.clear();
-            why = "a homebrew with no icon";
+            why = _("a homebrew with no icon");
             return false;
         }
         return true;
@@ -175,13 +177,13 @@ bool ReadGameIn(File& f, Read& out, bool want_banner, std::string& why) {
         const u64 content = align(tmd + Le32(h + 0x10));
         u8 sig[4];
         if (!f.Read(tmd, sig, 4)) {
-            why = "can't be read";
+            why = _("can't be read");
             return false;
         }
         const u32 type = Be32(sig);
         const u64 sig_size = type == 0x10003 ? 0x200 + 0x3C : type == 0x10004 ? 0x100 + 0x3C : type == 0x10005 ? 0x3C + 0x40 : 0;
         if (sig_size == 0) {
-            why = "an installable of a kind not read";
+            why = _("an installable of a kind not read");
             return false;
         }
         const u64 head = tmd + 4 + sig_size;
@@ -192,16 +194,16 @@ bool ReadGameIn(File& f, Read& out, bool want_banner, std::string& why) {
         }
         u8 rec[0x30];
         if (!f.Read(head + 0xC4 + 0x900, rec, sizeof rec)) {
-            why = "can't be read";
+            why = _("can't be read");
             return false;
         }
         if (Be16(rec + 6) & 0x1) {
-            why = "encrypted (only a CIA whose content isn't can be read)";
+            why = _("encrypted (only a CIA whose content isn't can be read)");
             return false;
         }
         return ReadNcch(f, content, out, want_banner, why);
     }
-    why = "not a 3DS game";
+    why = _("not a 3DS game");
     return false;
 }
 
@@ -556,7 +558,7 @@ std::shared_ptr<Flow::AnimatedIcon> Icon(const std::string& card_path, const std
     std::vector<u32> px = SmdhIcon(r.smdh);
     if (px.empty()) {
         if (why.empty()) {
-            why = "it has no icon";
+            why = _("it has no icon");
         }
         return nullptr;
     }
@@ -567,13 +569,13 @@ std::shared_ptr<Banner::Moving> BannerOf(const std::string& card_path, const std
     Read r = Kept(card_path, cache, why);
     if (r.banner.empty()) {
         if (why.empty()) {
-            why = "it has no banner";
+            why = _("it has no banner");
         }
         return nullptr;
     }
     std::shared_ptr<banner3d::Model> model = banner3d::Parse(r.banner);
     if (!model || model->meshes.empty()) {
-        why = "its banner isn't one read";
+        why = _("its banner isn't one read");
         return nullptr;
     }
     return std::make_shared<Moving3d>(std::move(model), std::clamp(width, 64, 400));
@@ -584,13 +586,13 @@ bool Jingle(const std::string& card_path, const std::string& cache, std::vector<
     Read r = Kept(card_path, cache, why);
     if (r.banner.empty()) {
         if (why.empty()) {
-            why = "it has no banner";
+            why = _("it has no banner");
         }
         return false;
     }
     std::shared_ptr<banner3d::Model> model = banner3d::Parse(r.banner);
     if (!model || model->sound.empty() || model->sound_rate <= 0) {
-        why = "its banner has no sound";
+        why = _("its banner has no sound");
         return false;
     }
     stereo = std::move(model->sound);

@@ -17,6 +17,7 @@
 #include "pkg.h"
 #include "stage.h"
 #include "stand.h"
+#include "tr.h"
 
 #define MAX_METAS 2
 #define STORAGE_NAND 4
@@ -649,7 +650,7 @@ bool home_move(uint64_t app, HomeWhere to, ProgressFn cb, HomeInstall *out, char
         if (!write_text(VFS_SD, path, orig))
             app_log("ERROR HOME: %016llx: its install list could not be put back (%s)",
                     (unsigned long long)app, vfs_last_error());
-        snprintf(err, errn, "%s", r ? home_last_error() : "Stopped.");
+        snprintf(err, errn, "%s", r ? home_last_error() : _("Stopped."));
         goto done;
     }
     if (out && !parse_install(t, out)) memset(out, 0, sizeof(*out));
@@ -789,7 +790,7 @@ static bool move_package(uint64_t app, const uint8_t (*contents)[16], int nconte
         }
         data_at += sizes[i];
         if (ok && cb && !cb(total ? (float)(data_at - header) / (float)total : 1.0f, "Preparing the move")) {
-            snprintf(err, errn, "Stopped.");
+            snprintf(err, errn, _("Stopped."));
             ok = false;
         }
     }
@@ -2405,7 +2406,7 @@ static bool program_rebuild(Job *j, int index, Nca *n, uint8_t h[0xc00], const D
         goto out;
     }
     char text[80];
-    snprintf(text, sizeof(text), "Copying game data (%d of %d)", index + 1, j->item_count);
+    snprintf(text, sizeof(text), _("Copying game data (%d of %d)"), index + 1, j->item_count);
     uint64_t t0 = plat_ms();
     static const uint8_t zero[0x200];
     size_t pad = (size_t)(code_sec - head_n - code_n);
@@ -2435,7 +2436,7 @@ static bool program_rebuild(Job *j, int index, Nca *n, uint8_t h[0xc00], const D
             for (size_t b = 0; b < kp; b += NUPKG_IVFC_BLOCK)
                 fsha256(buf + b, NUPKG_IVFC_BLOCK, lv[NUPKG_IVFC_LEVELS - 2] + (pos + b) / NUPKG_IVFC_BLOCK * 32);
             if (!wb_put(w, romfs_at + tr.off[NUPKG_IVFC_LEVELS - 1] + pos, kp)) {
-                snprintf(err, errn, "Writing the game data failed (%s).", wb_error(w));
+                snprintf(err, errn, _("Writing the game data failed (%s)."), wb_error(w));
                 ok = false;
                 break;
             }
@@ -2443,7 +2444,7 @@ static bool program_rebuild(Job *j, int index, Nca *n, uint8_t h[0xc00], const D
             *done += (int64_t)k;
             if (cb && !cb(j->info.bytes ? (float)((double)*done / (double)j->info.bytes) : -1.0f, text)) {
                 *stopped = true;
-                snprintf(err, errn, "Stopped.");
+                snprintf(err, errn, _("Stopped."));
                 ok = false;
             }
         }
@@ -2462,9 +2463,9 @@ static bool program_rebuild(Job *j, int index, Nca *n, uint8_t h[0xc00], const D
         header_finish(j, it, n, h, true, signed_by_donor, enc);
         ok = wb_write(w, 0, enc, sizeof(enc));
     }
-    if (!ok && !err[0]) snprintf(err, errn, "Writing the game data failed (%s).", wb_error(w));
+    if (!ok && !err[0]) snprintf(err, errn, _("Writing the game data failed (%s)."), wb_error(w));
     if (ok && !wb_finish(w)) {
-        snprintf(err, errn, "Writing the game data failed (%s).", wb_error(w));
+        snprintf(err, errn, _("Writing the game data failed (%s)."), wb_error(w));
         ok = false;
     }
     if (ok) {
@@ -2564,7 +2565,7 @@ static bool install_item(Job *j, int index, ProgressFn cb, int64_t *done, bool *
     bool ok = w != NULL;
     if (!ok) snprintf(err, errn, "Not enough memory.");
     char text[80];
-    snprintf(text, sizeof(text), "Copying game data (%d of %d)", index + 1, j->item_count);
+    snprintf(text, sizeof(text), _("Copying game data (%d of %d)"), index + 1, j->item_count);
     uint64_t t0 = plat_ms();
     for (uint64_t off = 0; ok && off < total;) {
         size_t k = total - off < CHUNK ? (size_t)(total - off) : CHUNK;
@@ -2579,7 +2580,7 @@ static bool install_item(Job *j, int index, ProgressFn cb, int64_t *done, bool *
         deltas_apply(&ds, off, buf, k);
         if (!off && changed) memcpy(buf, enc, k < sizeof(enc) ? k : sizeof(enc));
         if (!wb_put(w, off, k)) {
-            snprintf(err, errn, "Writing the game data failed (%s).", wb_error(w));
+            snprintf(err, errn, _("Writing the game data failed (%s)."), wb_error(w));
             ok = false;
             break;
         }
@@ -2587,12 +2588,12 @@ static bool install_item(Job *j, int index, ProgressFn cb, int64_t *done, bool *
         *done += (int64_t)k;
         if (cb && !cb(j->info.bytes ? (float)((double)*done / (double)j->info.bytes) : -1.0f, text)) {
             *stopped = true;
-            snprintf(err, errn, "Stopped.");
+            snprintf(err, errn, _("Stopped."));
             ok = false;
         }
     }
     if (ok && !wb_finish(w)) {
-        snprintf(err, errn, "Writing the game data failed (%s).", wb_error(w));
+        snprintf(err, errn, _("Writing the game data failed (%s)."), wb_error(w));
         ok = false;
     }
     if (ok) {
@@ -2993,7 +2994,7 @@ bool home_install(const char *base_path, const char *update_path, const char *ke
     int64_t done = 0;
     for (int i = 0; i < j->item_count; i++)
         if (!install_item(j, i, cb, &done, &stopped, err, errn)) goto close;
-    if (cb && !cb(1.0f, "Adding the game to HOME")) { stopped = true; snprintf(err, errn, "Stopped."); goto close; }
+    if (cb && !cb(1.0f, _("Adding the game to HOME"))) { stopped = true; snprintf(err, errn, _("Stopped.")); goto close; }
     if (!write_codeinfos(j, err, errn)) goto close;
     if (j->stand_game && j->fitted_npdm && npdm_program(j->stand_game, j->stand_game_n)) {
         char sdir[64];
@@ -3103,7 +3104,7 @@ static bool content_replace(const uint8_t id[16], const uint8_t *data, size_t n,
     }
     for (size_t at = 0; at < n; at += CHUNK)
         if (home_placeholder_write(ph, (int64_t)at, data + at, n - at < CHUNK ? n - at : CHUNK)) {
-            snprintf(err, errn, "Writing the new control data failed (%s).", home_last_error());
+            snprintf(err, errn, _("Writing the new control data failed (%s)."), home_last_error());
             home_placeholder_delete(ph);
             return false;
         }
@@ -3540,7 +3541,7 @@ int home_dlc_add(uint64_t app, const char *const *paths, int npaths, const char 
         goto close;
     if (cb && !cb(1.0f, "Adding the DLC to HOME")) {
         stopped = true;
-        snprintf(err, errn, "Stopped.");
+        snprintf(err, errn, _("Stopped."));
         goto close;
     }
     if (!(all = malloc(16 * (size_t)(nl + p.nkeys)))) {

@@ -21,6 +21,7 @@
 #include "library.h"
 #include "platform.h"
 #include "usbhsfs.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace {
 
@@ -162,7 +163,7 @@ bool UsbOpen(std::string& why) {
         std::snprintf(line, sizeof line, "usbHsFsInitialize rc=0x%x", rc);
         Log(line);
         if (R_FAILED(rc)) {
-            why = "USB drives can't be read here (libusbhsfs: 0x" + [&] {
+            why = _("USB drives can't be read here (libusbhsfs: 0x") + [&] {
                 char hex[16];
                 std::snprintf(hex, sizeof hex, "%x", rc);
                 return std::string{hex};
@@ -182,8 +183,8 @@ bool UsbOpen(std::string& why) {
     }
     g_mount = FirstMount();
     if (g_mount.empty()) {
-        why = usbHsFsGetPhysicalDeviceCount() > 0 ? "the USB drive has no FAT32 or exFAT partition that could be read"
-                                                  : "no USB drive answered";
+        why = usbHsFsGetPhysicalDeviceCount() > 0 ? _("the USB drive has no FAT32 or exFAT partition that could be read")
+                                                  : _("no USB drive answered");
         return false;
     }
     return true;
@@ -272,20 +273,20 @@ Nup::ReadFn UsbReader(const std::string& path, std::uint64_t& size) {
 
 bool UsbCopy(const std::string& from, const std::string& to_card_path, std::string& why) {
     if (g_mount.empty()) {
-        why = "the USB drive isn't open";
+        why = _("the USB drive isn't open");
         return false;
     }
     const std::string source = g_mount + (from.empty() || from[0] != '/' ? "/" : "") + from;
     std::FILE* in = std::fopen(source.c_str(), "rb");
     if (!in) {
-        why = from + " can't be read from the USB drive";
+        why = from + _(" can't be read from the USB drive");
         return false;
     }
     const std::string to = Flow::OnCard(to_card_path), temp = to + ".tmp";
     std::FILE* out = std::fopen(temp.c_str(), "wb");
     if (!out) {
         std::fclose(in);
-        why = to_card_path + " can't be written";
+        why = to_card_path + _(" can't be written");
         return false;
     }
     std::vector<unsigned char> buf(0x40000);
@@ -308,7 +309,7 @@ bool UsbCopy(const std::string& from, const std::string& to_card_path, std::stri
     std::remove(to.c_str());
     if (!ok || std::rename(temp.c_str(), to.c_str()) != 0) {
         std::remove(temp.c_str());
-        why = "copying " + from + " from the USB drive to " + to_card_path + " failed";
+        why = _("copying ") + from + _(" from the USB drive to ") + to_card_path + _(" failed");
         return false;
     }
     return true;

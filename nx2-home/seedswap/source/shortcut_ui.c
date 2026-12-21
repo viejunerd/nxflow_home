@@ -6,6 +6,7 @@
 #include "gfx.h"
 #include "klfs.h"
 #include "shortcut.h"
+#include "tr.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -108,10 +109,10 @@ static void need_pic(int i) {
 
 static void draw_list(void) {
     if (!S.count) {
-        gfx_text(FONT_TITLE, LIST_X, LIST_Y + 20, C_TEXT, "No icons made yet");
+        gfx_text(FONT_TITLE, LIST_X, LIST_Y + 20, C_TEXT, _("No icons made yet"));
         gfx_text_wrap(FONT_BODY, LIST_X, LIST_Y + 70, LIST_W, 6, C_DIM,
-                      "In nx2-flow, open a game's options and choose Library, HOME icon. The games it makes an icon for are "
-                      "listed here.");
+                      _("In nx2-flow, open a game's options and choose Library, HOME icon. The games it makes an icon for are "
+                      "listed here."));
         return;
     }
     int seen = -1;
@@ -133,7 +134,7 @@ static void draw_list(void) {
         gfx_text_ellipsis(FONT_BODY_BOLD, tx, r.y + 9, tw, C_TEXT, s->name);
         gfx_text_ellipsis(FONT_SMALL, tx, r.y + 36, tw, C_DIM, s->publisher);
         if (s->on_home) { // (moved: its game is elsewhere now, and A puts it there again with the place it is in)
-            const char *chip = s->moved ? "Moved: A reinstalls" : "On HOME";
+            const char *chip = s->moved ? _("Moved: A reinstalls") : _("On HOME");
             int w = gfx_text_width(FONT_SMALL, chip) + 22;
             gfx_round((Rect){r.x + r.w - w - 14, r.y + 19, w, 28}, 14, s->moved ? C_WARN : C_ACCENT);
             gfx_text(FONT_SMALL, r.x + r.w - w - 3, r.y + 21, C_ON_ACCENT, chip);
@@ -155,18 +156,18 @@ static int check(int y, bool ok, const char *what, const char *more) {
 static void draw_side(void) {
     char t[200];
     int y = LIST_Y;
-    y = check(y, S.klfs, "kaiHEN", S.klfs ? "Its LayeredFS is on." : "Its LayeredFS isn't on (kaiHEN 20261201.1 or newer).");
-    y = check(y, S.keys, "prod.keys", S.keys ? "On the SD card." : "Not on the SD card. Put your own console's at SD:/switch/prod.keys.");
-    if (S.donor) snprintf(t, sizeof(t), "%s. Y: choose another.", S.donor_name);
-    else snprintf(t, sizeof(t), "Not chosen. Y: choose one of yours.");
-    y = check(y, S.donor != 0, "Switch 2 game for the permissions", t);
+    y = check(y, S.klfs, "kaiHEN", S.klfs ? _("Its LayeredFS is on.") : _("Its LayeredFS isn't on (kaiHEN 20261201.1 or newer)."));
+    y = check(y, S.keys, "prod.keys", S.keys ? _("On the SD card.") : _("Not on the SD card. Put your own console's at SD:/switch/prod.keys."));
+    if (S.donor) snprintf(t, sizeof(t), _("%s. Y: choose another."), S.donor_name);
+    else snprintf(t, sizeof(t), _("Not chosen. Y: choose one of yours."));
+    y = check(y, S.donor != 0, _("Switch 2 game for the permissions"), t);
     gfx_fill((Rect){SIDE_X, y + 2, SIDE_W, 1}, C_LINE);
     y += 16;
     y += gfx_text_wrap(FONT_SMALL, SIDE_X, y, SIDE_W, 8, C_WARN,
-                       "Installing titles that aren't Nintendo's can get a console banned. Stay offline, and have a backup. It is "
-                       "experimental: an icon may not open.") + 12;
+                       _("Installing titles that aren't Nintendo's can get a console banned. Stay offline, and have a backup. It is "
+                       "experimental: an icon may not open.")) + 12;
     gfx_text_wrap(FONT_SMALL, SIDE_X, y, SIDE_W, 5, C_FAINT,
-                  "After the console restarts, start kaiHEN before opening an icon.");
+                  _("After the console restarts, start kaiHEN before opening an icon."));
 }
 
 static void draw_dialog(void) {
@@ -185,7 +186,7 @@ static void draw_dialog(void) {
         gfx_round(bar, 7, C_ROW);
         if (S.prog > 0.02f) gfx_round((Rect){bar.x, bar.y, (int)((float)bar.w * (S.prog > 1 ? 1 : S.prog)), bar.h}, 7, C_ACCENT);
         gfx_text_ellipsis(FONT_SMALL, bar.x, y + 32, bar.w, C_DIM, S.prog_text);
-        gfx_text(FONT_SMALL, bar.x, y + 58, C_FAINT, "Don't turn off the console.");
+        gfx_text(FONT_SMALL, bar.x, y + 58, C_FAINT, _("Don't turn off the console."));
         return;
     }
     int by = r.y + h - 54, x = r.x + w - pad;
@@ -199,19 +200,19 @@ static void draw_dialog(void) {
             snprintf(id, sizeof(id), "%016llX", (unsigned long long)S.apps[i].id);
             int iw = gfx_text_width(FONT_SMALL, id);
             gfx_text_ellipsis(FONT_BODY_BOLD, row.x + 18, row.y + 12, row.w - iw - 60, C_TEXT,
-                              S.apps[i].name[0] ? S.apps[i].name : "Unnamed game");
+                              S.apps[i].name[0] ? S.apps[i].name : _("Unnamed game"));
             gfx_text(FONT_SMALL, row.x + row.w - iw - 18, row.y + 14, S.apps[i].id == S.donor ? C_ACCENT : C_FAINT, id);
         }
-        x = hint(x, by, "A", "Use this game");
-        hint(x, by, "B", "Back");
+        x = hint(x, by, "A", _("Use this game"));
+        hint(x, by, "B", _("Back"));
         return;
     }
     gfx_text_wrap(FONT_BODY, r.x + pad, y, w - 2 * pad, 0, C_TEXT, S.body);
-    if (S.dlg == D_MESSAGE) hint(x, by, "A", S.leave_after ? "Back to nx2-flow" : "OK");
+    if (S.dlg == D_MESSAGE) hint(x, by, "A", S.leave_after ? _("Back to nx2-flow") : _("OK"));
     else {
-        x = hint(x, by, "A", S.dlg == D_PUT ? "Put on HOME" : "Take off HOME");
-        if (S.dlg == D_PUT) x = hint(x, by, "Y", "Another Switch 2 game");
-        hint(x, by, "B", "Cancel");
+        x = hint(x, by, "A", S.dlg == D_PUT ? _("Put on HOME") : _("Take off HOME"));
+        if (S.dlg == D_PUT) x = hint(x, by, "Y", _("Another Switch 2 game"));
+        hint(x, by, "B", _("Cancel"));
     }
 }
 
@@ -220,10 +221,10 @@ static void draw(void) {
     char t[64];
     gfx_begin(c);
     gfx_clear_gradient(C_TOP, C_BOTTOM);
-    gfx_text(FONT_HEAD, LIST_X, 34, C_TEXT, "Icons on the HOME menu");
+    gfx_text(FONT_HEAD, LIST_X, 34, C_TEXT, _("Icons on the HOME menu"));
     int n = ticked();
-    if (n) snprintf(t, sizeof(t), "%d of %d chosen", n, S.count);
-    else snprintf(t, sizeof(t), "%d made by nx2-flow", S.count);
+    if (n) snprintf(t, sizeof(t), _("%d of %d chosen"), n, S.count);
+    else snprintf(t, sizeof(t), _("%d made by nx2-flow"), S.count);
     gfx_text(FONT_BODY, SCREEN_W - 44 - gfx_text_width(FONT_BODY, t), 42, C_DIM, t);
     gfx_fill((Rect){30, 92, 1220, 1}, C_LINE);
     draw_list();
@@ -231,12 +232,12 @@ static void draw(void) {
     gfx_fill((Rect){30, 648, 1220, 1}, C_LINE);
     int x = SCREEN_W - 44;
     if (S.count) {
-        x = hint(x, 670, "A", "Put on HOME");
-        x = hint(x, 670, "X", "Tick");
-        x = hint(x, 670, "L", n == S.count ? "None" : "All");
+        x = hint(x, 670, "A", _("Put on HOME"));
+        x = hint(x, 670, "X", _("Tick"));
+        x = hint(x, 670, "L", n == S.count ? _("None") : _("All"));
     }
-    x = hint(x, 670, "Y", "Switch 2 game");
-    if (S.count && S.list[S.sel].on_home) x = hint(x, 670, "-", "Take off");
+    x = hint(x, 670, "Y", _("Switch 2 game"));
+    if (S.count && S.list[S.sel].on_home) x = hint(x, 670, "-", _("Take off"));
     hint(x, 670, "B", "nx2-flow");
     draw_dialog();
     plat_frame_end();
@@ -298,15 +299,15 @@ static void follow(int sel, int rows, int count, int *top) {
 }
 
 static void open_donors(bool then_put) {
-    begin("Switch 2 games", "Looking for the Switch 2 games on this console");
+    begin(_("Switch 2 games"), _("Looking for the Switch 2 games on this console"));
     free(S.apps);
     S.app_count = shortcut_donors(&S.lib, &S.apps);
     S.put_after_donor = then_put;
     S.app_sel = S.app_top = 0;
     if (!S.app_count) {
         S.put_after_donor = false;
-        say(C_WARN, "No Switch 2 game found", "An icon takes its permissions from a Switch 2 game of yours, and none is installed on "
-            "this console. Any will do, also a free demo. A game card has to be in the console.");
+        say(C_WARN, _("No Switch 2 game found"), _("An icon takes its permissions from a Switch 2 game of yours, and none is installed on "
+            "this console. Any will do, also a free demo. A game card has to be in the console."));
         return;
     }
     for (int i = 0; i < S.app_count; i++)
@@ -314,27 +315,27 @@ static void open_donors(bool then_put) {
     follow(S.app_sel, DONOR_ROWS, S.app_count, &S.app_top);
     S.dlg = D_DONOR;
     S.color = C_TEXT;
-    snprintf(S.title, sizeof(S.title), "Choose a Switch 2 game");
-    snprintf(S.body, sizeof(S.body), "The icons take their permissions and memory from a Switch 2 game installed on this console. "
-             "Choose the one you open the homebrew menu with, if it runs your games well. Nothing of it is changed.");
+    snprintf(S.title, sizeof(S.title), _("Choose a Switch 2 game"));
+    snprintf(S.body, sizeof(S.body), _("The icons take their permissions and memory from a Switch 2 game installed on this console. "
+             "Choose the one you open the homebrew menu with, if it runs your games well. Nothing of it is changed."));
 }
 
 static void ask_put(void) {
     char err[300];
     if (!S.count) return;
     if (!S.keys) {
-        say(C_WARN, "prod.keys is needed", "An icon is installed with the header key of your console's keys file. Put your own console's "
-            "at SD:/switch/prod.keys and come back here.");
+        say(C_WARN, _("prod.keys is needed"), _("An icon is installed with the header key of your console's keys file. Put your own console's "
+            "at SD:/switch/prod.keys and come back here."));
         return;
     }
     if (!S.klfs) {
-        say(C_WARN, "kaiHEN's LayeredFS is needed", "Icons need kaiHEN 20261201.1 or newer with its LayeredFS on, and it isn't on now. Turn it on in "
-            "kaiHEN and come back here.");
+        say(C_WARN, _("kaiHEN's LayeredFS is needed"), _("Icons need kaiHEN 20261201.1 or newer with its LayeredFS on, and it isn't on now. Turn it on in "
+            "kaiHEN and come back here."));
         return;
     }
     if (!home_patches_ready(err, sizeof(err))) {
-        say(C_WARN, "One step first", "%s\n\nThen start kaiHEN, open nx2-flow and come back here: this is only needed once. Nothing "
-            "was put on HOME yet.", err);
+        say(C_WARN, _("One step first"), _("%s\n\nThen start kaiHEN, open nx2-flow and come back here: this is only needed once. Nothing "
+            "was put on HOME yet."), err);
         return;
     }
     if (!S.donor) {
@@ -345,16 +346,16 @@ static void ask_put(void) {
     for (int i = 0; i < S.count; i++) again += (n ? S.list[i].ticked : i == S.sel) && S.list[i].on_home;
     S.dlg = D_PUT;
     S.color = C_TEXT;
-    if (n > 1) snprintf(S.title, sizeof(S.title), "Put %d icons on HOME?", n);
+    if (n > 1) snprintf(S.title, sizeof(S.title), _("Put %d icons on HOME?"), n);
     else {
         int k = S.sel;
         for (int i = 0; n && i < S.count; i++) if (S.list[i].ticked) k = i;
-        snprintf(S.title, sizeof(S.title), "Put %s on HOME?", S.list[k].name);
+        snprintf(S.title, sizeof(S.title), _("Put %s on HOME?"), S.list[k].name);
     }
-    snprintf(S.body, sizeof(S.body), "Permissions from: %s.\n\nEach icon is a small title installed in system memory that opens "
+    snprintf(S.body, sizeof(S.body), _("Permissions from: %s.\n\nEach icon is a small title installed in system memory that opens "
              "nx2-flow and starts its game; the game isn't copied.%s kaiHEN's signature patches are turned on for them.\n\nInstalling "
-             "titles that aren't Nintendo's can get this console banned. Stay offline.", S.donor_name,
-             again ? " Those on HOME already are made again." : "");
+             "titles that aren't Nintendo's can get this console banned. Stay offline."), S.donor_name,
+             again ? _(" Those on HOME already are made again.") : "");
 }
 
 static void put(void) {
@@ -366,9 +367,9 @@ static void put(void) {
     for (int i = 0; i < S.count; i++) {
         if (!S.list[i].ticked) continue;
         k++;
-        if (n > 1) snprintf(head, sizeof(head), "Icon %d of %d: %s", k, n, S.list[i].name);
+        if (n > 1) snprintf(head, sizeof(head), _("Icon %d of %d: %s"), k, n, S.list[i].name);
         else snprintf(head, sizeof(head), "%s", S.list[i].name);
-        begin(head, "Starting");
+        begin(head, _("Starting"));
         if (shortcut_put(&S.lib, &S.list[i], S.menu, progress, err, sizeof(err))) {
             done++;
             name = S.list[i].name;
@@ -381,23 +382,23 @@ static void put(void) {
     plat_keep_awake(false);
     if (bad) {
         S.leave_after = false;
-        say(C_BAD, done ? "Not all the icons are on HOME" : n > 1 ? "The icons aren't on HOME" : "The icon isn't on HOME",
-            "%s\n\n%d put on HOME, %d not. SD:%s has the details.", first, done, bad, LOG_PATH);
+        say(C_BAD, done ? _("Not all the icons are on HOME") : n > 1 ? _("The icons aren't on HOME") : _("The icon isn't on HOME"),
+            _("%s\n\n%d put on HOME, %d not. SD:%s has the details."), first, done, bad, LOG_PATH);
     } else if (n > 1) {
-        say(C_ACCENT, "On the HOME menu", "%d icons are on the HOME menu. Press HOME to see them: to open one, close this game first.",
+        say(C_ACCENT, _("On the HOME menu"), _("%d icons are on the HOME menu. Press HOME to see them: to open one, close this game first."),
             done);
     } else {
-        say(C_ACCENT, "On the HOME menu", "%s is on the HOME menu. Press HOME to see it: to open it, close this game first.", name);
+        say(C_ACCENT, _("On the HOME menu"), _("%s is on the HOME menu. Press HOME to see it: to open it, close this game first."), name);
     }
 }
 
 static void take_off(void) {
     char err[400];
     Shortcut *s = &S.list[S.sel];
-    begin("Taking it off the HOME menu", s->name);
+    begin(_("Taking it off the HOME menu"), s->name);
     if (shortcut_take_off(s, err, sizeof(err)))
-        say(C_ACCENT, "Taken off the HOME menu", "%s is no longer on the HOME menu. The game is still in nx2-flow.", s->name);
-    else say(C_BAD, "Still on the HOME menu", "%s", err);
+        say(C_ACCENT, _("Taken off the HOME menu"), _("%s is no longer on the HOME menu. The game is still in nx2-flow."), s->name);
+    else say(C_BAD, _("Still on the HOME menu"), "%s", err);
 }
 
 // False: leave.
@@ -434,9 +435,9 @@ static bool input(uint64_t b) {
         } else if (b & BTN_A) {
             char err[400];
             AppEntry a = S.apps[S.app_sel];
-            begin("Switch 2 games", "Reading the game's permissions");
+            begin(_("Switch 2 games"), _("Reading the game's permissions"));
             if (!shortcut_donor_choose(&S.lib, &a, err, sizeof(err))) {
-                say(C_WARN, "That game can't be used", "%s", err);
+                say(C_WARN, _("That game can't be used"), "%s", err);
                 S.leave_after = false;
                 return true;
             }
@@ -465,8 +466,8 @@ static bool input(uint64_t b) {
     else if ((b & BTN_MINUS) && S.list[S.sel].on_home) {
         S.dlg = D_REMOVE;
         S.color = C_TEXT;
-        snprintf(S.title, sizeof(S.title), "Take %s off HOME?", S.list[S.sel].name);
-        snprintf(S.body, sizeof(S.body), "Its icon is uninstalled. The game, its options and its saves stay in nx2-flow.");
+        snprintf(S.title, sizeof(S.title), _("Take %s off HOME?"), S.list[S.sel].name);
+        snprintf(S.body, sizeof(S.body), _("Its icon is uninstalled. The game, its options and its saves stay in nx2-flow."));
     }
     return true;
 }
@@ -475,7 +476,7 @@ int shortcut_run(const char *ids, const char *menu) {
     memset(&S, 0, sizeof(S));
     S.menu = menu;
     plat_loop();
-    begin("Icons on the HOME menu", "Reading the SD card");
+    begin(_("Icons on the HOME menu"), _("Reading the SD card"));
     lib_load(&S.lib);
     reload();
     S.dlg = D_NONE;

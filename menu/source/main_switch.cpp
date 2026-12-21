@@ -28,6 +28,7 @@
 #include "homeicon.h"
 #include "standin.h"
 #include "transfer.h"
+#include "lang.h" // (last: its _() is a macro)
 
 #ifndef __SWITCH2__
 // The Switch 1 has no Joy-Con 2 to slide on a table: its pointer is a USB mouse's, if one is plugged in (HID's own mouse), with
@@ -154,14 +155,14 @@ bool Open(Line& line, const std::string& host, bool tls, std::string& error) {
     hints.ai_socktype = SOCK_STREAM;
     addrinfo* found = nullptr;
     if (getaddrinfo(host.c_str(), tls ? "443" : "80", &hints, &found) != 0 || !found) {
-        error = "could not resolve host";
+        error = _("could not resolve host");
         return false;
     }
     line.sock = socket(found->ai_family, found->ai_socktype, found->ai_protocol);
     const bool connected = line.sock >= 0 && connect(line.sock, found->ai_addr, found->ai_addrlen) == 0;
     freeaddrinfo(found);
     if (!connected) {
-        error = "connection failed";
+        error = _("connection failed");
         line.Close();
         return false;
     }
@@ -174,13 +175,13 @@ bool Open(Line& line, const std::string& host, bool tls, std::string& error) {
     }
     int taken = -1;
     if (!ssl_ready || R_FAILED(sslCreateContext(&line.context, SslVersion_Auto))) {
-        error = "TLS setup failed";
+        error = _("TLS setup failed");
         line.Close();
         return false;
     }
     line.context_open = true;
     if (R_FAILED(sslContextCreateConnection(&line.context, &line.connection))) {
-        error = "TLS setup failed";
+        error = _("TLS setup failed");
         line.Close();
         return false;
     }
@@ -188,7 +189,7 @@ bool Open(Line& line, const std::string& host, bool tls, std::string& error) {
     if (R_FAILED(sslConnectionSetSocketDescriptor(&line.connection, line.sock, &taken)) ||
         R_FAILED(sslConnectionSetHostName(&line.connection, host.c_str(), static_cast<u32>(host.size()))) ||
         R_FAILED(sslConnectionDoHandshake(&line.connection, nullptr, nullptr, nullptr, 0))) {
-        error = "TLS handshake failed";
+        error = _("TLS handshake failed");
         line.Close();
         return false;
     }
@@ -214,7 +215,7 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
     const std::string request =
         "GET " + path + " HTTP/1.0\r\nHost: " + host + "\r\nUser-Agent: covers/1.0\r\n" + headers + "Connection: close\r\n\r\n";
     if (!line.Send(request.data(), request.size())) {
-        error = "failed to send HTTP request";
+        error = _("failed to send HTTP request");
         line.Close();
         return -1;
     }
@@ -226,7 +227,7 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
     for (;;) {
         const int n = line.Receive(block, sizeof block);
         if (n < 0) {
-            error = "connection closed unexpectedly";
+            error = _("connection closed unexpectedly");
             break;
         }
         if (n == 0) {
@@ -240,7 +241,7 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
             const std::size_t end = head.find("\r\n\r\n");
             if (end == std::string::npos) {
                 if (head.size() > 0x4000) {
-                    error = "invalid HTTP response";
+                    error = _("invalid HTTP response");
                     break;
                 }
                 continue;
@@ -264,7 +265,7 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
             }
             out = std::fopen((to_file + ".part").c_str(), "wb");
             if (!out) {
-                error = "could not write to SD card";
+                error = _("could not write to SD card");
                 break;
             }
             const std::string rest = head.substr(end + 4);
@@ -331,7 +332,7 @@ bool HasNetwork() {
 
 bool Download(const std::string& url, const std::string& to_file, std::string& error) {
     if (!Sockets()) {
-        error = "no network";
+        error = _("no network");
         return false;
     }
     std::string at = url;
@@ -356,7 +357,7 @@ bool Download(const std::string& url, const std::string& to_file, std::string& e
 
 bool Download(const std::string& url, const std::string& to_file, std::string& error, const std::string& headers) {
     if (!Sockets()) {
-        error = "no network";
+        error = _("no network");
         return false;
     }
     std::string at = url;
@@ -455,7 +456,7 @@ static void ProgressEnd() {
 
 bool PutBackLayered(std::string& message) {
     char msg[600];
-    ProgressBegin("Restoring previous session...");
+    ProgressBegin(_("Restoring previous session..."));
     const bool ok = lfs_put_back(msg, sizeof msg) == 0;
     ProgressEnd();
     message = msg;
@@ -503,14 +504,14 @@ static LfsGame GameOf(const LayeredStart& start) {
 // done)
 static int UsbReady(const LayeredStart& start, std::string& message) {
     const bool pc = !start.net_host.empty();
-    const std::string where = pc ? "the PC" : "the USB drive";
+    const std::string where = pc ? _("the PC") : _("the USB drive");
     if (pc ? !HenReadsNet() : !HenReadsUsb()) {
-        message = pc ? "This game is on a PC, and the kaiHEN on the card can't read a game's files from one: that needs the "
+        message = pc ? _("This game is on a PC, and the kaiHEN on the card can't read a game's files from one: that needs the "
                        "nx2 fork's kaiHEN files, both of them (kaihen/bin/hen/main and kaihen/bin/ro/main, in the zip with "
-                       "this release), and a restart of the console. Nothing was moved."
-                     : "This game is on a USB drive, and the kaiHEN on the card can't read a game's files from one: that needs the "
+                       "this release), and a restart of the console. Nothing was moved.")
+                     : _("This game is on a USB drive, and the kaiHEN on the card can't read a game's files from one: that needs the "
                        "nx2 fork's kaiHEN files, both of them (kaihen/bin/hen/main and kaihen/bin/ro/main, in the zip with "
-                       "this release), and a restart of the console. Nothing was moved.";
+                       "this release), and a restart of the console. Nothing was moved.");
         return -1;
     }
     std::string home = start.home;
@@ -518,16 +519,16 @@ static int UsbReady(const LayeredStart& start, std::string& message) {
         home.erase(0, 5);  // (a path of the card)
     }
     if (!Flow::Exists(home + "/exefs/main") && start.usb_code.empty()) {
-        message = "The game's code isn't on " + where + " (exefs/ beside its romfs.bin) or in " + home + "/exefs. Nothing was moved.";
+        message = _("The game's code isn't on ") + where + _(" (exefs/ beside its romfs.bin) or in ") + home + _("/exefs. Nothing was moved.");
         return -1;
     }
     if (!Flow::Exists(home + "/exefs/main")) {
         std::string why;
         if (pc ? !PcOpen(start.net_host, why) : !UsbOpen(why)) {
-            message = "The game's code is on " + where + ", which can't be read now: " + why + ". Nothing was moved.";
+            message = _("The game's code is on ") + where + _(", which can't be read now: ") + why + _(". Nothing was moved.");
             return -1;
         }
-        ProgressBegin(pc ? "Copying the game's code from the PC" : "Copying the game's code from the USB drive");
+        ProgressBegin(pc ? _("Copying the game's code from the PC") : _("Copying the game's code from the USB drive"));
         Flow::MakeFolders(home + "/exefs.usb");
         bool ok = true;
         for (const UsbEntry& e : pc ? PcList(start.usb_code) : UsbList(start.usb_code)) {
@@ -540,8 +541,8 @@ static int UsbReady(const LayeredStart& start, std::string& message) {
         Flow::RemoveFolder(home + "/exefs");  // (what a scan copied: main.npdm alone)
         if (!ok || !Flow::Exists(home + "/exefs.usb/main") ||
             std::rename(Flow::OnCard(home + "/exefs.usb").c_str(), Flow::OnCard(home + "/exefs").c_str()) != 0) {
-            message = "The game's code couldn't be copied from " + where + ": " + (why.empty() ? "its exefs/ has no main" : why) +
-                      ". Nothing was moved.";
+            message = _("The game's code couldn't be copied from ") + where + ": " + (why.empty() ? _("its exefs/ has no main") : why) +
+                      _(". Nothing was moved.");
             return -1;
         }
     }
@@ -563,7 +564,7 @@ int StartLayered(const LayeredStart& start, std::string& message) {
     lfs_net_host = start.usb_image.empty() || start.net_host.empty() ? nullptr : start.net_host.c_str();
     lfs_usb_urb = 0x1000, lfs_usb_urbs = 4;
     Platform::UsbReadForm(lfs_usb_urb, lfs_usb_urbs);
-    ProgressBegin("Starting game...");
+    ProgressBegin(_("Starting game..."));
     const int rc = lfs_launch(&g, msg, sizeof msg);
     ProgressEnd();
     lfs_usb_image = nullptr;
@@ -609,7 +610,7 @@ bool LeftFits(const std::string& card_path) {
 }
 bool PutLeftBack(const std::string& card_path, std::string& message) {
     static char msg[900];
-    ProgressBegin("Restoring game files...");
+    ProgressBegin(_("Restoring game files..."));
     const bool ok = lfs_left_back(("sdmc:" + card_path).c_str(), msg, sizeof msg) == 0;
     ProgressEnd();
     message = msg;
@@ -715,6 +716,19 @@ int Battery() {
         return -1;
     }
     return static_cast<int>(pct);
+}
+
+std::string Language() {
+    u64 code = 0;
+    if (R_SUCCEEDED(setInitialize())) {
+        if (R_FAILED(setGetSystemLanguage(&code))) {
+            code = 0;
+        }
+        setExit();
+    }
+    char text[sizeof code + 1] = {};
+    std::memcpy(text, &code, sizeof code); // (the code's letters, as the console keeps them: "es-419" and so on)
+    return text;
 }
 
 bool AskText(const std::string& what_for, const std::string& initial, std::string& out) {
@@ -854,7 +868,7 @@ struct Mouse {
         }
         const char* side = p.side == PadPointerSide_Left ? "L" : p.side == PadPointerSide_Right ? "R" : "?";
         std::snprintf(note, sizeof note, "mouse: %s %s %d,%d%s", side, on_table ? "on table" : "in hand", x, y,
-                      service_moves ? "" : " (own)");
+                      service_moves ? "" : _(" (own)"));
         if (!on_table) {
             wheel_held = false;
             return;
@@ -936,7 +950,7 @@ void Say(Framebuffer& fb, Canvas& canvas, PadState& pad, const std::string& text
             font.Draw(canvas, (canvas.Width() - font.Measure(line, 22)) / 2, y, line, 22, kColText);
             y += 30;
         }
-        const char* hint = "Press any button";
+        const char* hint = _("Press any button");
         font.Draw(canvas, (canvas.Width() - font.Measure(hint, 17)) / 2, y + 24, hint, 17, kColTextDim);
         Present(fb, canvas);
     }
@@ -1027,7 +1041,7 @@ int main(int argc, char** argv) {
     if (choice == "software") {
         not_gpu.clear();
     } else if (choice != "gpu" && FileThere(kGpuFailed)) {
-        not_gpu = "GPU failed on previous launch; select GPU to retry";
+        not_gpu = _("GPU failed on previous launch; select GPU to retry");
     } else {
         if (FILE* f = std::fopen(kGpuStarting, "wb")) {
             std::fclose(f);
@@ -1133,7 +1147,7 @@ int main(int argc, char** argv) {
             const std::string nro = Flow::OnCard(request.nup);
             const std::string args = "\"" + nro + "\"" + request.args;
             if (!envHasNextLoad() || R_FAILED(envSetNextLoad(nro.c_str(), args.c_str()))) {
-                Say(fb, *canvas, pad, "This homebrew loader cannot chain-load another NRO (envSetNextLoad unavailable).");
+                Say(fb, *canvas, pad, _("This homebrew loader cannot chain-load another NRO (envSetNextLoad unavailable)."));
                 continue;
             }
             if (request.plugin) { // (a plugin's program: back here after it)
@@ -1157,7 +1171,7 @@ int main(int argc, char** argv) {
                 args += " \"room=" + request.room + "\"";
             }
             if (!envHasNextLoad() || R_FAILED(envSetNextLoad(loader.c_str(), args.c_str()))) {
-                Say(fb, *canvas, pad, "This homebrew loader cannot chain-load the game loader (envSetNextLoad unavailable).");
+                Say(fb, *canvas, pad, _("This homebrew loader cannot chain-load the game loader (envSetNextLoad unavailable)."));
                 continue;
             }
             break;

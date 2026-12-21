@@ -8,6 +8,7 @@
 
 #include "stb_cfg.h"
 #include "vendor/stb_image_write.h"
+#include "tr.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -303,15 +304,15 @@ bool shortcut_donor_choose(Library *L, const AppEntry *app, char *err, size_t er
         int back = was ? hosts_find(&L->hs, was) : -1;
         if (back >= 0) lib_set_host(L, back);
         if (!ok) {
-            snprintf(err, errn, "%s's permissions couldn't be read. A game card has to be in the console, and an archived game "
-                     "has to be downloaded again. Otherwise, choose another game.", a.name[0] ? a.name : "The game");
+            snprintf(err, errn, _("%s's permissions couldn't be read. A game card has to be in the console, and an archived game "
+                     "has to be downloaded again. Otherwise, choose another game."), a.name[0] ? a.name : _("The game"));
             return false;
         }
     }
     mkdirs(VFS_SD, SHORTCUT_DIR);
     snprintf(text, sizeof(text), "donor=%016llx\n", (unsigned long long)a.id);
     if (!write_text(VFS_SD, SC_DONOR, text)) {
-        snprintf(err, errn, "The SD card can't be written (%s).", vfs_last_error());
+        snprintf(err, errn, _("The SD card can't be written (%s)."), vfs_last_error());
         return false;
     }
     return true;
@@ -339,7 +340,7 @@ typedef struct { ProgressFn cb; } Step;
 static void build_step(void *ctx, int pct, const char *stage) {
     Step *s = ctx;
     (void)stage;
-    if (s->cb) s->cb(0.2f * (float)pct / 100.0f, "Making the icon's title");
+    if (s->cb) s->cb(0.2f * (float)pct / 100.0f, _("Making the icon's title"));
 }
 
 static ProgressFn g_install_cb;
@@ -350,7 +351,7 @@ static bool install_step(float frac, const char *text) {
 static bool pick_app(Shortcut *s, uint64_t donor, uint64_t lo, uint64_t hi, char *err, size_t errn) {
     if (s->app && s->on_home && s->app >= lo && s->app <= hi) return true;
     if (home_open(HOME_NAND)) {
-        snprintf(err, errn, "System memory can't be opened for installing (%s).", home_last_error());
+        snprintf(err, errn, _("System memory can't be opened for installing (%s)."), home_last_error());
         return false;
     }
     uint64_t found = 0;
@@ -361,8 +362,8 @@ static bool pick_app(Shortcut *s, uint64_t donor, uint64_t lo, uint64_t hi, char
         there = home_is_ours(app) ? 0 : home_record_exists(app); // (ours already: this icon's own, made again)
         if (there == 0) found = app;
     }
-    if (there < 0) snprintf(err, errn, "The installed games can't be listed (%s).", home_last_error());
-    else if (!found) snprintf(err, errn, "No free title id was found for this icon.");
+    if (there < 0) snprintf(err, errn, _("The installed games can't be listed (%s)."), home_last_error());
+    else if (!found) snprintf(err, errn, _("No free title id was found for this icon."));
     home_close();
     if (!found) return false;
     s->app = found;
@@ -377,11 +378,11 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
     uint64_t donor = 0, before = s->on_home ? s->app : 0;
     bool ok = false;
     if (!keys[0]) {
-        snprintf(err, errn, "prod.keys isn't on the SD card (SD:/switch/prod.keys).");
+        snprintf(err, errn, _("prod.keys isn't on the SD card (SD:/switch/prod.keys)."));
         return false;
     }
     if (strlen(menu) >= sizeof(menu_at) - 8 || strchr(menu, '"')) {
-        snprintf(err, errn, "nx2-flow's own path can't be used (%s).", menu);
+        snprintf(err, errn, _("nx2-flow's own path can't be used (%s)."), menu);
         return false;
     }
     if (!home_patches_ready(err, errn)) return false;
@@ -391,7 +392,7 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
         app_log("icons: %s (%s) with the permissions of %s", s->name, s->id, L->hs.list[at].name);
     NspNpdmInfo in;
     if (!npdm) {
-        snprintf(err, errn, "Choose first the Switch 2 game the icons take their permissions from.");
+        snprintf(err, errn, _("Choose first the Switch 2 game the icons take their permissions from."));
         return false;
     }
     if (!nsp_inspect_npdm(npdm, npdm_n, &in, err, errn) || !pick_app(s, donor, in.pid_min, in.pid_max, err, errn)) {
@@ -427,7 +428,7 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
     if (f) vfs_close(f);
     free(npdm);
     if (!wrote) {
-        snprintf(err, errn, "The SD card can't be written (%s).", vfs_last_error());
+        snprintf(err, errn, _("The SD card can't be written (%s)."), vfs_last_error());
         goto done;
     }
     Step st = {cb};
@@ -446,7 +447,7 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
         built = nsp_build_to_file(&c, NULL, e2, sizeof(e2));
     }
     if (!built) {
-        snprintf(err, errn, "The icon's title couldn't be made: %s", e2);
+        snprintf(err, errn, _("The icon's title couldn't be made: %s"), e2);
         goto done;
     }
     HomeTarget t;
@@ -488,7 +489,7 @@ done:
 bool shortcut_take_off(Shortcut *s, char *err, size_t errn) {
     char p[96];
     if (!s->on_home || !home_is_ours(s->app)) {
-        snprintf(err, errn, "It isn't on the HOME menu.");
+        snprintf(err, errn, _("It isn't on the HOME menu."));
         return false;
     }
     if (!home_remove(s->app, err, errn)) return false;

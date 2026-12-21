@@ -15,6 +15,7 @@
 #include "images.h"
 #include "platform.h"
 #include "stb_image.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace Covers {
 namespace {
@@ -357,7 +358,7 @@ bool FetchBackground(const Request& r, int quality, std::string& error) {
     const std::string found = AskSgdb("/search/autocomplete/" + UrlEncode(r.name), key, error);
     if (found.find("\"success\":true") == std::string::npos) {
         if (error.empty()) {
-            error = "SteamGridDB didn't answer (is the key right?)";
+            error = _("SteamGridDB didn't answer (is the key right?)");
         }
         return false;
     }
@@ -464,22 +465,22 @@ std::string Unzip(const std::vector<unsigned char>& zip) {
 /// GameTDB's list read again from the site, into the names file. False, with `error`, when it couldn't be.
 bool FetchNames(const std::string& site, std::string& error) {
     const std::string zip_at = std::string{Flow::kCovers} + "/" + site + "tdb.zip";
-    SetStatus("Downloading GameTDB's list of games (" + site + ")...");
+    SetStatus(_("Downloading GameTDB's list of games (") + site + ")...");
     if (!Platform::Download(NamesList(site), Flow::OnCard(zip_at), error)) {
         if (error.empty()) {
-            error = "GameTDB's list couldn't be downloaded";
+            error = _("GameTDB's list couldn't be downloaded");
         }
         return false;
     }
-    SetStatus("Reading GameTDB's list of games...");
+    SetStatus(_("Reading GameTDB's list of games..."));
     const std::string xml = Unzip(ReadAll(Flow::OnCard(zip_at)));
     std::remove(Flow::OnCard(zip_at).c_str());
     if (xml.empty()) {
-        error = "what GameTDB sent isn't its list of games";
+        error = _("what GameTDB sent isn't its list of games");
         return false;
     }
     if (NamesFromXml(xml, NamesFile(site)) <= 0) {
-        error = "no game in GameTDB's list";
+        error = _("no game in GameTDB's list");
         return false;
     }
     return true;
@@ -519,7 +520,7 @@ void DownloadThread(std::vector<Request> requests) {
             if (!want_backgrounds || r.background.empty() || r.name.empty() || g_cancel || (!r.force && HasBackground(r.background))) {
                 return;
             }
-            SetStatus("Downloading backgrounds: " + std::to_string(k + 1) + " of " + std::to_string(requests.size()) + " (" + r.name + ")");
+            SetStatus(_("Downloading backgrounds: ") + std::to_string(k + 1) + _(" of ") + std::to_string(requests.size()) + " (" + r.name + ")");
             std::string error;
             if (FetchBackground(r, quality, error)) {
                 ++backgrounds;
@@ -558,7 +559,7 @@ void DownloadThread(std::vector<Request> requests) {
         // plugin names (covers = <site>): its pictures are looked for as both, the likelier first)
         const bool jpeg = site == "switch" || site == "3ds";
         const std::vector<std::string> exts = jpeg ? std::vector<std::string>{".jpg", ".png"} : std::vector<std::string>{".png", ".jpg"};
-        SetStatus("Downloading covers: " + std::to_string(k + 1) + " of " + std::to_string(requests.size()) + " (" +
+        SetStatus(_("Downloading covers: ") + std::to_string(k + 1) + _(" of ") + std::to_string(requests.size()) + " (" +
                   (r.name.empty() ? r.codes[0] : r.name) + ")");
         bool got = false;
         for (const std::string& code : r.codes) {
@@ -620,20 +621,20 @@ void DownloadThread(std::vector<Request> requests) {
         got ? ++fetched : ++missing;
         background();
     }
-    std::string summary = std::to_string(fetched) + (fetched == 1 ? " cover" : " covers") + " downloaded";
+    std::string summary = std::to_string(fetched) + (fetched == 1 ? _(" cover") : _(" covers")) + _(" downloaded");
     if (backgrounds != 0) {
-        summary += ", " + std::to_string(backgrounds) + (backgrounds == 1 ? " background" : " backgrounds");
+        summary += ", " + std::to_string(backgrounds) + (backgrounds == 1 ? _(" background") : _(" backgrounds"));
     }
     if (missing != 0) {
-        summary += ", " + std::to_string(missing) + " not on GameTDB";
+        summary += ", " + std::to_string(missing) + _(" not on GameTDB");
     }
     if (unknown != 0) {
-        summary += ", " + std::to_string(unknown) + (unknown == 1 ? " game" : " games") + " not found by name (Game settings, Covers: its GameTDB code)";
+        summary += ", " + std::to_string(unknown) + (unknown == 1 ? _(" game") : _(" games")) + _(" not found by name (Game settings, Covers: its GameTDB code)");
     }
     if (fetched == 0 && backgrounds == 0 && !last_error.empty()) {
         summary += " (" + last_error + ")";
     } else if (covers_asked == 0 && backgrounds == 0 && last_error.empty()) {
-        summary = "Every game has its cover and its background";
+        summary = _("Every game has its cover and its background");
     }
     SetStatus(summary);
     if (fetched != 0 || named != 0 || backgrounds != 0) {
@@ -891,7 +892,7 @@ bool StartDownload(const std::vector<Flow::Game>& games, bool force) {
         return false;
     }
     if (!Platform::HasNetwork()) {
-        SetStatus("No internet connection (or fetch covers on PC with tools/fetch_covers.py)");
+        SetStatus(_("No internet connection (or fetch covers on PC with tools/fetch_covers.py)"));
         return false;
     }
     std::vector<Request> requests;
@@ -957,9 +958,9 @@ bool StartDownload(const std::vector<Flow::Game>& games, bool force) {
         requests.back().background = background_of(game);
     }
     if (requests.empty()) {
-        SetStatus(unknown ? std::to_string(unknown) + (unknown == 1 ? " game has" : " games have") +
-                                " no GameTDB code (Game settings, Covers; or Settings, Covers: Find by name)"
-                          : "Every game has its cover");
+        SetStatus(unknown ? std::to_string(unknown) + (unknown == 1 ? _(" game has") : _(" games have")) +
+                                _(" no GameTDB code (Game settings, Covers; or Settings, Covers: Find by name)")
+                          : _("Every game has its cover"));
         return false;
     }
     if (g_thread.joinable()) {

@@ -36,6 +36,7 @@
 #include "piece_fsh_dksh.h"
 #include "quad_fsh_dksh.h"
 #include "vsh_dksh.h"
+#include "lang.h" // (last: its _() is a macro)
 
 using namespace SwitchFrontend::Ui;
 
@@ -544,7 +545,7 @@ bool Start(std::string& why) {
     device.cbDebug = DebugMessage;
     g_device = dkDeviceCreate(&device);
     if (!g_device) {
-        why = "deko3d: no device";
+        why = _("deko3d: no device");
         Log("failed: %s\n", why.c_str());
         return false;
     }
@@ -573,7 +574,7 @@ bool Start(std::string& why) {
     dkSwapchainMakerDefaults(&swap, g_device, nwindowGetDefault(), images, kFramebuffers);
     g_swapchain = dkSwapchainCreate(&swap);
     if (!g_swapchain) {
-        why = "deko3d: no swapchain";
+        why = _("deko3d: no swapchain");
         Log("failed: %s\n", why.c_str());
         Destroy();
         return false;
@@ -591,7 +592,7 @@ bool Start(std::string& why) {
                          LoadShader(g_quad, quad_fsh_dksh, quad_fsh_dksh_size, code_at) &&
                          LoadShader(g_box, box_fsh_dksh, box_fsh_dksh_size, code_at);
     if (!shaders) {
-        why = "deko3d: the shaders don't fit";
+        why = _("deko3d: the shaders don't fit");
         Log("failed: %s\n", why.c_str());
         Destroy();
         return false;
@@ -613,7 +614,7 @@ bool Start(std::string& why) {
     mem.flags = DkMemBlockFlags_CpuUncached | DkMemBlockFlags_GpuCached;
     g_data_mem = dkMemBlockCreate(&mem);
     if (!g_cmd_mem || !g_data_mem || !g_code_mem || !g_fb_mem) {
-        why = "deko3d: not enough memory";
+        why = _("deko3d: not enough memory");
         Log("failed: %s\n", why.c_str());
         Destroy();
         return false;
@@ -645,7 +646,7 @@ bool Start(std::string& why) {
     queue.flags = DkQueueFlags_Graphics;
     g_queue = dkQueueCreate(&queue);
     if (!g_queue) {
-        why = "deko3d: no queue";
+        why = _("deko3d: no queue");
         Log("failed: %s\n", why.c_str());
         Destroy();
         return false;
@@ -653,7 +654,7 @@ bool Start(std::string& why) {
     // The canvas's layer: descriptor 0.
     g_layer_tex.slot = 0;
     if (!MakeTexture(g_layer_tex, kPanelW, kPanelH)) {
-        why = "deko3d: no room for the layer";
+        why = _("deko3d: no room for the layer");
         Log("failed: %s\n", why.c_str());
         Destroy();
         return false;

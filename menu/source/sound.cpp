@@ -18,6 +18,8 @@
 #include <switch.h>
 #endif
 
+#include "lang.h" // (last: its _() is a macro)
+
 namespace Sound {
 namespace {
 
@@ -43,7 +45,7 @@ struct Wav {
 bool ReadHeader(std::FILE* f, Wav& w, std::string& why) {
     std::uint8_t h[12];
     if (std::fread(h, 1, 12, f) != 12 || std::memcmp(h, "RIFF", 4) != 0 || std::memcmp(h + 8, "WAVE", 4) != 0) {
-        why = "not a WAV file";
+        why = _("not a WAV file");
         return false;
     }
     bool fmt = false;
@@ -78,17 +80,17 @@ bool ReadHeader(std::FILE* f, Wav& w, std::string& why) {
         }
     }
     if (!fmt || w.data_at <= 0) {
-        why = "empty or incomplete WAV file";
+        why = _("empty or incomplete WAV file");
         return false;
     }
     const bool pcm = w.format == 1 && (w.bits == 16 || w.bits == 8);
     const bool adpcm = w.format == 0x11 && w.bits == 4 && w.block > 0 && w.per_block > 1;
     if (!pcm && !adpcm) {
-        why = "unsupported WAV encoding (requires 8/16-bit PCM or IMA ADPCM)";
+        why = _("unsupported WAV encoding (requires 8/16-bit PCM or IMA ADPCM)");
         return false;
     }
     if (w.channels < 1 || w.channels > 2 || w.rate < 8000 || w.rate > 192000) {
-        why = "unsupported WAV channels or sample rate";
+        why = _("unsupported WAV channels or sample rate");
         return false;
     }
     return true;
@@ -135,7 +137,7 @@ struct Source {
     bool Open(const std::string& path, std::string& why) {
         f = std::fopen(path.c_str(), "rb");
         if (!f) {
-            why = "could not open file";
+            why = _("could not open file");
             return false;
         }
         if (!ReadHeader(f, w, why)) {
@@ -354,7 +356,7 @@ std::shared_ptr<const Pcm> LoadEffect(const std::string& path, std::string& why)
         out.push_back(static_cast<int16_t>(r));
     }
     if (out.empty()) {
-        why = "has no sound in it";
+        why = _("has no sound in it");
         return nullptr;
     }
     return std::make_shared<const Pcm>(std::move(out));
@@ -503,7 +505,7 @@ bool Start(std::string& why) {
     }
     if (R_FAILED(rc)) {
         char text[64];
-        std::snprintf(text, sizeof text, "could not initialize audio output (%04u-%04u)", 2000 + R_MODULE(rc), R_DESCRIPTION(rc));
+        std::snprintf(text, sizeof text, _("could not initialize audio output (%04u-%04u)"), 2000 + R_MODULE(rc), R_DESCRIPTION(rc));
         why = text;
         return false;
     }
@@ -528,7 +530,7 @@ bool Start(std::string& why) {
     g_thread = std::thread{Run};
     return true;
 #else
-    why = "audio disabled in preview build";
+    why = _("audio disabled in preview build");
     std::lock_guard lock{g_mutex};
     g_own = OwnEffects();
     return false;
@@ -668,7 +670,7 @@ void UseEffects(const std::map<std::string, std::string>& files, float volume) {
         if (auto pcm = LoadEffect(path, why)) {
             loaded[name] = std::move(pcm);
         } else {
-            problems += "sound \"" + name + "\" (" + path + "): " + why + "\n";
+            problems += _("sound \"") + name + "\" (" + path + "): " + why + "\n";
         }
     }
     std::lock_guard lock{g_mutex};
@@ -696,7 +698,7 @@ void Music(const std::string& file, float volume, bool loop) {
     if (!s->src.Open(file, why)) {
         std::lock_guard lock{g_mutex};
         g_music.reset();
-        g_problems += "music (" + file + "): " + why + "\n";
+        g_problems += _("music (") + file + "): " + why + "\n";
         return;
     }
     s->file = file;

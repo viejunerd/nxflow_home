@@ -18,6 +18,8 @@
 #include <unistd.h>
 #endif
 
+#include "lang.h" // (last: its _() is a macro)
+
 namespace Parts {
 namespace {
 
@@ -128,17 +130,17 @@ u64 FreeOn(const std::string& path) {
 bool CopyBytes(std::FILE* from, u64 at, u64 n, std::FILE* to, std::string& error) {
     static std::vector<unsigned char> buffer(4 << 20);
     if (!Seek(from, at)) {
-        error = "the file couldn't be read";
+        error = _("the file couldn't be read");
         return false;
     }
     while (n) {
         const std::size_t take = static_cast<std::size_t>(std::min<u64>(n, buffer.size()));
         if (std::fread(buffer.data(), 1, take, from) != take) {
-            error = "the file couldn't be read";
+            error = _("the file couldn't be read");
             return false;
         }
         if (std::fwrite(buffer.data(), 1, take, to) != take) {
-            error = "the card couldn't be written (is it full?)";
+            error = _("the card couldn't be written (is it full?)");
             return false;
         }
         n -= take;
@@ -218,11 +220,11 @@ bool RunSplit(const Work& w, std::string& error) {
     const u64 n = (w.size + g_part - 1) / g_part;
     const std::string first = PartName(w.whole, 1);
     if (Exists(w.whole) && !Rename(w.whole, first)) {
-        error = "the file couldn't be renamed";
+        error = _("the file couldn't be renamed");
         return false;
     }
     if (!Exists(first)) {
-        error = "its first part isn't there";
+        error = _("its first part isn't there");
         return false;
     }
     {
@@ -236,7 +238,7 @@ bool RunSplit(const Work& w, std::string& error) {
         if (now <= at) {
             continue; // (this part was made before the work was cut short)
         }
-        Stage("Making part " + std::to_string(k) + " of " + std::to_string(n));
+        Stage(_("Making part ") + std::to_string(k) + _(" of ") + std::to_string(n));
         const std::string part = PartName(w.whole, k), work = part + ".tmp";
         std::FILE* from = std::fopen(first.c_str(), "rb");
         std::FILE* to = from ? std::fopen(work.c_str(), "wb") : nullptr;
@@ -250,12 +252,12 @@ bool RunSplit(const Work& w, std::string& error) {
         if (!ok) {
             std::remove(work.c_str());
             if (error.empty()) {
-                error = "part " + std::to_string(k) + " couldn't be made (is the card full?)";
+                error = _("part ") + std::to_string(k) + _(" couldn't be made (is the card full?)");
             }
             return false;
         }
         if (!Rename(work, part) || !Shorten(first, at)) {
-            error = "part " + std::to_string(k) + " couldn't be put in place";
+            error = _("part ") + std::to_string(k) + _(" couldn't be put in place");
             return false;
         }
     }
@@ -277,7 +279,7 @@ bool RunJoin(const Work& w, std::string& error) {
         if (Exists(w.whole) && SizeOf(w.whole) == total) {
             return true; // (it was all done but the journal's taking off)
         }
-        error = "its first part isn't there";
+        error = _("its first part isn't there");
         return false;
     }
     u64 base = w.parts[0].size;
@@ -285,14 +287,14 @@ bool RunJoin(const Work& w, std::string& error) {
         const Nup::Part& p = w.parts[k];
         g_done = base - w.parts[0].size;
         if (Exists(p.path)) {
-            Stage("Adding part " + std::to_string(k + 1) + " of " + std::to_string(w.parts.size()));
+            Stage(_("Adding part ") + std::to_string(k + 1) + _(" of ") + std::to_string(w.parts.size()));
             const u64 now = SizeOf(first);
             if (now < base) {
-                error = "its first part is shorter than it should be: nothing more was done";
+                error = _("its first part is shorter than it should be: nothing more was done");
                 return false;
             }
             if (now > base && !Shorten(first, base)) { // (an earlier try at this part, cut short)
-                error = "the first part couldn't be made right again";
+                error = _("the first part couldn't be made right again");
                 return false;
             }
             std::FILE* from = std::fopen(p.path.c_str(), "rb");
@@ -306,24 +308,24 @@ bool RunJoin(const Work& w, std::string& error) {
             }
             if (!ok) {
                 if (error.empty()) {
-                    error = "part " + std::to_string(k + 1) + " couldn't be added (is the card full, or of the FAT32 kind?)";
+                    error = _("part ") + std::to_string(k + 1) + _(" couldn't be added (is the card full, or of the FAT32 kind?)");
                 }
                 Shorten(first, base);
                 return false;
             }
             if (std::remove(p.path.c_str()) != 0) {
-                error = "part " + std::to_string(k + 1) + " couldn't be deleted once added";
+                error = _("part ") + std::to_string(k + 1) + _(" couldn't be deleted once added");
                 return false;
             }
         }
         base += p.size;
     }
     if (SizeOf(first) != total) {
-        error = "the joined file isn't as large as its parts were";
+        error = _("the joined file isn't as large as its parts were");
         return false;
     }
     if (!Rename(first, w.whole)) {
-        error = "the joined file couldn't be given its name";
+        error = _("the joined file couldn't be given its name");
         return false;
     }
     g_done = total - w.parts[0].size;
@@ -342,13 +344,13 @@ void Run(Work w, std::string journal) {
     g_progress.done = g_done;
     g_progress.error = ok ? std::string{} : error;
     g_progress.result = ok ? (w.join ? w.whole : PartName(w.whole, 1)) : std::string{};
-    g_progress.stage = ok ? "Done" : "Stopped";
+    g_progress.stage = ok ? _("Done") : _("Stopped");
 }
 
 bool Begin(Work w, const std::string& journal, std::string& error) {
     std::lock_guard lock{g_mutex};
     if (g_progress.running) {
-        error = "another file is being cut or joined";
+        error = _("another file is being cut or joined");
         return false;
     }
     if (g_thread.joinable()) {
@@ -357,7 +359,7 @@ bool Begin(Work w, const std::string& journal, std::string& error) {
     g_progress = Progress{};
     g_progress.running = true;
     g_progress.joining = w.join;
-    g_progress.stage = w.join ? "Joining the parts" : "Cutting the file in parts";
+    g_progress.stage = w.join ? _("Joining the parts") : _("Cutting the file in parts");
     g_done = 0;
     g_thread = std::thread{Run, std::move(w), journal};
     return true;
@@ -369,23 +371,23 @@ bool StartSplit(const std::string& whole, const std::string& journal, std::strin
     Work w;
     w.whole = whole;
     if (!Exists(whole, &w.size)) {
-        error = "the file isn't there";
+        error = _("the file isn't there");
         return false;
     }
     if (w.size <= g_part) {
-        error = "it is under 4 GB: a card of any kind takes it whole";
+        error = _("it is under 4 GB: a card of any kind takes it whole");
         return false;
     }
     if (FreeOn(whole) < std::min(g_part, w.size - g_part) + (64ull << 20)) {
-        error = "the card hasn't room for one part (" + std::to_string(g_part >> 20) + " MB) besides the file";
+        error = _("the card hasn't room for one part (") + std::to_string(g_part >> 20) + _(" MB) besides the file");
         return false;
     }
     if (Exists(PartName(whole, 1))) {
-        error = "a file named as its first part is there already";
+        error = _("a file named as its first part is there already");
         return false;
     }
     if (!WriteJournal(journal, w)) {
-        error = "what is to be done couldn't be written down first (" + journal + ")";
+        error = _("what is to be done couldn't be written down first (") + journal + ")";
         return false;
     }
     return Begin(std::move(w), journal, error);
@@ -393,7 +395,7 @@ bool StartSplit(const std::string& whole, const std::string& journal, std::strin
 
 bool StartJoin(const std::vector<Nup::Part>& parts, const std::string& journal, std::string& error) {
     if (parts.size() < 2) {
-        error = "it isn't in parts";
+        error = _("it isn't in parts");
         return false;
     }
     Work w;
@@ -401,11 +403,11 @@ bool StartJoin(const std::vector<Nup::Part>& parts, const std::string& journal, 
     w.parts = parts;
     w.whole = Nup::WholeName(parts);
     if (w.whole.empty()) {
-        error = "the whole file's name can't be told from its parts' names";
+        error = _("the whole file's name can't be told from its parts' names");
         return false;
     }
     if (w.whole != parts[0].path && Exists(w.whole)) {
-        error = "a file of its whole name is there already";
+        error = _("a file of its whole name is there already");
         return false;
     }
     u64 total = 0, largest = 0;
@@ -416,15 +418,15 @@ bool StartJoin(const std::vector<Nup::Part>& parts, const std::string& journal, 
         }
     }
     if (total >= (4ull << 30) && CardKind(parts[0].path.substr(0, parts[0].path.rfind('/'))) == 1) {
-        error = "the card is of the FAT32 kind: it takes no file of 4 GB or more";
+        error = _("the card is of the FAT32 kind: it takes no file of 4 GB or more");
         return false;
     }
     if (FreeOn(parts[0].path) < largest + (64ull << 20)) {
-        error = "the card hasn't room for its largest part besides the parts (" + std::to_string(largest >> 20) + " MB)";
+        error = _("the card hasn't room for its largest part besides the parts (") + std::to_string(largest >> 20) + " MB)";
         return false;
     }
     if (!WriteJournal(journal, w)) {
-        error = "what is to be done couldn't be written down first (" + journal + ")";
+        error = _("what is to be done couldn't be written down first (") + journal + ")";
         return false;
     }
     return Begin(std::move(w), journal, error);
@@ -436,7 +438,7 @@ bool Resume(const std::string& journal, std::string& error) {
         return false;
     }
     if (!ReadJournal(journal, w)) {
-        error = "the unfinished work's note can't be read (" + journal + ")";
+        error = _("the unfinished work's note can't be read (") + journal + ")";
         return false;
     }
     return Begin(std::move(w), journal, error);
@@ -507,7 +509,7 @@ void PartSizeForTests(std::uint64_t size) {
 }
 
 const char* CardKindName(int kind) {
-    return kind == 2 ? "exFAT" : kind == 1 ? "FAT32" : "not known";
+    return kind == 2 ? "exFAT" : kind == 1 ? "FAT32" : _("not known");
 }
 
 } // namespace Parts

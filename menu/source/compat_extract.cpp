@@ -10,6 +10,8 @@
 
 #include <switch.h>
 
+#include "lang.h" // (last: its _() is a macro)
+
 extern "C" {
 #include "compat_core.h"
 
@@ -100,7 +102,7 @@ bool Start(std::string& error) {
     char why[200] = "";
     const int found = compat_find(pieces, count, g_modules, why, sizeof why);
     if (found != COMPAT_MODULES) {
-        error = found == 0 ? "they aren't in this game's memory" : "only some of them are in this game's memory";
+        error = found == 0 ? _("they aren't in this game's memory") : _("only some of them are in this game's memory");
         if (why[0]) {
             error += std::string{" ("} + why + ")";
         }
@@ -108,7 +110,7 @@ bool Start(std::string& error) {
     }
     for (const Module& m : g_modules) {
         if (m.relocated) {
-            error = "this game has used them already. Close it (HOME, X) and start it again holding R";
+            error = _("this game has used them already. Close it (HOME, X) and start it again holding R");
             return false;
         }
     }

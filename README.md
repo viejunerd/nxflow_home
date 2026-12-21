@@ -12,8 +12,8 @@ It is [nx2-flow](https://github.com/Olmectron/nx2-flow) 0.9.1, by
 here, and [its own README](docs/nx2-flow.md) explains it.
 
 **Fully working:** making the icon, the HOME menu and starting the game from it,
-on a Switch 2 with firmware 23.0.1 and kaiHEN. It is new and has been tried on
-one console only; the place on the icons (`0.9.1-home.2`) not on a console yet.
+the place on the icons and the menu in Spanish, on a Switch 2 with firmware
+23.0.1 and kaiHEN. It is new and has been tried on one console only.
 
 > [!CAUTION]
 > **Use it at your own risk.** An icon is a title that isn't Nintendo's,
@@ -63,6 +63,14 @@ What is not in nx2-flow:
   its corner. Moved a game? nx2-flow says so the next time it opens, and
   reinstalls its HOME shortcut so that the icon shows where it is now. It can be
   turned off in *Settings → Library → Place on HOME icons*.
+- **In English or Spanish**: the whole menu and the icons' installer. It
+  follows the console's language (Spanish when the console is in Spanish, also
+  Latin American), or choose in *Settings → Look → Menu language*. The font has
+  the accents, ñ, ¿ and ¡ now.
+
+  | | |
+  | --- | --- |
+  | ![Settings, in Spanish](docs/screenshots/spanish-settings.jpg) | ![The HOME icons, in Spanish](docs/screenshots/spanish-icons.jpg) |
 - **Straight into the game**: the icon opens nx2-flow, which starts the game
   with the options, mods and saves it has there. Change them, or the file, and
   the icon still works.
@@ -130,7 +138,13 @@ With [ounce-devkit](https://github.com/ouncebrew/ounce-devkit) (`libounce`
 ```sh
 make -C menu        # menu/out/nx2-flow.nro
 make -C menu hometest   # the icons' tests, on a computer
+python3 menu/tools/make_lang.py   # the Spanish: menu/lang/es.txt into menu/source/lang_es.h
 ```
+
+The menu's text is written in English in the code, each piece in `_()`.
+`make_lang.py` gathers it into `menu/lang/es.txt`, where each English line has
+its Spanish one under it: a new text gets an empty one, which shows the English
+until it is translated. `make_lang.py --check` lists what is missing.
 
 | Path | What | License |
 | --- | --- | --- |

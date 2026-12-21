@@ -6,6 +6,7 @@
 #include <cinttypes>
 #include <cstdio>
 #include <cstring>
+#include "lang.h" // (last: its _() is a macro)
 
 namespace Flow {
 namespace {
@@ -208,7 +209,7 @@ std::string FormatHostSummary(const HostInfo& info) {
     if (!info.available) {
         return {};
     }
-    std::string out = "Host";
+    std::string out = _("Host");
     const HostKind kind = ClassifyHost(info);
     const std::string id = FormatProgramId(info.program_id);
     if (kind == HostKind::Applet) {
@@ -234,11 +235,11 @@ std::string FormatHostSummary(const HostInfo& info) {
 std::string HostWarningTitle(const HostInfo& info) {
     switch (ClassifyHost(info)) {
     case HostKind::Applet:
-        return "Running in applet mode";
+        return _("Running in applet mode");
     case HostKind::Switch1Title:
-        return "Started over a Switch 1 title";
+        return _("Started over a Switch 1 title");
     case HostKind::LowMemory:
-        return "Low-memory host title";
+        return _("Low-memory host title");
     default:
         return {};
     }
@@ -250,17 +251,17 @@ std::string HostWarningBody(const HostInfo& info) {
     switch (ClassifyHost(info)) {
     case HostKind::Applet:
 #ifdef NX2FLOW_SWITCH1
-        return "Applet hosts only provide " + ram + " of memory. Hold R while starting a game to open the homebrew menu over it.";
+        return _("Applet hosts only provide ") + ram + _(" of memory. Hold R while starting a game to open the homebrew menu over it.");
 #else
-        return "Applet hosts only provide " + ram +
-               " of memory. Hold R while starting a Switch 2 game (0400...) to launch over a full title.";
+        return _("Applet hosts only provide ") + ram +
+               _(" of memory. Hold R while starting a Switch 2 game (0400...) to launch over a full title.");
 #endif
     case HostKind::Switch1Title:
-        return "Host " + (id.empty() ? std::string{"0100..."} : id) + " has " + ram +
-               " of memory. Switch 2 games need a Switch 2 title (0400...) as host for full RAM, GPU memory and system resources.";
+        return _("Host ") + (id.empty() ? std::string{"0100..."} : id) + _(" has ") + ram +
+               _(" of memory. Switch 2 games need a Switch 2 title (0400...) as host for full RAM, GPU memory and system resources.");
     case HostKind::LowMemory:
-        return "This host has " + ram +
-               " of memory (Switch 2 titles provide ~9100 MB). Start the homebrew menu over a Switch 2 title (0400...) if the game crashes.";
+        return _("This host has ") + ram +
+               _(" of memory (Switch 2 titles provide ~9100 MB). Start the homebrew menu over a Switch 2 title (0400...) if the game crashes.");
     default:
         return {};
     }
@@ -336,12 +337,12 @@ LogPreview ReadLogPreview(const std::string& fs_path,
     LogPreview res;
     std::FILE* f = std::fopen(fs_path.c_str(), "rb");
     if (!f) {
-        res.error = "The file could not be opened.";
+        res.error = _("The file could not be opened.");
         return res;
     }
     if (!FileSize(f, res.file_size)) {
         std::fclose(f);
-        res.error = "Could not determine file size.";
+        res.error = _("Could not determine file size.");
         return res;
     }
     res.ok = true;
@@ -372,7 +373,7 @@ LogPreview ReadLogPreview(const std::string& fs_path,
         for (std::size_t k = 0; k < max_head_lines; ++k) {
             res.lines.push_back(std::move(lines[k]));
         }
-        res.lines.push_back("--- " + std::to_string(omitted) + " lines omitted (" + FormatBytesCompact(res.file_size) + " total) ---");
+        res.lines.push_back("--- " + std::to_string(omitted) + _(" lines omitted (") + FormatBytesCompact(res.file_size) + _(" total) ---"));
         for (std::size_t k = lines.size() - max_tail_lines; k < lines.size(); ++k) {
             res.lines.push_back(std::move(lines[k]));
         }
@@ -427,7 +428,7 @@ LogPreview ReadLogPreview(const std::string& fs_path,
     for (std::string& line : head_lines) {
         res.lines.push_back(std::move(line));
     }
-    res.lines.push_back("--- middle omitted (" + FormatBytesCompact(res.file_size) + " total) ---");
+    res.lines.push_back(_("--- middle omitted (") + FormatBytesCompact(res.file_size) + _(" total) ---"));
     for (std::string& line : tail_lines) {
         res.lines.push_back(std::move(line));
     }

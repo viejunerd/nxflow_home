@@ -209,4 +209,7 @@ void KeepAwake(bool on);
 /// given: the user backed out, or there is no keyboard to show.
 bool AskText(const std::string& what_for, const std::string& initial, std::string& out);
 
+/// The console's language, as its settings say: a code such as es, es-419 or en-US.
+std::string Language();
+
 } // namespace Platform

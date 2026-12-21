@@ -4,6 +4,7 @@
 #include "model.h"
 #include "platform.h"
 #include "shortcut.h"
+#include "tr.h"
 #include "ui.h"
 #include "util.h"
 
@@ -30,6 +31,7 @@ int main(int argc, char **argv) {
         if (argv[i] && !strncmp(argv[i], "icons=", 6)) ids = argv[i] + 6;
         if (argv[i] && !strncmp(argv[i], "menu=", 5) && argv[i][5]) menu = argv[i] + 5;
         if (argv[i] && !strcmp(argv[i], "badges=off")) shortcut_badges = false;
+        if (argv[i] && !strcmp(argv[i], "lang=es")) tr_spanish = true;
     }
     if (!plat_init()) return 1;
     ss_paths_init();

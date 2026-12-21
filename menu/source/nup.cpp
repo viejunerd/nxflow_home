@@ -27,6 +27,8 @@ extern "C" {
 }
 #pragma GCC diagnostic pop
 
+#include "lang.h" // (last: its _() is a macro)
+
 namespace Nup {
 namespace {
 OpenFn g_remote;
@@ -371,25 +373,25 @@ bool Read(const std::vector<Part>& parts, Info& out, std::string& error) {
     out = Info{};
     Bytes f{parts};
     if (!f.Open()) {
-        error = "could not open file";
+        error = _("could not open file");
         return false;
     }
 
     u8 head[0x80];
     if (!f.ReadAt(0, head, sizeof head) || std::memcmp(head, "NUP\x01", 4) != 0) {
-        error = "invalid NUP archive";
+        error = _("invalid NUP archive");
         return false;
     }
     out.container = true;
     const u64 toc_at = Rd64(head + 8), toc_size = Rd64(head + 16);
     const u32 count = Rd32(head + 0x48);
     if (count == 0 || count > 64 || toc_size < 0x30 + count * 0x40ull) {
-        error = "invalid or unsupported NUP table of contents";
+        error = _("invalid or unsupported NUP table of contents");
         return false;
     }
     std::vector<u8> toc(0x30 + count * 0x40);
     if (!f.ReadAt(toc_at, toc.data(), toc.size()) || std::memcmp(toc.data(), "TOC\x01", 4) != 0) {
-        error = "invalid or unsupported NUP table of contents";
+        error = _("invalid or unsupported NUP table of contents");
         return false;
     }
     std::vector<Package> packages(count);
@@ -458,7 +460,7 @@ bool Read(const std::vector<Part>& parts, Info& out, std::string& error) {
         }
     }
     if (!game && !update) {
-        error = "DLC-only NUP (base game missing)";
+        error = _("DLC-only NUP (base game missing)");
         return false;
     }
     const Package* newest = update ? update : game;

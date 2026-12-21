@@ -23,6 +23,7 @@
 #include "library.h"
 #include "lfs/lfs_run.h"
 #include "platform.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace {
 constexpr unsigned short kPort = 28380;
@@ -79,18 +80,18 @@ bool ReceiveAll(void* bytes, std::size_t size) {
 /// One request and its reply's head. False, with g_why: the connection broke (it is dropped) or the PC said no.
 bool Exchange(std::uint32_t operation, std::uint64_t offset, std::uint32_t size, const std::string& path, Reply& reply) {
     if (g_fd < 0) {
-        g_why = "no connection to the PC";
+        g_why = _("no connection to the PC");
         return false;
     }
     const Request request = {{'N', 'X', 'N', '1'}, operation, offset, size, 0};
     if (!SendAll(&request, sizeof request) || (!path.empty() && !SendAll(path.data(), path.size())) ||
         !ReceiveAll(&reply, sizeof reply) || std::memcmp(reply.magic, "NXN1", 4) != 0) {
-        g_why = "the connection to the PC broke";
+        g_why = _("the connection to the PC broke");
         Drop();
         return false;
     }
     if (reply.status) {
-        g_why = reply.status == 2 ? "it isn't in the folder the PC serves" : "the PC refused";
+        g_why = reply.status == 2 ? _("it isn't in the folder the PC serves") : _("the PC refused");
         return false;
     }
     return true;
@@ -127,7 +128,7 @@ bool ReadPiece(std::uint64_t offset, void* out, std::size_t size) {
         return false;
     }
     if (reply.size != size || !ReceiveAll(out, size)) {
-        g_why = "the connection to the PC broke";
+        g_why = _("the connection to the PC broke");
         Drop();
         return false;
     }
@@ -139,7 +140,7 @@ namespace Platform {
 
 bool PcFind(std::string& host, std::string& why) {
     if (!StartNetwork()) {
-        why = "the console has no network";
+        why = _("the console has no network");
         return false;
     }
     const int fd = socket(AF_INET, SOCK_DGRAM, 0);
@@ -182,7 +183,7 @@ bool PcFind(std::string& host, std::string& why) {
     }
     close(fd);
     if (!found) {
-        why = "no PC answered on this network: is the companion serving games, on the same network as the console?";
+        why = _("no PC answered on this network: is the companion serving games, on the same network as the console?");
     }
     return found;
 }
@@ -192,11 +193,11 @@ bool PcOpen(const std::string& host, std::string& why) {
     in_addr address{};
     unsigned short port = 0;
     if (!ParseHost(host, address, port)) {
-        why = "\"" + host + "\" isn't an address of a local network (like 192.168.0.67)";
+        why = "\"" + host + _("\" isn't an address of a local network (like 192.168.0.67)");
         return false;
     }
     if (!StartNetwork()) {
-        why = "the console has no network";
+        why = _("the console has no network");
         return false;
     }
     g_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -213,18 +214,18 @@ bool PcOpen(const std::string& host, std::string& why) {
     to.sin_addr = address;
     if (connect(g_fd, reinterpret_cast<sockaddr*>(&to), sizeof to) != 0) {
         Drop();
-        why = "the PC at " + host + " doesn't answer: is the companion serving games, on the same network as the console?";
+        why = _("the PC at ") + host + _(" doesn't answer: is the companion serving games, on the same network as the console?");
         return false;
     }
     Reply reply{};
     if (!Exchange(kList, 0, 1, "/", reply)) {
-        why = "what answers at " + host + " isn't serving games (" + g_why + ")";
+        why = _("what answers at ") + host + _(" isn't serving games (") + g_why + ")";
         Drop();
         return false;
     }
     std::vector<char> skip(static_cast<std::size_t>(std::min<std::uint64_t>(reply.size, 1 << 20)));
     if (reply.size > skip.size() || (!skip.empty() && !ReceiveAll(skip.data(), skip.size()))) {
-        why = "the connection to the PC broke";
+        why = _("the connection to the PC broke");
         Drop();
         return false;
     }
@@ -298,13 +299,13 @@ Nup::ReadFn PcReader(const std::string& path, std::uint64_t& size) {
 bool PcCopy(const std::string& from, const std::string& to_card_path, std::string& why) {
     std::uint64_t size = 0;
     if (!OpenFile(from, size)) {
-        why = from + " can't be read from the PC (" + g_why + ")";
+        why = from + _(" can't be read from the PC (") + g_why + ")";
         return false;
     }
     const std::string to = Flow::OnCard(to_card_path), temp = to + ".tmp";
     std::FILE* out = std::fopen(temp.c_str(), "wb");
     if (!out) {
-        why = to_card_path + " can't be written";
+        why = to_card_path + _(" can't be written");
         return false;
     }
     std::vector<unsigned char> buf(kPiece);
@@ -320,7 +321,7 @@ bool PcCopy(const std::string& from, const std::string& to_card_path, std::strin
     std::remove(to.c_str());
     if (!ok || std::rename(temp.c_str(), to.c_str()) != 0) {
         std::remove(temp.c_str());
-        why = "copying " + from + " from the PC to " + to_card_path + " failed";
+        why = _("copying ") + from + _(" from the PC to ") + to_card_path + _(" failed");
         return false;
     }
     return true;

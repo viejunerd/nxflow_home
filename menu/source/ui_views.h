@@ -20,6 +20,7 @@
 #include <span>
 
 #include "ui_canvas.h"
+#include "lang.h" // (last: its _() is a macro)
 
 namespace SwitchFrontend::Ui {
 

@@ -30,6 +30,7 @@
 #include "homeicon.h"
 #include "platform.h"
 #include "transfer.h"
+#include "lang.h"
 
 namespace {
 std::string g_address = "192.168.0.50";
@@ -71,6 +72,12 @@ void KeepAwake(bool) {}
 int Battery() {
     return 76;
 }
+std::string Language() {
+    // (the PC's previews: English, unless NX2_LANG says another, such as es)
+    const char* code = std::getenv("NX2_LANG");
+    return code ? code : "en-US";
+}
+
 bool AskText(const std::string&, const std::string&, std::string& out) {
     out = g_typed;
     return !g_typed.empty();
@@ -388,9 +395,18 @@ struct Run {
 
     /// Moves the active menu cursor to the row with the given label (or label prefix).
     void ToRow(const char* label, int frames = 15) {
-        if (!app.SelectRow(label)) {
+        // (a run in Spanish, NX2_LANG=es, for its pictures: the row by its name in Spanish, or one of the kind "Patch: name")
+        const std::string_view said{label};
+        const std::size_t colon = said.find(": ");
+        const std::string spanish = colon == std::string_view::npos
+                                        ? std::string{Lang::Tr(label)}
+                                        : Lang::Tr(std::string{said.substr(0, colon + 2)}) + std::string{said.substr(colon + 2)};
+        if (!app.SelectRow(label) && !app.SelectRow(spanish)) {
             std::fprintf(stderr, "preview: row not found: \"%s\"\n", label);
             Shot("zz-row-not-found");
+            if (Lang::IsSpanish()) {
+                return; // (its pictures go on: the checks are the English run's)
+            }
             std::exit(1);
         }
         Press({}, frames);

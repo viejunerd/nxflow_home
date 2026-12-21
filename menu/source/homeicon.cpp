@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include "lang.h" // (last: its _() is a macro)
 
 #ifdef __SWITCH__
 // The program, built in (menu/homeicon, source/homeicon_nro.S)
@@ -112,7 +113,7 @@ std::string PathOf(const Game& game) {
 std::vector<std::uint8_t> Make(const std::vector<std::uint8_t>& base, const Game& game, const std::vector<std::uint8_t>& icon,
                                std::string& why) {
     if (!IsHex16(game.id)) {
-        why = "the game has no title id";
+        why = _("the game has no title id");
         return {};
     }
     std::uint32_t size = 0;
@@ -122,14 +123,14 @@ std::vector<std::uint8_t> Make(const std::vector<std::uint8_t>& base, const Game
         }
     }
     if (size < 0x80 || size > base.size()) {
-        why = "this build's launcher isn't a program";
+        why = _("this build's launcher isn't a program");
         return {};
     }
     std::vector<std::uint8_t> out(base.begin(), base.begin() + static_cast<std::ptrdiff_t>(size)); // (without its own assets)
     const auto at = std::search(out.begin(), out.end(), kMark, kMark + kMarkSize);
     if (at == out.end() || static_cast<std::size_t>(out.end() - at) < kMarkSize + kIdRoom ||
         std::search(at + 1, out.end(), kMark, kMark + kMarkSize) != out.end()) {
-        why = "this build's launcher has no one place for the game's id";
+        why = _("this build's launcher has no one place for the game's id");
         return {};
     }
     const auto id_at = at + static_cast<std::ptrdiff_t>(kMarkSize);
@@ -154,7 +155,7 @@ std::vector<std::uint8_t> Make(const std::vector<std::uint8_t>& base, const Game
 bool Create(const Game& game, bool& had_icon, std::string& why) {
     const std::vector<std::uint8_t> base = Built();
     if (base.empty()) {
-        why = "this build of nx2-flow doesn't have the launcher in it";
+        why = _("this build of nx2-flow doesn't have the launcher in it");
         return false;
     }
     const std::vector<std::uint8_t> icon = ReadIcon(game);
@@ -175,7 +176,7 @@ bool Create(const Game& game, bool& had_icon, std::string& why) {
     }
     if (!ok || std::rename(fresh.c_str(), to.c_str()) != 0) {
         std::remove(fresh.c_str());
-        why = "couldn't write " + PathOf(game) + " (is the card full?)";
+        why = _("couldn't write ") + PathOf(game) + _(" (is the card full?)");
         return false;
     }
     return true;
@@ -240,7 +241,7 @@ int BadgeOf(const std::string& id) {
 }
 
 const char* PlaceName(int where) {
-    return where == 2 ? "a PC" : where == 1 ? "the USB drive" : "the microSD card";
+    return where == 2 ? "a PC" : where == 1 ? _("the USB drive") : _("the microSD card");
 }
 
 namespace {
@@ -349,12 +350,12 @@ bool WriteInstaller([[maybe_unused]] std::string& why) {
     }
     if (!ok || std::rename(fresh.c_str(), to.c_str()) != 0) {
         std::remove(fresh.c_str());
-        why = std::string{"couldn't write "} + kInstaller + " (is the card full?)";
+        why = std::string{_("couldn't write ")} + kInstaller + _(" (is the card full?)");
         return false;
     }
     return true;
 #else
-    why = "this build of nx2-flow doesn't have the installer in it";
+    why = _("this build of nx2-flow doesn't have the installer in it");
     return false;
 #endif
 }
@@ -364,7 +365,8 @@ std::string InstallerArgs(const std::vector<std::string>& ids, const std::string
     for (std::size_t k = 0; k < ids.size(); ++k) {
         args += (k ? "," : "") + ids[k];
     }
-    return args + "\" \"menu=" + menu + "\"" + (badges ? "" : " \"badges=off\"");
+    // (and the menu's language: the installer's screens are in Spanish too when it is)
+    return args + "\" \"menu=" + menu + "\"" + (badges ? "" : " \"badges=off\"") + (Lang::IsSpanish() ? " \"lang=es\"" : "");
 }
 
 std::string Asked(const std::string& argument) {
