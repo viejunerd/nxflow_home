@@ -52,7 +52,8 @@ struct Input {
 
 /// What the menu asks of its caller after a frame.
 struct Request {
-    enum class Kind { None, Exit, Launch, Homebrew } kind{Kind::None};  // (Homebrew: nup is the NRO to start)
+    enum class Kind { None, Exit, Launch, Homebrew, Update } kind{Kind::None};  // (Homebrew: nup is the NRO to start; Update: nup is
+                                                                                // the release's tag, whose programs replace these)
     std::string nup;  // Launch: the container, as a path of the card (Game::path: of one in parts, the first part or their folder).
     std::string room; // Launch: game.cfg's "room" (MB), which the loader is told as an argument; empty when unset.
     // Launch, a game on a USB drive or a PC: nup is "usb:/<folder>" or "net:/<folder>" (not a path of the card), and these
@@ -141,7 +142,7 @@ private:
                      Enlarge, UseLoaderSaves, DeleteDups, DeleteMarked, DeleteMarkedSure, Bits, BitsSure, Services, Dump, Exit, ProgressOff, LeftGame,
                      DeleteFile, DeleteFileSure, Cut, Join, UsbSpeed, OverlaySure,
                      RestoreBackup, DeleteBackup, RestoreAside, NoCompat, StandInOn, StandInOff, DeleteNro, UngroupFolder,
-                     HostSure, OldSaves, UseLayeredSaves, HomeMoved };
+                     HostSure, OldSaves, UseLayeredSaves, HomeMoved, HomeLook, Update };
 
     struct Row {
         std::string label;
@@ -467,6 +468,13 @@ private:
     // always on. sources_known: menu.cfg says (else the menu asks, as it starts).
     bool use_usb{}, use_net{}, sources_known{}, sources_welcome{};
     bool home_badges{true}; // (the HOME icons show where their games are)
+    // NXFlow Home's updates (update.h): looked for as nx2-flow opens when the console is online (menu.cfg's updates=off: not),
+    // a newer release asked about once (update_skip: the one answered Later), or looked for by hand in Settings.
+    bool updates{true};
+    std::string update_tag, update_skip;
+    bool update_pending{}, update_by_hand{};
+    void CheckUpdate(bool by_hand);
+    void PollUpdate();
     std::vector<std::string> home_moved; // (the ids AskHomeMoved asked about)
     int sources_cursor{};
     bool SourceOn(int which) const { return which == 0 || (which == 1 ? use_usb : use_net); }

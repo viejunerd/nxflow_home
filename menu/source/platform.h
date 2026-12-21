@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -193,6 +194,10 @@ bool Download(const std::string& url, const std::string& to_file, std::string& e
 /// The same with lines of the request's own (each ending in \r\n: a key, say), and any answer of the site's kept, however
 /// short; never tried again plainly, so that what it says is never sent in the clear.
 bool Download(const std::string& url, const std::string& to_file, std::string& error, const std::string& headers);
+/// A program's download (the updater's): over a secure connection only, never plainly, sent on only to secure addresses;
+/// `progress`, when given, told the bytes so far and the whole (0 when the site doesn't say).
+bool DownloadSecure(const std::string& url, const std::string& to_file, const std::string& headers,
+                    const std::function<void(std::uint64_t, std::uint64_t)>& progress, std::string& error);
 
 /// Makes the machine's sockets ready (the console's are a service to open). False when there are none.
 bool StartNetwork();

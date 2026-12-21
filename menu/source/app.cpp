@@ -27,6 +27,7 @@
 #include "media.h"
 #include "platform.h"
 #include "transfer.h"
+#include "update.h"
 #include "lang.h" // (last: its _() is a macro)
 
 namespace Flow {
@@ -416,7 +417,7 @@ enum SourceRow { kSrcUsb, kSrcNet, kSrcFrom, kSrcUsbSpeed, kSrcPcSpeed, kSrcPcHo
 enum SettingRow { kSetFolder, kSetSource, kSetSources, kSetStart, kSetStart1, kSetLanguage, kSetWhole, kSetShelf, kSetCovers, kSetCases, kSetTheme, kSetDownload, kSetTransfer, kSetCap, kSetRescan, kSetDups, kSetFiles,
                   kSetRenderer, kSetFps, kSetEndless, kSetViews, kSetDump, kSetSounds, kSetMusic, kSetLabels, kSetProgress,
                   kSetOverlayKeys, kSetReturn, kSetLookEdit, kSetCoverForce, kSetCoverMatch, kSetCoverRegion, kSetCoverKind, kSetCoverQuality, kSetCoverBackgrounds, kSetSgdbKey,
-                  kSetHomeBadges, kSetMenuLanguage, kSetRowCount };
+                  kSetHomeBadges, kSetMenuLanguage, kSetUpdates, kSetRowCount };
 constexpr int kSetSourceRow = 100; // (a row of USB drive and PC: kSetSourceRow + its SourceRow)
 constexpr int kSetViewRow = 1000;  // (a row of Views: kSetViewRow + its row in ViewsRows)
 // The settings' categories, and where each row is
@@ -463,6 +464,7 @@ constexpr int kSetCatOf[kSetRowCount] = {
     kSetCatCovers,   // kSetSgdbKey
     kSetCatLibrary,  // kSetHomeBadges
     kSetCatLook,     // kSetMenuLanguage
+    kSetCatLibrary,  // kSetUpdates
 };
 
 // The buttons a combination that opens the game loader's overlay may have: the names menu.cfg's overlay_keys uses (and the
@@ -738,7 +740,60 @@ void App::Start() {
     }
     if (start_wanted.empty()) {
         AskHomeMoved();
+        if (updates) {
+            CheckUpdate(false); // (not when an icon's game is to start: that waits for nothing)
+        }
     }
+}
+
+void App::CheckUpdate(bool by_hand) {
+    // (only when the console is online already: nx2-flow doesn't connect it)
+    if (!Platform::HasNetwork()) {
+        if (by_hand) {
+            Notice(_("The console isn't connected to the internet: updates can't be looked for."), true);
+        }
+        return;
+    }
+    update_by_hand = by_hand;
+    MakeFolders(kCache);
+    Updater::Start(Platform::DownloadSecure, OnCard(std::string{kCache} + "/update.json"));
+    if (by_hand) {
+        Notice(_("Looking for a newer version..."));
+    }
+}
+
+void App::PollUpdate() {
+    std::string tag, error;
+    switch (Updater::Poll(tag, error)) {
+    case Updater::Found::Newer:
+        if (update_by_hand || tag != update_skip) {
+            update_tag = tag;
+            update_pending = true;
+        }
+        break;
+    case Updater::Found::Latest:
+        if (update_by_hand) {
+            Notice(Lang::Fill(_("This is the newest version ({version})."), {{"version", Updater::Version()}}));
+        }
+        break;
+    case Updater::Found::Failed:
+        if (update_by_hand) {
+            Notice(_("Updates can't be looked for: ") + error, true);
+        }
+        break;
+    case Updater::Found::Nothing:
+        break;
+    }
+    if (!update_pending || ask != Ask::None || !start_wanted.empty() || (mode != Mode::Shelf && !update_by_hand)) {
+        return;
+    }
+    update_pending = false;
+    PutQuestion(Ask::Update, Lang::Fill(_("NXFlow Home {version} is out"), {{"version", update_tag}}),
+                Lang::Fill(_("A newer version than this one ({version}). Its two programs, nx2-flow and its game loader (about 40 MB), are "
+                             "downloaded from GitHub and put in place of these, then nx2-flow opens again. Your games, settings, saves "
+                             "and HOME icons stay."),
+                           {{"version", Updater::Version()}}),
+                _("Update"), _("Later"));
 }
 
 void App::AskHomeMoved() {
@@ -748,6 +803,16 @@ void App::AskHomeMoved() {
     }
     const std::vector<HomeIcon::Moved> moved = HomeIcon::MovedGames();
     if (moved.empty()) {
+        // (icons made before the place drawn on them looked as it does now: offered once to be made again)
+        home_moved = HomeIcon::OldLook();
+        if (!home_moved.empty()) {
+            PutQuestion(Ask::HomeLook, _("A new look for the HOME icons"),
+                        Lang::Fill(_("The microSD card and USB drive drawn on the HOME icons are smaller now, and let the game's picture "
+                                     "show through. {count} of your icons have the old ones: reinstall their HOME shortcuts to give "
+                                     "them the new look? Their games and saves stay as they are."),
+                                   {{"count", std::to_string(home_moved.size())}}),
+                        _("Reinstall"), _("Later"));
+        }
         return;
     }
     home_moved.clear();
@@ -850,6 +915,8 @@ void App::LoadSettings() {
     sources_known = !Value(cfg, "usb").empty() || !Value(cfg, "network").empty();
     use_usb = Value(cfg, "usb") == "on" || source_usb;
     home_badges = Value(cfg, "home_badges") != "off";
+    updates = Value(cfg, "updates") != "off";
+    update_skip = Value(cfg, "update_skip");
     if (static bool told = false; !told) {
         told = true;
         Lang::SetSystem(Platform::Language());
@@ -912,6 +979,10 @@ void App::SaveSettings() {
         cfg["network"] = use_net ? "on" : "off";
     }
     cfg["whole"] = whole_romfs ? "on" : "off";
+    cfg["updates"] = updates ? "on" : "off";
+    if (!update_skip.empty()) {
+        cfg["update_skip"] = update_skip;
+    }
     if (Lang::Chosen() == Lang::Auto) {
         cfg.erase("menu_language");
     } else {
@@ -2472,6 +2543,7 @@ Request App::UpdateInner(const Input& in, float dt) {
         }
         return {};
     }
+    PollUpdate();
     // the pointer: shown while it is used, hidden after a while still or when the pad is used
     pointer_moved = in.pointer && (in.px != pointer_x || in.py != pointer_y || !pointer_on);
     if (in.pointer && (in.px != pointer_x || in.py != pointer_y || in.click || in.right_click || in.wheel)) {
@@ -4959,6 +5031,13 @@ Request App::UpdateAsk(const Input& in) {
         if (ask == Ask::Dump) {
             Extract::CardDone();
         }
+        if (ask == Ask::HomeLook) { // (not asked again, until a newer look)
+            HomeIcon::LookLater();
+        }
+        if (ask == Ask::Update) { // (not asked again about this version as nx2-flow opens: Settings can still look for it)
+            update_skip = update_tag;
+            settings_changed = true;
+        }
         if (ask == Ask::HomeMoved) { // (not asked again until they move once more)
             std::vector<HomeIcon::Moved> later;
             for (const std::string& id : home_moved) {
@@ -5263,7 +5342,11 @@ Request App::UpdateAsk(const Input& in) {
         UseLoaderSaves();
         break;
     case Ask::HomeMoved:
+    case Ask::HomeLook:
         return ReinstallMoved();
+    case Ask::Update:
+        settings_changed = true; // (written as nx2-flow ends, before the new one starts)
+        return {Request::Kind::Update, update_tag};
     case Ask::HostSure:
         if (game) {
             host_answered = game->id;
@@ -7428,6 +7511,12 @@ std::vector<App::Row> App::SettingsRows() {
                         _("The language of nx2-flow's own text: the console's (Spanish when the console is in Spanish, English "
                         "otherwise), English or Spanish. Games' names and the styles' own text stay as they are."),
                         true});
+        rows.push_back({_("Updates"), updates ? _("On") : _("Off"),
+                        Lang::Fill(_("Whether nx2-flow looks on GitHub for a newer NXFlow Home as it opens, when the console is online "
+                                     "already: it never connects by itself. A newer one is downloaded only if you say so. A: look now. "
+                                     "This one: {version}."),
+                                   {{"version", Updater::Version()}}),
+                        true});
     }
     // (pushed in SettingRow's order: each its id and its category; Games from and USB drive and PC give way to the rows of
     // the sources, in their own category)
@@ -7619,6 +7708,14 @@ void App::ChangeSetting(int row, int dir, bool press) {
     }
     case kSetHomeBadges:
         home_badges = !home_badges;
+        settings_changed = true;
+        return;
+    case kSetUpdates:
+        if (press) {
+            CheckUpdate(true);
+            return;
+        }
+        updates = !updates;
         settings_changed = true;
         return;
     case kSetSgdbKey:
@@ -13690,7 +13787,7 @@ void App::DrawSettings(Canvas& c) {
     c.FillRect(x, y + 80, w, 16, kColRail);
     c.FillRect(x, y + 96, w, 1, kColLine);
     font.Draw(c, x + 28, y + 50, _("Settings"), 28, kColText);
-    font.Draw(c, x + 28, y + 78, std::string{kName} + " " + kVersion, 16, kColTextDim);
+    font.Draw(c, x + 28, y + 78, std::string{"NXFlow Home "} + Updater::Version(), 16, kColTextDim);
     // (the corner: where the games listed are from; Y for the next turned on)
     const bool more = use_usb || use_net;
     const std::string from = source_pc ? "PC" : source_usb ? _("USB drive") : _("SD card");

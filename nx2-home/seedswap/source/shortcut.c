@@ -48,7 +48,10 @@ static int sc_place_file(const char *id, const char *ext) {
 bool shortcut_badges = true;
 
 // The corner: a rounded square of the place's colour, edged in white, with the place drawn in white. Drawn in a square of 100
-// units, each pixel from 16 samples. 1: the edge or the drawing; 2: the square's colour; 0: none.
+// units, each pixel from 16 samples. 1: the edge or the drawing; 2: the square's colour; 0: none. The colour lets the game's
+// picture show through (BADGE_ALPHA); the edge and the drawing are whole, to be seen on any picture.
+enum { BADGE_LOOK = 2 };  // (the look drawn: 1, 0.9.1-home.2's, a third of the icon and its colour whole; 2, smaller and see-through)
+#define BADGE_ALPHA 0.62f
 static bool in_box(float x, float y, float x0, float y0, float x1, float y1, float r) {
     if (x < x0 || x > x1 || y < y0 || y > y1) return false;
     float cx = x < x0 + r ? x0 + r : x > x1 - r ? x1 - r : x, cy = y < y0 + r ? y0 + r : y > y1 - r ? y1 - r : y;
@@ -120,7 +123,7 @@ bool shortcut_badge(uint8_t **jpeg, size_t *n, int place) {
         stbi_image_free(src);
         return false;
     }
-    enum { N = 256, B = 84, M = 12 };
+    enum { N = 256, B = 66, M = 10 };  // (the icon, the corner's square and its margin, in pixels)
     uint8_t *px = malloc(N * N * 3);
     if (!px) {
         stbi_image_free(src);
@@ -147,7 +150,8 @@ bool shortcut_badge(uint8_t **jpeg, size_t *n, int place) {
                 for (int sx = 0; sx < 4; sx++)
                     cov[badge_at(place, (x + (sx + 0.5f) / 4) * 100.0f / B, (y + (sy + 0.5f) / 4) * 100.0f / B)] += 1.0f / 16;
             uint8_t *p = px + ((size_t)(N - M - B + y) * N + (N - M - B + x)) * 3;
-            for (int ch = 0; ch < 3; ch++) p[ch] = (uint8_t)(p[ch] * cov[0] + 255 * cov[1] + colour[place][ch] * cov[2] + 0.5f);
+            for (int ch = 0; ch < 3; ch++)
+                p[ch] = (uint8_t)(p[ch] * cov[0] + 255 * cov[1] + (colour[place][ch] * BADGE_ALPHA + p[ch] * (1 - BADGE_ALPHA)) * cov[2] + 0.5f);
         }
     JpegOut o = {0};
     bool ok = stbi_write_jpg_to_func(jpeg_out, &o, N, N, 3, px, 92) && !o.failed && o.n;
@@ -465,7 +469,7 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
         snprintf(text, sizeof(text), "home=%s\n", hex);
         sc_path(s->id, ".ini", p, sizeof(p));
         if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
-        snprintf(text, sizeof(text), "%s\n", sc_places[badge]);
+        snprintf(text, sizeof(text), "%s\nlook=%d\n", sc_places[badge], BADGE_LOOK);  // (the look: nx2-flow offers to redo older ones)
         sc_path(s->id, ".badge", p, sizeof(p));
         if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
         sc_path(s->id, ".later", p, sizeof(p));

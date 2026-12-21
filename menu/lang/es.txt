@@ -394,6 +394,39 @@ es "Atrás"
 en "No sound: "
 es "Sin sonido: "
 
+en "The console isn't connected to the internet: updates can't be looked for."
+es "La consola no está conectada a internet: no se pueden buscar actualizaciones."
+
+en "Looking for a newer version..."
+es "Buscando una versión más nueva..."
+
+en "This is the newest version ({version})."
+es "Esta es la versión más nueva ({version})."
+
+en "Updates can't be looked for: "
+es "No se pueden buscar actualizaciones: "
+
+en "NXFlow Home {version} is out"
+es "Ya está NXFlow Home {version}"
+
+en "A newer version than this one ({version}). Its two programs, nx2-flow and its game loader (about 40 MB), are downloaded from GitHub and put in place of these, then nx2-flow opens again. Your games, settings, saves and HOME icons stay."
+es "Una versión más nueva que esta ({version}). Sus dos programas, nx2-flow y su cargador de juegos (unos 40 MB), se descargan de GitHub y sustituyen a estos; después nx2-flow se vuelve a abrir. Tus juegos, ajustes, partidas guardadas e iconos de HOME se quedan como están."
+
+en "Update"
+es "Actualizar"
+
+en "Later"
+es "Más tarde"
+
+en "A new look for the HOME icons"
+es "Nuevo aspecto de los iconos de HOME"
+
+en "The microSD card and USB drive drawn on the HOME icons are smaller now, and let the game's picture show through. {count} of your icons have the old ones: reinstall their HOME shortcuts to give them the new look? Their games and saves stay as they are."
+es "La tarjeta microSD y el disco USB que se dibujan en los iconos de HOME ahora son más pequeños y dejan ver la imagen del juego. {count} de tus iconos tienen los antiguos: ¿reinstalar sus accesos directos de HOME para darles el aspecto nuevo? Sus juegos y partidas guardadas no cambian."
+
+en "Reinstall"
+es "Reinstalar"
+
 en "{game} was moved to another place: from {from} to {to}. Its HOME shortcut will be reinstalled, so that its icon shows where it is now."
 es "{game} se ha movido de sitio: antes estaba en {from} y ahora en {to}. Su acceso directo del menú HOME se reinstalará para que su icono muestre dónde está ahora."
 
@@ -417,12 +450,6 @@ es "Un juego ha cambiado de sitio"
 
 en "Some games were moved"
 es "Algunos juegos han cambiado de sitio"
-
-en "Reinstall"
-es "Reinstalar"
-
-en "Later"
-es "Más tarde"
 
 en "HOME icons can't be installed: "
 es "No se pueden instalar iconos en HOME: "
@@ -2788,6 +2815,12 @@ es "Idioma del menú"
 en "The language of nx2-flow's own text: the console's (Spanish when the console is in Spanish, English otherwise), English or Spanish. Games' names and the styles' own text stay as they are."
 es "El idioma de los textos de nx2-flow: el de la consola (español si la consola está en español, inglés si no), inglés o español. Los nombres de los juegos y los textos propios de los estilos se quedan como están."
 
+en "Updates"
+es "Actualizaciones"
+
+en "Whether nx2-flow looks on GitHub for a newer NXFlow Home as it opens, when the console is online already: it never connects by itself. A newer one is downloaded only if you say so. A: look now. This one: {version}."
+es "Si nx2-flow busca en GitHub un NXFlow Home más nuevo al abrirse, cuando la consola ya está conectada a internet: nunca se conecta por sí mismo. Uno más nuevo solo se descarga si tú lo dices. A: buscar ahora. Esta: {version}."
+
 en "SteamGridDB API key"
 es "Clave de la API de SteamGridDB"
 
@@ -5008,6 +5041,9 @@ es "no se pudo escribir en la tarjeta SD"
 en "no network"
 es "sin red"
 
+en "not a secure address"
+es "no es una dirección segura"
+
 en "Restoring previous session..."
 es "Recuperando la sesión anterior..."
 
@@ -5064,6 +5100,18 @@ es "La GPU falló en el inicio anterior; elige GPU para volver a intentarlo"
 
 en "This homebrew loader cannot chain-load another NRO (envSetNextLoad unavailable)."
 es "Este cargador de homebrew no puede encadenar otro NRO (envSetNextLoad no disponible)."
+
+en "Updating to {version}"
+es "Actualizando a {version}"
+
+en "the list of the files"
+es "la lista de los archivos"
+
+en "The update couldn't be made: "
+es "No se ha podido actualizar: "
+
+en "Updated. Open nx2-flow again to use the new version."
+es "Actualizado. Vuelve a abrir nx2-flow para usar la versión nueva."
 
 en "This homebrew loader cannot chain-load the game loader (envSetNextLoad unavailable)."
 es "Este cargador de homebrew no puede encadenar el cargador de juegos (envSetNextLoad no disponible)."
@@ -5538,6 +5586,18 @@ es "Enviando"
 
 en "Checking"
 es "Comprobando"
+
+en "GitHub's answer has no version"
+es "la respuesta de GitHub no trae la versión"
+
+en "the release {tag} has no {file} of its own to update with"
+es "la versión {tag} no trae {file} por separado para actualizar"
+
+en "{file} came damaged (its SHA-256 isn't the release's)"
+es "{file} ha llegado dañado (su SHA-256 no es el de la versión publicada)"
+
+en "{file} can't be replaced"
+es "no se puede sustituir {file}"
 
 en "no USB drive answered"
 es "ningún disco USB respondió"

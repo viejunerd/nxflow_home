@@ -192,6 +192,21 @@ int main(int argc, char** argv) {
         Check(Flow::HomeIcon::MovedGames().size() == 1, "moved once more: asked again");
         Write(at + ".badge", Bytes{'p', 'c', '\n'});
         Check(Flow::HomeIcon::MovedGames().empty(), "put there again, where it is: not moved");
+        // the look of the place drawn: an icon of an older one (no "look=", or look=1) offered to be made again, once
+        const auto text = [](const std::string& s) { return Bytes(s.begin(), s.end()); };
+        Write(at + ".badge", text("pc\n"));
+        Check(Flow::HomeIcon::OldLook() == std::vector<std::string>{id}, "the old look, without its line: listed");
+        Write(at + ".badge", text("pc\nlook=1\n"));
+        Check(Flow::HomeIcon::OldLook().size() == 1 && Flow::HomeIcon::BadgeOf(id) == 2, "look=1: listed, its place still read");
+        Write(at + ".badge", text("pc\nlook=2\n"));
+        Check(Flow::HomeIcon::OldLook().empty() && Flow::HomeIcon::BadgeOf(id) == 2, "this look: not listed, its place still read");
+        Write(at + ".badge", text("none\n"));
+        Check(Flow::HomeIcon::OldLook().empty(), "no place drawn: no look to change");
+        Write(at + ".badge", text("usb\n"));
+        Flow::HomeIcon::LookLater();
+        Check(Flow::HomeIcon::OldLook().empty(), "Later: not asked again");
+        std::remove(Flow::OnCard(std::string{Flow::HomeIcon::kFolder} + "/look.later").c_str());
+        Check(Flow::HomeIcon::OldLook().size() == 1, "asked again without its Later");
         Write(at + ".badge", Bytes{'n', 'o', 'n', 'e', '\n'});
         Flow::HomeIcon::SetWhere(id, 1);
         Check(Flow::HomeIcon::BadgeOf(id) == 3 && Flow::HomeIcon::MovedGames().empty(), "no place drawn: never moved");

@@ -3,6 +3,8 @@
 // The menu on the console: a software framebuffer for its canvas, the pad for what was
 // pressed, and the homebrew loader's "start this next" to hand over to the game loader.
 
+#include <strings.h>
+#include <thread>
 #include <cstdio>
 #include <algorithm>
 #include <cstring>
@@ -25,6 +27,7 @@
 #include "covers.h"
 #include "nup.h"
 #include "platform.h"
+#include "update.h"
 #include "homeicon.h"
 #include "standin.h"
 #include "transfer.h"
@@ -197,6 +200,11 @@ bool Open(Line& line, const std::string& host, bool tls, std::string& error) {
     return true;
 }
 
+/// While a program is downloaded (DownloadSecure): told the bytes so far, and the whole when the site says it. Only in the
+/// thread that set it: the covers' downloads go on beside the update's, and only the update's draws its progress.
+const std::function<void(std::uint64_t, std::uint64_t)>* g_got;
+std::thread::id g_got_by;
+
 /// One GET. 1: the body is in the file; 0: the site says no (404 and the like); -1: an error.
 /// `moved` is where the site sends us instead, when it does.
 int Get(const std::string& url, const std::string& to_file, std::string& moved, std::string& error, const std::string& headers = {}) {
@@ -222,6 +230,7 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
     std::string head;
     std::FILE* out = nullptr;
     std::size_t body = 0;
+    std::uint64_t whole = 0; // (Content-Length, when said)
     int status = 0, result = -1;
     char block[0x4000];
     for (;;) {
@@ -263,6 +272,11 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
                 }
                 break;
             }
+            for (std::size_t at = 0; (at = head.find("\r\n", at)) != std::string::npos && at < end; at += 2) {
+                if (strncasecmp(head.c_str() + at + 2, "Content-Length:", 15) == 0) {
+                    whole = std::strtoull(head.c_str() + at + 17, nullptr, 10);
+                }
+            }
             out = std::fopen((to_file + ".part").c_str(), "wb");
             if (!out) {
                 error = _("could not write to SD card");
@@ -274,14 +288,25 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
             continue;
         }
         if (out) {
-            std::fwrite(data, 1, size, out);
+            if (std::fwrite(data, 1, size, out) != size) {
+                error = _("could not write to SD card");
+                result = -1;
+                break;
+            }
             body += size;
+            if (g_got && g_got_by == std::this_thread::get_id() && *g_got) {
+                (*g_got)(body, whole);
+            }
         }
     }
     line.Close();
     if (out) {
         std::fclose(out);
         // (a picture is thousands of bytes: less is a page that says there is none; an answer to a question can be short)
+        if (result == 1 && whole && body != whole) { // (cut short: the connection closed before the end)
+            error = _("connection closed unexpectedly");
+            result = -1;
+        }
         if (result == 1 && (body > 2000 || (!headers.empty() && body > 0))) {
             std::remove(to_file.c_str());
             std::rename((to_file + ".part").c_str(), to_file.c_str());
@@ -373,6 +398,40 @@ bool Download(const std::string& url, const std::string& to_file, std::string& e
             return false;
         }
         at = moved;
+    }
+    return false;
+}
+
+bool DownloadSecure(const std::string& url, const std::string& to_file, const std::string& headers,
+                    const std::function<void(std::uint64_t, std::uint64_t)>& progress, std::string& error) {
+    if (!Sockets()) {
+        error = _("no network");
+        return false;
+    }
+    std::string at = url;
+    for (int hop = 0; hop < 6 && at.rfind("https://", 0) == 0; ++hop) {
+        std::string moved;
+        if (progress) { // (only the update's own, on the main thread: a question asked in the background has none)
+            g_got_by = std::this_thread::get_id();
+            g_got = &progress;
+        }
+        const int result = Get(at, to_file, moved, error, headers.empty() ? std::string{"Accept: */*\r\n"} : headers);
+        if (progress) {
+            g_got = nullptr;
+        }
+        if (result == 1) {
+            return true;
+        }
+        if (moved.empty()) {
+            if (error.empty()) {
+                error = _("not found");
+            }
+            return false;
+        }
+        at = moved; // (GitHub sends a release's file on to where it is kept: followed only while it stays secure)
+    }
+    if (error.empty()) {
+        error = _("not a secure address");
     }
     return false;
 }
@@ -1155,6 +1214,43 @@ int main(int argc, char** argv) {
             }
             break;
         }
+        if (request.kind == Flow::Request::Kind::Update) {
+            // NXFlow Home's two programs from the release (update.h), a screen of how far each is, then the new menu started in
+            // this one's place. Anything wrong: said, and this one goes on as it was.
+            const std::string self = Flow::OnCard(Flow::kMenuNro);
+            const std::string folder = self.substr(0, self.rfind('/'));
+            const u64 began = armTicksToNs(armGetSystemTick()) / 1000000;
+            u64 drawn = 0;
+            const auto show = [&](const std::string& file, std::uint64_t got, std::uint64_t whole) {
+                const u64 now = armTicksToNs(armGetSystemTick()) / 1000000;
+                if (now - drawn < 33 && got != whole) {
+                    return;
+                }
+                drawn = now;
+                appletMainLoop();
+                char amount[64];
+                if (whole) {
+                    std::snprintf(amount, sizeof amount, "%.1f / %.1f MB", got / 1048576.0, whole / 1048576.0);
+                } else {
+                    std::snprintf(amount, sizeof amount, "%.1f MB", got / 1048576.0);
+                }
+                BeginFrame(*canvas);
+                app->DrawProgress(*canvas, Lang::Fill(_("Updating to {version}"), {{"version", request.nup}}), file + ": " + amount,
+                                  0, static_cast<float>(now - began) / 1000.0f);
+                Present(fb, *canvas);
+            };
+            show(_("the list of the files"), 0, 0);
+            std::string error;
+            if (!Flow::Updater::Install(request.nup, folder, Platform::DownloadSecure, show, error)) {
+                Say(fb, *canvas, pad, _("The update couldn't be made: ") + error + ".");
+                continue;
+            }
+            const std::string args = "\"" + self + "\"";
+            if (!envHasNextLoad() || R_FAILED(envSetNextLoad(self.c_str(), args.c_str()))) {
+                Say(fb, *canvas, pad, _("Updated. Open nx2-flow again to use the new version."));
+            }
+            break;
+        }
         if (request.kind == Flow::Request::Kind::Launch) {
             // The game loader, started next by the homebrew loader with the container to run,
             // this menu to come back to and, when the game's settings have one, the room the
@@ -1200,6 +1296,7 @@ int main(int argc, char** argv) {
     // what is left open here stays taken. usb:hs gives one session only: the game loader couldn't open the drive (2026-12-14).
     Platform::UsbClose();
     Platform::PcClose();
+    Flow::Updater::Stop(); // (the question to GitHub, if it is still on its way)
     Covers::Stop(); // (its thread waited for: one still running when this program ends would run into its code taken away)
     Platform::StopNetwork();
     mouse.Stop();

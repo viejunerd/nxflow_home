@@ -56,6 +56,14 @@ std::vector<Moved> MovedGames();
 /// Not asked again about these, until their games move once more.
 void Later(const std::vector<Moved>& moved);
 
+/// The look of the place drawn on the icons now (nx2-home's BADGE_LOOK): 2, smaller and see-through, since 0.9.1-home.5.
+inline constexpr int kBadgeLook = 2;
+/// The icons on HOME with a place drawn in an older look (their .badge says no "look=", or an older one): their ids. None once
+/// LookLater was said for this look.
+std::vector<std::string> OldLook();
+/// Not asked again about the icons' older look, until there is a newer one.
+void LookLater();
+
 /// The program that puts them on the HOME menu, written on the card when it isn't there or is another build's.
 inline constexpr const char* kInstaller = "/nx2-flow/nx2-home.nro";
 bool WriteInstaller(std::string& why);

@@ -62,6 +62,11 @@ bool Download(const std::string&, const std::string&, std::string&, const std::s
 bool Download(const std::string&, const std::string&, std::string&) {
     return false;
 }
+bool DownloadSecure(const std::string&, const std::string&, const std::string&, const std::function<void(std::uint64_t, std::uint64_t)>&,
+                    std::string& error) {
+    error = "no network in the preview";
+    return false;
+}
 bool StartNetwork() {
     return true;
 }
@@ -1181,7 +1186,7 @@ int HomeIcons(const std::string& card, const std::string& out) {
         const std::vector<std::uint8_t> nro = Flow::HomeIcon::Make(base, g, {}, why);
         write(dir + m + ".nro", std::string(nro.begin(), nro.end()));
         write(dir + m + ".ini", "home=0400f12345678000\n");
-        write(dir + m + ".badge", "usb\n");
+        write(dir + m + ".badge", "usb\nlook=2\n");
         write(dir + m + ".from", "sd\n");
         const std::string was = [&] {
             std::string t;
@@ -1222,7 +1227,7 @@ int HomeIcons(const std::string& card, const std::string& out) {
         }
         write(dir + "0400f00000011000.nro", std::string(nro.begin(), nro.end()));
         write(dir + "0400f00000011000.ini", "home=0400f12345679000\n");
-        write(dir + "0400f00000011000.badge", "sd\n");
+        write(dir + "0400f00000011000.badge", "sd\nlook=2\n");
         write(dir + "0400f00000011000.from", "usb\n");
         {
             Run run;
@@ -1236,6 +1241,26 @@ int HomeIcons(const std::string& card, const std::string& out) {
             open(run);
             check(!run.app.Asking(), "no place on the icons: not asked");
         }
+        // icons with the place drawn in the older look (0.9.1-home.2 to .4's): offered once to be made again
+        write(cfg, "source=sd\nusb=on\nstart=loader\nstart_switch=loader\n");
+        write(dir + m + ".badge", "usb\n");
+        write(dir + m + ".from", "usb\n");
+        write(dir + "0400f00000011000.badge", "sd\n");
+        write(dir + "0400f00000011000.from", "sd\n");
+        {
+            Run run;
+            open(run);
+            check(run.app.Asking(), "the older look: asked");
+            run.Shot("homeicon-9-new-look");
+            run.Press(Key('b'), 30);
+            check(!run.app.Asking() && std::filesystem::exists(dir + "look.later"), "the older look, Later: put off");
+        }
+        {
+            Run run;
+            open(run);
+            check(!run.app.Asking(), "the older look put off: not asked the next time");
+        }
+        std::filesystem::remove(dir + "look.later", ec);
         write(cfg, was);
         for (const std::string& id : {m, std::string{"0400f00000011000"}}) {
             for (const char* ext : {".nro", ".ini", ".badge", ".from", ".later"}) {

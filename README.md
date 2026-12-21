@@ -14,7 +14,8 @@ here, and [its own README](docs/nx2-flow.md) explains it.
 **Fully working:** making the icon, the HOME menu and starting the game from it,
 the place on the icons, the menu in Spanish and the games in the console's
 language, on a Switch 2 with firmware 23.0.1 and kaiHEN. It is new and has been
-tried on few consoles.
+tried on few consoles; the smaller place on the icons and the updates
+(`0.9.1-home.5`) not on a console yet.
 
 > [!CAUTION]
 > **Use it at your own risk.** An icon is a title that isn't Nintendo's,
@@ -61,7 +62,7 @@ What is not in nx2-flow:
   game is and reads it by itself, whatever the shelf is showing; it waits for a
   drive that is slow to start, and finds a game you moved to the card, or back.
 - **Where the game is, on its icon**: a microSD card, a USB drive or a PC in
-  its corner. Moved a game? nx2-flow says so the next time it opens, and
+  its corner, small and see-through, so that the game's picture shows. Moved a game? nx2-flow says so the next time it opens, and
   reinstalls its HOME shortcut so that the icon shows where it is now. It can be
   turned off in *Settings → Library → Place on HOME icons*.
 - **In English or Spanish**: the whole menu and the icons' installer. It
@@ -72,6 +73,12 @@ What is not in nx2-flow:
   | | |
   | --- | --- |
   | ![Settings, in Spanish](docs/screenshots/spanish-settings.jpg) | ![The HOME icons, in Spanish](docs/screenshots/spanish-icons.jpg) |
+- **Updates from nx2-flow itself**: when the console is already online, it
+  says as it opens that there is a newer NXFlow Home and, if you say so,
+  downloads its two programs (`nx2-flow.nro` and `nx2-game.nro`, about 40 MB)
+  from the release, checks them against its `SHA256SUMS.txt` and puts them in
+  place. It never connects the console by itself; *Settings → Library →
+  Updates* turns it off, and **A** there looks at once.
 - **Games in the console's language**, also from their HOME icon (before, a
   game opened from its icon was told English). If a game doesn't have it, the
   nearest one it has, or English. Another language for every game in
@@ -100,6 +107,9 @@ What is not in nx2-flow:
    stay as they are.
 2. Start kaiHEN, hold **R** while you open a Switch 2 game, and open
    **nx2-flow** in the homebrew menu.
+
+From `0.9.1-home.5` on, the next versions can be installed from nx2-flow itself
+(*Updates*, above): the zip is needed once.
 
 ## Put a game on HOME
 

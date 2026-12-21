@@ -30,9 +30,9 @@ endif
 
 TARGET   := nx2-flow
 TITLE    := nx2-flow
-VERSION  := 0.9.1-home.4
+VERSION  := 0.9.1-home.5
 OUT      := out
-SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr
+SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr update
 # The rules for a NUP file kept in parts are the game loader's own header: one place for both.
 PARTS    := ../loader/runtime
 HEADERS  := $(wildcard source/*.h) $(PARTS)/nupparts.h $(PARTS)/nup_title.h $(PARTS)/lz4b.h $(PARTS)/nup_toc.h
@@ -214,7 +214,7 @@ $(OUT)/$(TARGET).nacp: Makefile | $(OUT)
 $(OUT)/$(TARGET).nro: $(OUT)/$(TARGET).elf $(OUT)/$(TARGET).nacp icon.jpg
 	$(TOOLS)/elf2nro $< $@ --nacp=$(OUT)/$(TARGET).nacp --icon=icon.jpg
 
-PREVIEW_SOURCES := preview/main.cpp source/app.cpp source/covers.cpp source/diagnostics.cpp source/images.cpp source/library.cpp source/nup.cpp source/nup_health.cpp source/style.cpp source/sound.cpp source/parts.cpp source/media.cpp source/plugins.cpp source/standin.cpp source/homeicon.cpp source/banner.cpp source/ctr.cpp
+PREVIEW_SOURCES := preview/main.cpp source/app.cpp source/covers.cpp source/diagnostics.cpp source/images.cpp source/library.cpp source/nup.cpp source/nup_health.cpp source/style.cpp source/sound.cpp source/parts.cpp source/media.cpp source/plugins.cpp source/standin.cpp source/homeicon.cpp source/banner.cpp source/ctr.cpp source/update.cpp
 HOSTCC   ?= gcc
 PREVIEW_QJS := $(foreach q,$(QJS_C),$(OUT)/preview/qjs/$(q).o)
 # (the zstd that reads RVZ files, for a disc's banner: its decompression only)
@@ -314,6 +314,14 @@ hometest:
 	mkdir -p $(OUT)/preview
 	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Wextra -Isource -I$(PARTS) preview/homeicon_test.cpp source/homeicon.cpp source/library.cpp source/nup.cpp source/images.cpp -o $(OUT)/preview/homeicon_test$(EXE)
 	$(OUT)/preview/homeicon_test$(EXE) $(HOMEICON)
+
+# Host unit tests for the updater (source/update.cpp): versions, GitHub's answer, SHA-256, and a release put in place from a
+# pretend one, whole, damaged and cut short.
+updatetest:
+	rm -rf $(OUT)/preview/update
+	mkdir -p $(OUT)/preview/update
+	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Wextra -pthread -Isource -DNX2FLOW_VERSION=\"0.9.1-home.5\" preview/update_test.cpp source/update.cpp -o $(OUT)/preview/update_test$(EXE)
+	$(OUT)/preview/update_test$(EXE) $(OUT)/preview/update
 
 # Plugins (source/plugins.cpp) on a pretend card: their files, their games' disc images in each form, their arguments.
 # A disc image's banner icon, on the computer: `make bannertest DISC_DIR=<folder> DISC=<file>` writes out/preview/banner.pam

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include "lang.h" // (last: its _() is a macro)
 
@@ -313,6 +314,41 @@ void Later(const std::vector<Moved>& moved) {
             std::fprintf(f, "%s\n", kPlaces[m.to]);
             std::fclose(f);
         }
+    }
+}
+
+std::vector<std::string> OldLook() {
+    std::vector<std::string> out;
+    if (ReadLine(std::string{kFolder} + "/look.later") == "look=" + std::to_string(kBadgeLook)) {
+        return out;
+    }
+    std::vector<std::string> files;
+    ListFolders(kFolder, &files);
+    std::sort(files.begin(), files.end());
+    for (const std::string& file : files) {
+        const std::string id = file.size() == 22 && file.compare(16, 6, ".badge") == 0 ? file.substr(0, 16) : std::string{};
+        const int place = BadgeOf(id);
+        if (place < 0 || place > 2 || !Exists(std::string{kFolder} + "/" + id + ".ini")) {
+            continue; // (no place drawn on it, or not on HOME)
+        }
+        char text[64] = {0};
+        if (std::FILE* f = std::fopen(OnCard(std::string{kFolder} + "/" + id + ".badge").c_str(), "rb")) {
+            text[std::fread(text, 1, sizeof text - 1, f)] = '\0';
+            std::fclose(f);
+        }
+        const char* look = std::strstr(text, "\nlook=");
+        if (!look || std::atoi(look + 6) < kBadgeLook) {
+            out.push_back(id);
+        }
+    }
+    return out;
+}
+
+void LookLater() {
+    MakeFolders(kFolder);
+    if (std::FILE* f = std::fopen(OnCard(std::string{kFolder} + "/look.later").c_str(), "wb")) {
+        std::fprintf(f, "look=%d\n", kBadgeLook);
+        std::fclose(f);
     }
 }
 
