@@ -353,7 +353,7 @@ struct GameLanguage {
 };
 constexpr GameLanguage kGameLanguages[] = {
     {"", N_("Default")},      // (a game's own row only: it follows Settings)
-    {"system", N_("System")}, // (the host game's own answer)
+    {"system", N_("Console's")}, // (the console's language, as far as the game has it: the game loader's own choice)
     {"ja", N_("Japanese")},
     {"en-US", N_("English (US)")},
     {"en-GB", N_("English (UK)")},
@@ -5711,8 +5711,8 @@ std::vector<App::Row> App::SheetRows() {
         const std::string lang = Value(game_cfg, "language");
         add(kCatStart, kSheetLanguage,
             {_("Game language"), lang.empty() ? _("Default (") + GameLanguageName(game_language) + ")" : GameLanguageName(lang),
-             _("The language this game is told the console has. Default: the one in Settings. System: what the game nx2-flow is open over "
-             "answers. The game must have the language."),
+             _("The language this game is told to use. Default: the one in Settings. Console's: the console's language if the game has "
+             "it, otherwise the nearest one it has, or English. The game must have the language chosen."),
              true});
         // (the game loader's overlay: on by default for a Switch game, off for a Switch 2 game's)
         const bool s1 = !IsSwitch2(*game) || Exists(folder + "/compat");
@@ -7294,8 +7294,9 @@ std::vector<App::Row> App::SettingsRows() {
                     true});
 #endif
     rows.push_back({_("Game language"), GameLanguageName(game_language),
-                    _("The language games are told the console has, with the game loader, unless a game's own options say another. System: what "
-                    "the game nx2-flow is open over answers. The game must have the language."),
+                    _("The language games are told to use, with the game loader, unless a game's own options say another. Console's: the "
+                    "console's language if the game has it, otherwise the nearest one it has, or English. Also for games opened from their "
+                    "HOME icon."),
                     true});
     rows.push_back({_("Whole RomFS"), whole_romfs ? _("On") : _("Off"), _(kWholeHelp), true});
     rows.push_back({_("Style"), styles.empty() ? std::string{"-"} : CurStyle().name,

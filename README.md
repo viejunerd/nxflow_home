@@ -12,8 +12,9 @@ It is [nx2-flow](https://github.com/Olmectron/nx2-flow) 0.9.1, by
 here, and [its own README](docs/nx2-flow.md) explains it.
 
 **Fully working:** making the icon, the HOME menu and starting the game from it,
-the place on the icons and the menu in Spanish, on a Switch 2 with firmware
-23.0.1 and kaiHEN. It is new and has been tried on one console only.
+the place on the icons, the menu in Spanish and the games in the console's
+language, on a Switch 2 with firmware 23.0.1 and kaiHEN. It is new and has been
+tried on few consoles.
 
 > [!CAUTION]
 > **Use it at your own risk.** An icon is a title that isn't Nintendo's,
@@ -71,6 +72,10 @@ What is not in nx2-flow:
   | | |
   | --- | --- |
   | ![Settings, in Spanish](docs/screenshots/spanish-settings.jpg) | ![The HOME icons, in Spanish](docs/screenshots/spanish-icons.jpg) |
+- **Games in the console's language**, also from their HOME icon (before, a
+  game opened from its icon was told English). If a game doesn't have it, the
+  nearest one it has, or English. Another language for every game in
+  *Settings → Starting games → Game language*, or for one game in its options.
 - **Straight into the game**: the icon opens nx2-flow, which starts the game
   with the options, mods and saves it has there. Change them, or the file, and
   the icon still works.
@@ -151,7 +156,7 @@ until it is translated. `make_lang.py --check` lists what is missing.
 | `menu/` | nx2-flow, with the HOME icons | GPL-2.0-or-later |
 | `menu/homeput/` | the installer, built, and [how it is made](menu/homeput/README.md) | GPL-2.0-only |
 | `nx2-home/` | its source: SeedSwap 1.11.0 with the icons added | GPL-2.0-only |
-| `loader/` | nx2-flow's game loader, unchanged | MIT |
+| `loader/` | nx2-flow's game loader, which now tells games the console's language | MIT |
 
 Parts by others inside them keep their own licenses, next to their code.
 

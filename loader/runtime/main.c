@@ -285,6 +285,10 @@ int main(int argc, char **argv) {
         if (!strncmp(argv[k], "by=", 3)) by = argv[k] + 3;
         if (!strncmp(argv[k], "pc=", 3)) pc = argv[k] + 3;
         if (!strncmp(argv[k], "home=", 5)) home = argv[k] + 5;
+        if (!strncmp(argv[k], "console_language=", 17)) {  // (the console's language, as the menu read it: what a game is told)
+            const char *code = argv[k] + 17;
+            if (strlen(code) < sizeof nx2_console_language) strcpy(nx2_console_language, code);  // (longer: not a code)
+        }
         if (!strncmp(argv[k], "usb_urb=", 8)) usb_urb = (u32)strtoul(argv[k] + 8, NULL, 0);
         if (!strncmp(argv[k], "usb_urbs=", 9)) usb_urbs = (u32)strtoul(argv[k] + 9, NULL, 0);
     }

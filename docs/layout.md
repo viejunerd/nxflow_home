@@ -227,6 +227,8 @@ argv[1]   the NUP file, as a path of the card: sdmc:/nx2-flow/games/Some Game.nu
 argv[2..] menu=sdmc:/switch/nx2-flow/nx2-flow.nro      (optional: what to start again when the game is closed)
           room=<MB>                                    (optional: game.cfg's "room", which the loader must know before it can read files)
           by=<menu name and version>                   (optional: for the log)
+          console_language=<code>                      (optional: the console's language, es-419 and so on: what the game is
+                                                        told when game.cfg and menu.cfg choose none, or the nearest the game has)
 ```
 
 `argv[1]` may also be an NSP or an XCI of a Switch game (`.nsp`, `.xci`, whole or in parts), or an unpacked folder (`exefs/` and

@@ -33,7 +33,12 @@ typedef int32_t s32;
 #define NX2_NAME nx2_game_id
 extern char nx2_game_id[17];               // the title id, 16 hex digits
 extern char nx2_game_display_version[16];  // display version from the NUP file's metadata/NACP (empty if absent)
-extern char nx2_game_language[8];          // game.cfg's language=<console language code> (empty: the host's own answer stands)
+extern char nx2_game_language[8];          // the language code the game is told (game.cfg, menu.cfg or the console's; empty: the host's answer)
+extern char nx2_console_language[8];       // the console's language code, as the menu read it ("console_language=" argument; empty: not said)
+// The answer to a game that asks its language: the console's (a code such as "es-419"), if the game's control data lists it, else
+// the nearest it lists (es and es-419, en-US and en-GB, ...), else English, else its first. NULL: no answer of ours (no code given,
+// or one not known). languages: the control data's SupportedLanguageFlag (bit 0 American English ... bit 17 Thai); 0: not known.
+const char *nx2_language_for(const char *console, u32 languages);
 int nx2_nup_meta_display_version(const u8 *block, u32 block_size, char out[16]);
 extern u64 nx2_game_title_id;          // the title id, as a 64-bit integer
 extern char nx2_game_update_label[16];  // "update 2": the newest package's number, as nx2-relink's tools name a version (hook.c)

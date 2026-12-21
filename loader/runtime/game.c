@@ -42,7 +42,30 @@ s64 nx2_zbic_to_zstd(const u8 *data, u64 size, u8 *out, u64 room);  // zbic.c
 #define MODULES 16
 char nx2_game_id[17] = "unknown";
 char nx2_game_display_version[16];
-char nx2_game_language[8];  // game.cfg's "language": a console language code (it, es-419...) the game is told to use; empty: not set
+char nx2_game_language[8];     // the language code the game is told to use (game.cfg's, menu.cfg's or the console's); empty: not set
+char nx2_console_language[8];  // the console's, from the menu ("console_language=" argument)
+static u32 game_languages;  // (the newest package's control.nacp: SupportedLanguageFlag; 0: not found)
+
+// The languages of control.nacp's SupportedLanguageFlag, by bit; and each one's nearest (the other Spanish, English, French,
+// Portuguese or Chinese); and the codes a console may say that aren't these, with their bit.
+static const char *const language_bits[18] = {"en-US", "en-GB", "ja", "fr", "de", "es-419", "es", "it", "nl",
+                                              "fr-CA", "pt", "ru", "ko", "zh-Hant", "zh-Hans", "pt-BR", "pl", "th"};
+static const signed char language_near[18] = {1, 0, -1, 9, -1, 6, 5, -1, -1, 3, 15, -1, -1, 14, 13, 10, -1, -1};
+const char *nx2_language_for(const char *console, u32 languages) {
+    int bit = -1;
+    for (int k = 0; k < 18; k++)
+        if (!strcmp(console, language_bits[k])) bit = k;
+    if (!strcmp(console, "zh-CN")) bit = 14;
+    if (!strcmp(console, "zh-TW")) bit = 13;
+    if (bit < 0) return NULL;
+    if (!languages || languages >> bit & 1) return console;  // (as the console says it: zh-CN stays zh-CN)
+    if (language_near[bit] >= 0 && languages >> language_near[bit] & 1) return language_bits[(int)language_near[bit]];
+    if (languages & 1) return "en-US";
+    if (languages & 2) return "en-GB";
+    for (int k = 0; k < 18; k++)
+        if (languages >> k & 1) return language_bits[k];
+    return console;  // (only bits past Thai: the console's, as it is)
+}
 int nx2_log_behind;         // game.cfg's logwait=off: the game's threads don't wait for their lines to be on the card
 u64 nx2_game_title_id;
 char nx2_mods_code[NX2_MODS_MAX][FS_MAX_PATH];
@@ -1695,6 +1718,20 @@ int nx2_nup_meta_save_sizes(const u8 *meta, u64 meta_size, int first_fact, s64 *
     return 0;
 }
 
+// control.nacp's SupportedLanguageFlag (at 0x302C), 0 when the metadata has no control data.
+static u32 nup_meta_languages(const u8 *meta, u64 meta_size, int first_fact) {
+    if (first_fact < 0 || first_fact >= 0xFFFF) return 0;
+    const u16 nacp_kind = (u16)(first_fact + 1);
+    for (u64 at = 0; at + 8 <= meta_size;) {
+        const u16 kind = (u16)((u16)meta[at] | (u16)meta[at + 1] << 8);
+        const u32 size = r32(meta + at + 4);
+        if ((u64)size > meta_size - (at + 8)) break;
+        if (kind == nacp_kind && size >= 0x3030) return r32(meta + at + 8 + 0x302C);
+        at += 8 + (u64)size;
+    }
+    return 0;
+}
+
 int nx2_nup_meta_startup_user_account(const u8 *meta, u64 meta_size, int first_fact, int *out_mode) {
     if (first_fact < 0 || first_fact >= 0xFFFF) return 0;
     const u16 nacp_kind = (u16)(first_fact + 1);
@@ -1926,6 +1963,7 @@ int nx2_game_open(const char *path) {
     {  // user account save data size & StartupUserAccount from the newest package's control.nacp TLV
         nx2_game_save_data_size = 0, nx2_game_save_journal_size = 0;
         nx2_game_startup_user_account = -1;
+        game_languages = 0;
         int first_fact = -1, checked_newest = 0;
         for (u32 k = count; k-- > 0 && first_fact < 0;) {
             const Package p = nup_package(layers[k]);
@@ -1934,6 +1972,7 @@ int nx2_game_open(const char *path) {
             if (!block) continue;
             if (!nup_read(p.meta_at, block, p.meta_size)) {
                 first_fact = nx2_nup_meta_first_fact(block, p.meta_size);
+                if (first_fact >= 0 && !game_languages) game_languages = nup_meta_languages(block, p.meta_size, first_fact);
                 if (first_fact >= 0 && k == count - 1) {
                     checked_newest = 1;
                     nx2_nup_meta_save_sizes(block, p.meta_size, first_fact, &nx2_game_save_data_size, &nx2_game_save_journal_size);
@@ -2213,11 +2252,14 @@ int nx2_game_open(const char *path) {
         }
     }
     // The language the game is told to use when it asks (IApplicationFunctions::GetDesiredLanguage, svc.c): a console language
-    // code such as it, es, es-419, zh-Hans. game.cfg's "language" first (system: no word of ours, the host's own answer stands),
-    // and when the game's has none, menu.cfg's, the menu's Settings row Game language. Neither: the host's own answer stands.
+    // code such as it, es, es-419, zh-Hans. game.cfg's "language" first, and when the game's has none, menu.cfg's, the menu's
+    // Settings row Game language. Neither, or "system": the console's language, as the menu said it, if the game has it, else
+    // the nearest it has (nx2_language_for). Not the host's own answer: that is the console's language as far as the HOST has
+    // it, and a HOME icon's control data lists English only, so a game started from its icon was told English (2026-12-21).
+    // No language from the menu (an older one): the host's answer stands.
     {
         static const char *const codes[] = {"ja", "en-US", "fr", "de", "it", "es", "zh-CN", "ko", "nl", "pt", "ru", "zh-TW",
-                                            "en-GB", "fr-CA", "es-419", "zh-Hans", "zh-Hant", "pt-BR"};
+                                            "en-GB", "fr-CA", "es-419", "zh-Hans", "zh-Hant", "pt-BR", "pl", "th"};
         char lang[16];
         const char *from = "game.cfg";
         setting("language", lang, sizeof lang);
@@ -2234,7 +2276,15 @@ int nx2_game_open(const char *path) {
                 strcpy(nx2_game_language, lang);
                 nx2_log("[game] %s: the game is told to use the language \"%s\"\n", from, nx2_game_language);
             } else {
-                nx2_log("[game] %s says language=%s, which is not a console language code (ja en-US en-GB fr fr-CA de it es es-419 nl pt pt-BR ru ko zh-Hans zh-Hant zh-CN zh-TW): left alone\n", from, lang);
+                nx2_log("[game] %s says language=%s, which is not a console language code (ja en-US en-GB fr fr-CA de it es es-419 nl pt pt-BR ru ko zh-Hans zh-Hant zh-CN zh-TW pl th): left alone\n", from, lang);
+            }
+        } else if (nx2_console_language[0]) {
+            const char *to = nx2_language_for(nx2_console_language, game_languages);
+            if (to) {
+                strcpy(nx2_game_language, to);
+                nx2_log("[game] the console's language is \"%s\", the game's languages %x: it is told \"%s\"\n", nx2_console_language, (u64)game_languages, nx2_game_language);
+            } else {
+                nx2_log("[game] the console's language \"%s\" is not one known here: the host's own answer stands\n", nx2_console_language);
             }
         }
     }

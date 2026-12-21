@@ -1170,6 +1170,11 @@ int main(int argc, char** argv) {
             if (!request.room.empty()) {
                 args += " \"room=" + request.room + "\"";
             }
+            // (the console's language: what a game is told when nothing else is chosen, as far as it has it. Not the host's word:
+            // a HOME icon's title lists English only, and a game started from it was told English)
+            if (const std::string code = Platform::Language(); !code.empty() && code.find('"') == std::string::npos) {
+                args += " \"console_language=" + code + "\"";
+            }
             if (!envHasNextLoad() || R_FAILED(envSetNextLoad(loader.c_str(), args.c_str()))) {
                 Say(fb, *canvas, pad, _("This homebrew loader cannot chain-load the game loader (envSetNextLoad unavailable)."));
                 continue;

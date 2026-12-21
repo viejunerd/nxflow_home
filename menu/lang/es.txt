@@ -280,9 +280,6 @@ es "Amplía los datos guardados del título donante para todos los usuarios de l
 en "This game is 32-bit, and the donor title's architecture could not be verified. Over a 64-bit donor, the game will close on launch (nothing is damaged) and keep its save swap active until you reopen nx2-flow. If the screen stays black, open the host title plainly (press A), close it, then reopen it holding R."
 es "Este juego es de 32 bits, y no se ha podido comprobar la arquitectura del título donante. Sobre un donante de 64 bits, el juego se cerrará al iniciarse (no se daña nada) y mantendrá activo el cambio de partidas hasta que vuelvas a abrir nx2-flow. Si la pantalla se queda en negro, abre el título anfitrión normalmente (pulsa A), ciérralo y vuelve a abrirlo manteniendo R."
 
-en "System"
-es "Sistema"
-
 en "Japanese"
 es "Japonés"
 
@@ -1900,8 +1897,8 @@ es "Mantén + y - dos segundos en el juego (o los botones de Ajustes > Botones d
 en "Game language"
 es "Idioma del juego"
 
-en "The language this game is told the console has. Default: the one in Settings. System: what the game nx2-flow is open over answers. The game must have the language."
-es "El idioma que se le dice a este juego que tiene la consola. Predeterminado: el de Ajustes. Sistema: lo que responde el juego sobre el que está abierto nx2-flow. El juego tiene que tener ese idioma."
+en "The language this game is told to use. Default: the one in Settings. Console's: the console's language if the game has it, otherwise the nearest one it has, or English. The game must have the language chosen."
+es "El idioma que se le indica a este juego. Predeterminado: el de Ajustes. El de la consola: el idioma de la consola si el juego lo tiene; si no, el más parecido que tenga, o el inglés. El juego debe tener el idioma elegido."
 
 en "Restore defaults"
 es "Restablecer valores"
@@ -2572,8 +2569,8 @@ es "El cargador de juegos solo arranca juegos de 64 bits. Un juego de 32 bits se
 en "How Switch games start unless their own options say otherwise. Game loader: from the NSP, XCI or folder as it is, with the overlay and the performance options. 32-bit games always start through LayeredFS."
 es "Cómo se inician los juegos de Switch salvo que sus propias opciones digan otra cosa. Cargador de juegos: desde el NSP, XCI o carpeta tal cual, con el overlay y las opciones de rendimiento. Los juegos de 32 bits siempre se inician mediante LayeredFS."
 
-en "The language games are told the console has, with the game loader, unless a game's own options say another. System: what the game nx2-flow is open over answers. The game must have the language."
-es "El idioma que se le dice a los juegos que tiene la consola, con el cargador de juegos, salvo que las opciones de un juego digan otro. Sistema: lo que responde el juego sobre el que está abierto nx2-flow. El juego tiene que tener ese idioma."
+en "The language games are told to use, with the game loader, unless a game's own options say another. Console's: the console's language if the game has it, otherwise the nearest one it has, or English. Also for games opened from their HOME icon."
+es "El idioma que se les indica a los juegos con el cargador de juegos, salvo que las opciones de un juego digan otro. El de la consola: el idioma de la consola si el juego lo tiene; si no, el más parecido que tenga, o el inglés. También para los juegos abiertos desde su icono del menú HOME."
 
 en "Style"
 es "Estilo"
