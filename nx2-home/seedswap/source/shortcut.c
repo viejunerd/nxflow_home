@@ -47,48 +47,15 @@ static int sc_place_file(const char *id, const char *ext) {
 
 bool shortcut_badges = true;
 
-// The corner: a rounded square of the place's colour, edged in white, with the place drawn in white. Drawn in a square of 100
-// units, each pixel from 16 samples. 1: the edge or the drawing; 2: the square's colour; 0: none. The colour lets the game's
-// picture show through (BADGE_ALPHA); the edge and the drawing are whole, to be seen on any picture.
-enum { BADGE_LOOK = 2 };  // (the look drawn: 1, 0.9.1-home.2's, a third of the icon and its colour whole; 2, smaller and see-through)
-#define BADGE_ALPHA 0.62f
-static bool in_box(float x, float y, float x0, float y0, float x1, float y1, float r) {
-    if (x < x0 || x > x1 || y < y0 || y > y1) return false;
-    float cx = x < x0 + r ? x0 + r : x > x1 - r ? x1 - r : x, cy = y < y0 + r ? y0 + r : y > y1 - r ? y1 - r : y;
-    return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
-}
+// The corner: the place (0 the microSD card, 1 a USB drive, 2 a PC) in the style chosen in nx2-flow ("marks=<key>"), a picture
+// of MARK_SIZE pixels with its see-through parts, from marks.h (made by nx2-flow's tools/make_marks.py).
+#include "marks.h"
+int shortcut_marks = 0;
 
-static bool in_poly(float x, float y, const float *p, int n) {
-    bool in = false;
-    for (int i = 0, j = n - 1; i < n; j = i++) {
-        float xi = p[2 * i], yi = p[2 * i + 1], xj = p[2 * j], yj = p[2 * j + 1];
-        if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
-    }
-    return in;
-}
-
-static int badge_at(int place, float x, float y) {
-    if (!in_box(x, y, 0, 0, 100, 100, 26)) return 0;
-    if (!in_box(x, y, 6, 6, 94, 94, 21)) return 1;
-    if (place == 0) { // a microSD card: its outline, with the step on its right, and its contacts
-        static const float card[] = {30, 18, 60, 18, 60, 36, 70, 46, 70, 82, 30, 82};
-        if (!in_poly(x, y, card, 6)) return 2;
-        for (int k = 0; k < 4; k++)
-            if (in_box(x, y, 35 + k * 6.5f, 23, 39 + k * 6.5f, 36, 1)) return 2;
-        return 1;
-    }
-    if (place == 1) { // a USB stick: its plug, open, with its two windows, and its body
-        if (in_box(x, y, 30, 40, 70, 84, 9)) return 1;
-        if (in_box(x, y, 36, 14, 64, 42, 3)) {
-            if (in_box(x, y, 41, 19, 59, 42, 1)) return in_box(x, y, 44, 24, 49, 30, 1) || in_box(x, y, 52, 24, 57, 30, 1) ? 1 : 2;
-            return 1;
-        }
-        return 2;
-    }
-    // a PC: its screen and its stand
-    if (in_box(x, y, 16, 22, 84, 68, 7)) return in_box(x, y, 23, 29, 77, 61, 3) ? 2 : 1;
-    if (in_box(x, y, 45, 67, 55, 78, 0) || in_box(x, y, 32, 76, 68, 83, 3)) return 1;
-    return 2;
+int shortcut_marks_of(const char *key) {
+    for (int k = 0; k < MARK_STYLES; k++)
+        if (!strcmp(key, mark_keys[k])) return k;
+    return 0;
 }
 
 typedef struct {
@@ -115,18 +82,25 @@ static void jpeg_out(void *ctx, void *data, int size) {
 }
 
 bool shortcut_badge(uint8_t **jpeg, size_t *n, int place) {
-    static const uint8_t colour[3][3] = {{40, 150, 90}, {36, 108, 226}, {124, 78, 206}};
-    int w = 0, h = 0, c = 0;
+    int w = 0, h = 0, c = 0, mw = 0, mh = 0, mc = 0;
     if (place < 0 || place > 2 || !*jpeg || !*n) return false;
+    const int style = shortcut_marks >= 0 && shortcut_marks < MARK_STYLES ? shortcut_marks : 0;
+    uint8_t *mark = stbi_load_from_memory(mark_png[style * 3 + place].png, (int)mark_png[style * 3 + place].size, &mw, &mh, &mc, 4);
+    if (!mark || mw != MARK_SIZE || mh != MARK_SIZE) {
+        stbi_image_free(mark);
+        return false;
+    }
     uint8_t *src = stbi_load_from_memory(*jpeg, (int)*n, &w, &h, &c, 3);
     if (!src || w < 1 || h < 1) {
         stbi_image_free(src);
+        stbi_image_free(mark);
         return false;
     }
-    enum { N = 256, B = 66, M = 10 };  // (the icon, the corner's square and its margin, in pixels)
+    enum { N = 256, B = MARK_SIZE, M = MARK_MARGIN };  // (the icon, the corner and its margin, in pixels)
     uint8_t *px = malloc(N * N * 3);
     if (!px) {
         stbi_image_free(src);
+        stbi_image_free(mark);
         return false;
     }
     // (the picture to 256 x 256, the middle of its longer side kept, each pixel the average of what it covers)
@@ -143,16 +117,14 @@ bool shortcut_badge(uint8_t **jpeg, size_t *n, int place) {
             for (int ch = 0; ch < 3; ch++) px[(y * N + x) * 3 + ch] = (uint8_t)(sum[ch] / k);
         }
     stbi_image_free(src);
+    // (the corner over it, by its own see-through)
     for (int y = 0; y < B; y++)
         for (int x = 0; x < B; x++) {
-            float cov[3] = {0};
-            for (int sy = 0; sy < 4; sy++)
-                for (int sx = 0; sx < 4; sx++)
-                    cov[badge_at(place, (x + (sx + 0.5f) / 4) * 100.0f / B, (y + (sy + 0.5f) / 4) * 100.0f / B)] += 1.0f / 16;
+            const uint8_t *m = mark + ((size_t)y * B + x) * 4;
             uint8_t *p = px + ((size_t)(N - M - B + y) * N + (N - M - B + x)) * 3;
-            for (int ch = 0; ch < 3; ch++)
-                p[ch] = (uint8_t)(p[ch] * cov[0] + 255 * cov[1] + (colour[place][ch] * BADGE_ALPHA + p[ch] * (1 - BADGE_ALPHA)) * cov[2] + 0.5f);
+            for (int ch = 0; ch < 3; ch++) p[ch] = (uint8_t)((m[ch] * m[3] + p[ch] * (255 - m[3]) + 127) / 255);
         }
+    stbi_image_free(mark);
     JpegOut o = {0};
     bool ok = stbi_write_jpg_to_func(jpeg_out, &o, N, N, 3, px, 92) && !o.failed && o.n;
     free(px);
@@ -469,7 +441,7 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
         snprintf(text, sizeof(text), "home=%s\n", hex);
         sc_path(s->id, ".ini", p, sizeof(p));
         if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
-        snprintf(text, sizeof(text), "%s\nlook=%d\n", sc_places[badge], BADGE_LOOK);  // (the look: nx2-flow offers to redo older ones)
+        snprintf(text, sizeof(text), "%s\nlook=%s\n", sc_places[badge], mark_keys[shortcut_marks >= 0 && shortcut_marks < MARK_STYLES ? shortcut_marks : 0]);  // (its style: nx2-flow offers to redo the others)
         sc_path(s->id, ".badge", p, sizeof(p));
         if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
         sc_path(s->id, ".later", p, sizeof(p));

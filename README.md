@@ -12,10 +12,9 @@ It is [nx2-flow](https://github.com/Olmectron/nx2-flow) 0.9.1, by
 here, and [its own README](docs/nx2-flow.md) explains it.
 
 **Fully working:** making the icon, the HOME menu and starting the game from it,
-the place on the icons, the menu in Spanish and the games in the console's
-language, on a Switch 2 with firmware 23.0.1 and kaiHEN. It is new and has been
-tried on few consoles; the smaller place on the icons and the updates
-(`0.9.1-home.5`) not on a console yet.
+the place on the icons and its styles, the menu in Spanish, the games in the
+console's language and the updates from nx2-flow, on a Switch 2 with firmware
+23.0.1 and kaiHEN. It is new and has been tried on few consoles.
 
 > [!CAUTION]
 > **Use it at your own risk.** An icon is a title that isn't Nintendo's,
@@ -65,6 +64,15 @@ What is not in nx2-flow:
   its corner, small and see-through, so that the game's picture shows. Moved a game? nx2-flow says so the next time it opens, and
   reinstalls its HOME shortcut so that the icon shows where it is now. It can be
   turned off in *Settings → Library → Place on HOME icons*.
+- **Ten styles for that place**, in *Settings → Library → Icon marks*: the
+  default (only the symbol, white, with a shade), the classic one, 8-bit, green
+  LCD, neon, dual, cartridge, holo, red 3D and CRT. **A** there shows each one on
+  three of your own games, as it will look on HOME. Choose another, and as you
+  leave Settings nx2-flow offers to reinstall the icons already there in it.
+
+  ![The ten styles, from the default to CRT](docs/screenshots/icon-mark-styles.png)
+
+  ![Choosing a style, on your games](docs/screenshots/icon-marks.jpg)
 - **In English or Spanish**: the whole menu and the icons' installer. It
   follows the console's language (Spanish when the console is in Spanish, also
   Latin American), or choose in *Settings → Look → Menu language*. The font has

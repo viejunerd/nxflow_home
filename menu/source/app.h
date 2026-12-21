@@ -136,7 +136,7 @@ public:
 private:
     enum class Mode { Shelf, Sheet, Advanced, Saves, Settings, Picker, Transfer, LogViewer, Health, Unpack, PickGame, Dups, Styles, Views,
                       Place, PickFolder, Files, Cutting, Zoom, OverlayKeys, ComboButtons, Launch, Sources, Player, Backups,
-                      ViewEdit, Layouts, StyleLook, Nro };
+                      ViewEdit, Layouts, StyleLook, Nro, Marks };
     /// A question put to the user over whatever is on screen, and what a yes does (and X, when it has a third answer).
     enum class Ask { None, OpenAdvanced, DeleteSlot, MakeSlot, LeaveTransfer, LaunchWarning, Unpack, SmallSave, StopUnpack, Told, CardOut,
                      Enlarge, UseLoaderSaves, DeleteDups, DeleteMarked, DeleteMarkedSure, Bits, BitsSure, Services, Dump, Exit, ProgressOff, LeftGame,
@@ -470,6 +470,15 @@ private:
     bool home_badges{true}; // (the HOME icons show where their games are)
     // NXFlow Home's updates (update.h): looked for as nx2-flow opens when the console is online (menu.cfg's updates=off: not),
     // a newer release asked about once (update_skip: the one answered Later), or looked for by hand in Settings.
+    // The style of the place drawn on the HOME icons (HomeIcon::MarkKey; menu.cfg's home_marks=), the one Settings opened with
+    // (-1: not changed there), and its screen of examples: the style pointed at and three of the games' own pictures.
+    int home_marks{0}, marks_at_open{-1}, marks_cursor{};
+    std::vector<std::vector<std::uint32_t>> marks_pictures, marks_shown; // (marks_shown: with the style marks_shown_for's corner)
+    int marks_shown_for{-1};
+    void OpenMarks();
+    void UpdateMarks(const Input& in);
+    void DrawMarks(SwitchFrontend::Ui::Canvas& c);
+    void AskHomeLook();
     bool updates{true};
     std::string update_tag, update_skip;
     bool update_pending{}, update_by_hand{};

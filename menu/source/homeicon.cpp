@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "home_marks.h"
+#include "stb_image.h"
 #include "lang.h" // (last: its _() is a macro)
 
 #ifdef __SWITCH__
@@ -317,9 +319,92 @@ void Later(const std::vector<Moved>& moved) {
     }
 }
 
-std::vector<std::string> OldLook() {
+int MarkStyles() {
+    return MARK_STYLES;
+}
+
+const char* MarkKey(int style) {
+    return mark_keys[style >= 0 && style < MARK_STYLES ? style : 0];
+}
+
+int MarkOf(const std::string& key) {
+    for (int k = 0; k < MARK_STYLES; ++k) {
+        if (key == mark_keys[k]) {
+            return k;
+        }
+    }
+    return 0;
+}
+
+std::vector<std::uint32_t> MarkPicture(const std::string& picture) {
+    constexpr int N = 256;
+    std::vector<std::uint32_t> out(N * N);
+    std::vector<unsigned char> bytes;
+    if (std::FILE* f = std::fopen(OnCard(picture).c_str(), "rb")) {
+        unsigned char block[1 << 14];
+        for (std::size_t n; bytes.size() < (8u << 20) && (n = std::fread(block, 1, sizeof block, f)) > 0;) {
+            bytes.insert(bytes.end(), block, block + n);
+        }
+        std::fclose(f);
+    }
+    int w = 0, h = 0, c = 0;
+    unsigned char* src = bytes.empty() ? nullptr : stbi_load_from_memory(bytes.data(), static_cast<int>(bytes.size()), &w, &h, &c, 3);
+    for (int y = 0; y < N; ++y) {
+        for (int x = 0; x < N; ++x) {
+            unsigned rgb[3] = {static_cast<unsigned>(60 + x / 8), static_cast<unsigned>(70 + y / 8), 96}; // (no picture: a plain one)
+            if (src && w > 0 && h > 0) { // (as nx2-home makes it: the middle of its longer side, each pixel the average of what it covers)
+                const int side = std::min(w, h), ox = (w - side) / 2, oy = (h - side) / 2;
+                const int x0 = ox + x * side / N, y0 = oy + y * side / N;
+                const int x1 = std::max(x0 + 1, ox + (x + 1) * side / N), y1 = std::max(y0 + 1, oy + (y + 1) * side / N);
+                unsigned sum[3] = {0, 0, 0}, k = 0;
+                for (int v = y0; v < y1; ++v) {
+                    for (int u = x0; u < x1; ++u, ++k) {
+                        for (int ch = 0; ch < 3; ++ch) {
+                            sum[ch] += src[(static_cast<std::size_t>(v) * w + u) * 3 + ch];
+                        }
+                    }
+                }
+                for (int ch = 0; ch < 3; ++ch) {
+                    rgb[ch] = sum[ch] / k;
+                }
+            }
+            out[static_cast<std::size_t>(y) * N + x] = 0xFF000000u | rgb[2] << 16 | rgb[1] << 8 | rgb[0];
+        }
+    }
+    stbi_image_free(src);
+    return out;
+}
+
+std::vector<std::uint32_t> MarkOver(const std::vector<std::uint32_t>& picture, int style, int place) {
+    constexpr int N = 256, B = MARK_SIZE, M = MARK_MARGIN;
+    std::vector<std::uint32_t> out = picture;
+    style = style >= 0 && style < MARK_STYLES ? style : 0;
+    if (out.size() != static_cast<std::size_t>(N) * N || place < 0 || place > 2) {
+        return out;
+    }
+    int w = 0, h = 0, c = 0;
+    unsigned char* mark = stbi_load_from_memory(mark_png[style * 3 + place].png, static_cast<int>(mark_png[style * 3 + place].size), &w, &h, &c, 4);
+    if (mark && w == B && h == B) { // (over the picture by its own see-through, as nx2-home draws it)
+        for (int y = 0; y < B; ++y) {
+            for (int x = 0; x < B; ++x) {
+                const unsigned char* m = mark + (static_cast<std::size_t>(y) * B + x) * 4;
+                std::uint32_t& p = out[static_cast<std::size_t>(N - M - B + y) * N + (N - M - B + x)];
+                std::uint32_t mixed = 0xFF000000u;
+                for (int ch = 0; ch < 3; ++ch) {
+                    const unsigned under = (p >> (8 * ch)) & 0xFF;
+                    mixed |= static_cast<std::uint32_t>((m[ch] * m[3] + under * (255 - m[3]) + 127) / 255) << (8 * ch);
+                }
+                p = mixed;
+            }
+        }
+    }
+    stbi_image_free(mark);
+    return out;
+}
+
+std::vector<std::string> OldLook(const std::string& key) {
     std::vector<std::string> out;
-    if (ReadLine(std::string{kFolder} + "/look.later") == "look=" + std::to_string(kBadgeLook)) {
+    if (ReadLine(std::string{kFolder} + "/look.later") == "look=" + key) {
         return out;
     }
     std::vector<std::string> files;
@@ -336,18 +421,22 @@ std::vector<std::string> OldLook() {
             text[std::fread(text, 1, sizeof text - 1, f)] = '\0';
             std::fclose(f);
         }
-        const char* look = std::strstr(text, "\nlook=");
-        if (!look || std::atoi(look + 6) < kBadgeLook) {
+        const char* said = std::strstr(text, "\nlook=");
+        std::string look = said ? std::string{said + 6, std::strcspn(said + 6, "\r\n")} : std::string{};
+        if (look == "2") {
+            look = "classic"; // (0.9.1-home.5 wrote its one look's number)
+        }
+        if (look != key) {
             out.push_back(id);
         }
     }
     return out;
 }
 
-void LookLater() {
+void LookLater(const std::string& key) {
     MakeFolders(kFolder);
     if (std::FILE* f = std::fopen(OnCard(std::string{kFolder} + "/look.later").c_str(), "wb")) {
-        std::fprintf(f, "look=%d\n", kBadgeLook);
+        std::fprintf(f, "look=%s\n", key.c_str());
         std::fclose(f);
     }
 }
@@ -396,13 +485,14 @@ bool WriteInstaller([[maybe_unused]] std::string& why) {
 #endif
 }
 
-std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu, bool badges) {
+std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu, bool badges, const std::string& marks) {
     std::string args = " \"icons=";
     for (std::size_t k = 0; k < ids.size(); ++k) {
         args += (k ? "," : "") + ids[k];
     }
     // (and the menu's language: the installer's screens are in Spanish too when it is)
-    return args + "\" \"menu=" + menu + "\"" + (badges ? "" : " \"badges=off\"") + (Lang::IsSpanish() ? " \"lang=es\"" : "");
+    return args + "\" \"menu=" + menu + "\"" + (badges ? "" : " \"badges=off\"") + (marks.empty() ? "" : " \"marks=" + marks + "\"") +
+           (Lang::IsSpanish() ? " \"lang=es\"" : "");
 }
 
 std::string Asked(const std::string& argument) {

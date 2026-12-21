@@ -192,21 +192,53 @@ int main(int argc, char** argv) {
         Check(Flow::HomeIcon::MovedGames().size() == 1, "moved once more: asked again");
         Write(at + ".badge", Bytes{'p', 'c', '\n'});
         Check(Flow::HomeIcon::MovedGames().empty(), "put there again, where it is: not moved");
-        // the look of the place drawn: an icon of an older one (no "look=", or look=1) offered to be made again, once
+        // the style of the place drawn: an icon in another style than the one chosen offered to be made again, once for that style
         const auto text = [](const std::string& s) { return Bytes(s.begin(), s.end()); };
         Write(at + ".badge", text("pc\n"));
-        Check(Flow::HomeIcon::OldLook() == std::vector<std::string>{id}, "the old look, without its line: listed");
+        Check(Flow::HomeIcon::OldLook("default") == std::vector<std::string>{id}, "before 0.9.1-home.5, without its line: listed");
         Write(at + ".badge", text("pc\nlook=1\n"));
-        Check(Flow::HomeIcon::OldLook().size() == 1 && Flow::HomeIcon::BadgeOf(id) == 2, "look=1: listed, its place still read");
+        Check(Flow::HomeIcon::OldLook("default").size() == 1 && Flow::HomeIcon::BadgeOf(id) == 2, "look=1: listed, its place still read");
         Write(at + ".badge", text("pc\nlook=2\n"));
-        Check(Flow::HomeIcon::OldLook().empty() && Flow::HomeIcon::BadgeOf(id) == 2, "this look: not listed, its place still read");
+        Check(Flow::HomeIcon::OldLook("default").size() == 1, "0.9.1-home.5's: not the default");
+        Check(Flow::HomeIcon::OldLook("classic").empty() && Flow::HomeIcon::BadgeOf(id) == 2, "0.9.1-home.5's: the classic one");
+        Write(at + ".badge", text("pc\nlook=pixel\n"));
+        Check(Flow::HomeIcon::OldLook("pixel").empty() && Flow::HomeIcon::BadgeOf(id) == 2, "this style: not listed, its place still read");
+        Check(Flow::HomeIcon::OldLook("neon").size() == 1, "another style chosen: listed");
         Write(at + ".badge", text("none\n"));
-        Check(Flow::HomeIcon::OldLook().empty(), "no place drawn: no look to change");
-        Write(at + ".badge", text("usb\n"));
-        Flow::HomeIcon::LookLater();
-        Check(Flow::HomeIcon::OldLook().empty(), "Later: not asked again");
+        Check(Flow::HomeIcon::OldLook("default").empty(), "no place drawn: no style to change");
+        Write(at + ".badge", text("usb\nlook=default\n"));
+        Flow::HomeIcon::LookLater("crt");
+        Check(Flow::HomeIcon::OldLook("crt").empty(), "Later: not asked again for that style");
+        Check(Flow::HomeIcon::OldLook("lcd").size() == 1, "asked again for yet another");
         std::remove(Flow::OnCard(std::string{Flow::HomeIcon::kFolder} + "/look.later").c_str());
-        Check(Flow::HomeIcon::OldLook().size() == 1, "asked again without its Later");
+        Check(Flow::HomeIcon::OldLook("crt").size() == 1, "asked again without its Later");
+        // the styles: ten, by key, and each drawn over a picture where nx2-home draws it
+        Check(Flow::HomeIcon::MarkStyles() == 10 && std::string{Flow::HomeIcon::MarkKey(0)} == "default" &&
+                  std::string{Flow::HomeIcon::MarkKey(99)} == "default",
+              "ten styles, the first the default");
+        bool keys = true;
+        for (int k = 0; k < Flow::HomeIcon::MarkStyles(); ++k) {
+            keys = keys && Flow::HomeIcon::MarkOf(Flow::HomeIcon::MarkKey(k)) == k;
+        }
+        Check(keys && Flow::HomeIcon::MarkOf("nothing") == 0, "each key read back; an unknown one: the default");
+        const std::vector<std::uint32_t> plain = Flow::HomeIcon::MarkPicture("/nowhere.jpg");
+        bool drawn = plain.size() == 256u * 256u;
+        for (int k = 0; drawn && k < Flow::HomeIcon::MarkStyles(); ++k) {
+            for (int p = 0; p < 3; ++p) {
+                const std::vector<std::uint32_t> over = Flow::HomeIcon::MarkOver(plain, k, p);
+                int changed_in = 0, changed_out = 0;
+                for (int y = 0; y < 256; ++y) {
+                    for (int x = 0; x < 256; ++x) {
+                        const bool corner = x >= 256 - 10 - 66 && x < 256 - 10 && y >= 256 - 10 - 66 && y < 256 - 10;
+                        if (over[y * 256 + x] != plain[y * 256 + x]) {
+                            ++(corner ? changed_in : changed_out);
+                        }
+                    }
+                }
+                drawn = drawn && changed_in > 300 && changed_out == 0;
+            }
+        }
+        Check(drawn, "every style and place drawn in its corner, and nowhere else");
         Write(at + ".badge", Bytes{'n', 'o', 'n', 'e', '\n'});
         Flow::HomeIcon::SetWhere(id, 1);
         Check(Flow::HomeIcon::BadgeOf(id) == 3 && Flow::HomeIcon::MovedGames().empty(), "no place drawn: never moved");

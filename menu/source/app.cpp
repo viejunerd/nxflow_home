@@ -417,7 +417,7 @@ enum SourceRow { kSrcUsb, kSrcNet, kSrcFrom, kSrcUsbSpeed, kSrcPcSpeed, kSrcPcHo
 enum SettingRow { kSetFolder, kSetSource, kSetSources, kSetStart, kSetStart1, kSetLanguage, kSetWhole, kSetShelf, kSetCovers, kSetCases, kSetTheme, kSetDownload, kSetTransfer, kSetCap, kSetRescan, kSetDups, kSetFiles,
                   kSetRenderer, kSetFps, kSetEndless, kSetViews, kSetDump, kSetSounds, kSetMusic, kSetLabels, kSetProgress,
                   kSetOverlayKeys, kSetReturn, kSetLookEdit, kSetCoverForce, kSetCoverMatch, kSetCoverRegion, kSetCoverKind, kSetCoverQuality, kSetCoverBackgrounds, kSetSgdbKey,
-                  kSetHomeBadges, kSetMenuLanguage, kSetUpdates, kSetRowCount };
+                  kSetHomeBadges, kSetHomeMarks, kSetMenuLanguage, kSetUpdates, kSetRowCount };
 constexpr int kSetSourceRow = 100; // (a row of USB drive and PC: kSetSourceRow + its SourceRow)
 constexpr int kSetViewRow = 1000;  // (a row of Views: kSetViewRow + its row in ViewsRows)
 // The settings' categories, and where each row is
@@ -463,6 +463,7 @@ constexpr int kSetCatOf[kSetRowCount] = {
     kSetCatCovers,   // kSetCoverBackgrounds
     kSetCatCovers,   // kSetSgdbKey
     kSetCatLibrary,  // kSetHomeBadges
+    kSetCatLibrary,  // kSetHomeMarks
     kSetCatLook,     // kSetMenuLanguage
     kSetCatLibrary,  // kSetUpdates
 };
@@ -746,6 +747,133 @@ void App::Start() {
     }
 }
 
+// The styles of the place on the HOME icons, by name, in home_marks.h's order (tools/make_marks.py).
+constexpr const char* kMarkNames[] = {N_("Default"), N_("Classic"), N_("8-bit"), N_("Green LCD"), N_("Neon"),
+                                      N_("Dual"),    N_("Cartridge"), N_("Holo"), N_("Red 3D"),   N_("CRT")};
+static const char* MarkName(int style) {
+    return _(kMarkNames[style >= 0 && style < static_cast<int>(std::size(kMarkNames)) ? style : 0]);
+}
+
+void App::AskHomeLook() {
+#ifndef NX2FLOW_SWITCH1
+    if (ask != Ask::None || mode != Mode::Shelf || !home_badges) {
+        return;
+    }
+    home_moved = HomeIcon::OldLook(HomeIcon::MarkKey(home_marks));
+    if (home_moved.empty()) {
+        return;
+    }
+    PutQuestion(Ask::HomeLook, _("The places drawn on the HOME icons"),
+                Lang::Fill(_("{count} of your HOME icons have their place drawn in another style than \"{style}\", the one chosen in "
+                             "Settings (Library, Icon marks). Reinstall their HOME shortcuts to give them this one? Their games and "
+                             "saves stay as they are."),
+                           {{"count", std::to_string(home_moved.size())}, {"style", MarkName(home_marks)}}),
+                _("Reinstall"), _("Later"));
+#endif
+}
+
+void App::OpenMarks() {
+    marks_cursor = home_marks;
+    marks_pictures.clear();
+    // (three games' own pictures: those on HOME first, then any with one)
+    std::vector<std::string> on_home, others;
+    for (const Game& g : games) {
+        const std::string picture = std::string{kCache} + "/" + g.id + ".jpg";
+        if (g.id.empty() || !Exists(picture)) {
+            continue;
+        }
+        (Exists(std::string{HomeIcon::kFolder} + "/" + g.id + ".ini") ? on_home : others).push_back(picture);
+    }
+    on_home.insert(on_home.end(), others.begin(), others.end());
+    for (int k = 0; k < 3; ++k) {
+        marks_pictures.push_back(HomeIcon::MarkPicture(k < static_cast<int>(on_home.size()) ? on_home[k] : std::string{}));
+    }
+    marks_shown.clear();
+    marks_shown_for = -1;
+    mode = Mode::Marks;
+}
+
+void App::UpdateMarks(const Input& in) {
+    const int count = HomeIcon::MarkStyles();
+    if (in.up && marks_cursor > 0) {
+        --marks_cursor;
+        Sound::Effect("move");
+    }
+    if (in.down && marks_cursor < count - 1) {
+        ++marks_cursor;
+        Sound::Effect("move");
+    }
+    if (in.a) {
+        if (marks_at_open < 0) {
+            marks_at_open = home_marks;
+        }
+        home_marks = marks_cursor;
+        settings_changed = true;
+        marks_pictures.clear();
+        marks_shown.clear();
+        mode = Mode::Settings;
+        return;
+    }
+    if (in.b) {
+        marks_pictures.clear();
+        marks_shown.clear();
+        mode = Mode::Settings;
+    }
+}
+
+void App::DrawMarks(Canvas& c) {
+    Dim(c);
+    const int W = c.Width();
+    const int x = 36, w = W - 72, y = 20, h = 628;
+    c.FillRoundRect(x, y, w, h, 16, kColBg);
+    c.FillRoundRect(x, y, w, 96, 16, kColRail);
+    c.FillRect(x, y + 80, w, 16, kColRail);
+    c.FillRect(x, y + 96, w, 1, kColLine);
+    font.Draw(c, x + 28, y + 50, _("Icon marks"), 28, kColText);
+    font.Draw(c, x + 28, y + 78, _("Where each game is, drawn on its HOME icon: how each style looks, on your games"), 16, kColTextDim);
+    // the styles, on the left
+    const int cx = x + 16, cw = 268, row = 50;
+    int cy = y + 96 + 12;
+    for (int k = 0; k < HomeIcon::MarkStyles(); ++k) {
+        const bool on = k == marks_cursor;
+        if (on) {
+            c.FillRoundRect(cx, cy, cw, row - 6, 10, kColSurfaceHi);
+            DrawFocusRing(c, cx, cy, cw, row - 6, 10, time, kColSurfaceHi);
+        }
+        font.Draw(c, cx + 20, CenterBaseline(cy, row - 6, 19), MarkName(k), 19, on ? kColAccent : kColText);
+        if (k == home_marks) {
+            const char* chosen = _("In use");
+            font.Draw(c, cx + cw - 14 - font.Measure(chosen, 14), CenterBaseline(cy, row - 6, 14), chosen, 14, kColTextDim);
+        }
+        cy += row;
+    }
+    c.FillRect(cx + cw + 14, y + 96 + 16, 1, h - 96 - 32, kColLine);
+    // three of the games, with the style pointed at, as they would be on HOME
+    const int rx = cx + cw + 30, rw = x + w - 28 - rx;
+    const int size = std::min(250, (rw - 2 * 24) / 3);
+    const int gx = rx + (rw - (3 * size + 2 * 24)) / 2, gy = y + 96 + 40;
+    static const char* const kPlaceNames[] = {N_("On the microSD card"), N_("On a USB drive"), N_("On a PC")};
+    if (marks_shown_for != marks_cursor) { // (drawn again only when another style is pointed at)
+        marks_shown.clear();
+        for (int p = 0; p < static_cast<int>(marks_pictures.size()); ++p) {
+            marks_shown.push_back(HomeIcon::MarkOver(marks_pictures[p], marks_cursor, p));
+        }
+        marks_shown_for = marks_cursor;
+    }
+    for (int p = 0; p < 3; ++p) {
+        const int px = gx + p * (size + 24);
+        if (p < static_cast<int>(marks_shown.size())) {
+            c.BlitIcon(marks_shown[p], 256, px, gy, size);
+        }
+        const char* said = _(kPlaceNames[p]);
+        font.Draw(c, px + (size - font.Measure(said, 17)) / 2, gy + size + 30, said, 17, kColTextDim);
+    }
+    DrawHelp(c, rx + 6, gy + size + 70, rw - 12,
+             _("Icons already on HOME keep the style they were put there with: as you leave Settings, nx2-flow offers to reinstall "
+               "their shortcuts in the one chosen. Place on HOME icons, in Library, leaves it out altogether."));
+    DrawHints(c, {{"A", _("Choose")}, {"B", _("Back")}});
+}
+
 void App::CheckUpdate(bool by_hand) {
     // (only when the console is online already: nx2-flow doesn't connect it)
     if (!Platform::HasNetwork()) {
@@ -803,16 +931,7 @@ void App::AskHomeMoved() {
     }
     const std::vector<HomeIcon::Moved> moved = HomeIcon::MovedGames();
     if (moved.empty()) {
-        // (icons made before the place drawn on them looked as it does now: offered once to be made again)
-        home_moved = HomeIcon::OldLook();
-        if (!home_moved.empty()) {
-            PutQuestion(Ask::HomeLook, _("A new look for the HOME icons"),
-                        Lang::Fill(_("The microSD card and USB drive drawn on the HOME icons are smaller now, and let the game's picture "
-                                     "show through. {count} of your icons have the old ones: reinstall their HOME shortcuts to give "
-                                     "them the new look? Their games and saves stay as they are."),
-                                   {{"count", std::to_string(home_moved.size())}}),
-                        _("Reinstall"), _("Later"));
-        }
+        AskHomeLook(); // (icons with their place drawn in another style than the one chosen: offered once to be made again)
         return;
     }
     home_moved.clear();
@@ -844,7 +963,7 @@ Request App::ReinstallMoved() {
         return {};
     }
     const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
-    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(home_moved, menu, home_badges)};
+    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(home_moved, menu, home_badges, HomeIcon::MarkKey(home_marks))};
 }
 
 void App::NoteCard(bool ask) {
@@ -916,6 +1035,7 @@ void App::LoadSettings() {
     use_usb = Value(cfg, "usb") == "on" || source_usb;
     home_badges = Value(cfg, "home_badges") != "off";
     updates = Value(cfg, "updates") != "off";
+    home_marks = HomeIcon::MarkOf(Value(cfg, "home_marks"));
     update_skip = Value(cfg, "update_skip");
     if (static bool told = false; !told) {
         told = true;
@@ -980,6 +1100,7 @@ void App::SaveSettings() {
     }
     cfg["whole"] = whole_romfs ? "on" : "off";
     cfg["updates"] = updates ? "on" : "off";
+    cfg["home_marks"] = HomeIcon::MarkKey(home_marks);
     if (!update_skip.empty()) {
         cfg["update_skip"] = update_skip;
     }
@@ -2776,6 +2897,9 @@ Request App::UpdateInner(const Input& in, float dt) {
     case Mode::ComboButtons:
         UpdateComboButtons(in);
         break;
+    case Mode::Marks:
+        UpdateMarks(in);
+        break;
     case Mode::Transfer:
         UpdateTransfer(in, dt);
         break;
@@ -3614,7 +3738,7 @@ Request App::HomeIcons(const Game* only) {
         return {};
     }
     const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
-    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(ids, menu, home_badges)};
+    return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs(ids, menu, home_badges, HomeIcon::MarkKey(home_marks))};
 }
 
 Request App::StartGame(Game& game) {
@@ -5032,7 +5156,7 @@ Request App::UpdateAsk(const Input& in) {
             Extract::CardDone();
         }
         if (ask == Ask::HomeLook) { // (not asked again, until a newer look)
-            HomeIcon::LookLater();
+            HomeIcon::LookLater(HomeIcon::MarkKey(home_marks));
         }
         if (ask == Ask::Update) { // (not asked again about this version as nx2-flow opens: Settings can still look for it)
             update_skip = update_tag;
@@ -7503,6 +7627,10 @@ std::vector<App::Row> App::SettingsRows() {
                     _("A game's icon on the HOME menu shows where the game is, in a corner of its picture: the microSD card, a USB "
                     "drive or a PC. Icons already on HOME change when they are put there again (Library, HOME icons of all games)."),
                     true});
+    rows.push_back({_("Icon marks"), MarkName(home_marks),
+                    _("The style of the place drawn on the HOME icons: retro, futuristic, or only the symbol. A: see them all on your "
+                    "games. As you leave Settings, the icons already on HOME are offered to be reinstalled in the one chosen."),
+                    true});
     {
         // (each language by its own name, in any language)
         const char* in_use = Lang::IsSpanish() ? "Espa\xC3\xB1ol" : "English";
@@ -7710,6 +7838,17 @@ void App::ChangeSetting(int row, int dir, bool press) {
         home_badges = !home_badges;
         settings_changed = true;
         return;
+    case kSetHomeMarks:
+        if (press) {
+            OpenMarks();
+            return;
+        }
+        if (marks_at_open < 0) {
+            marks_at_open = home_marks;
+        }
+        home_marks = (home_marks + (dir < 0 ? HomeIcon::MarkStyles() - 1 : 1)) % HomeIcon::MarkStyles();
+        settings_changed = true;
+        return;
     case kSetUpdates:
         if (press) {
             CheckUpdate(true);
@@ -7877,6 +8016,10 @@ void App::UpdateSettings(const Input& in) {
     if (in.minus || (in.b && settings_on_cats)) {
         mode = Mode::Shelf;
         Finish();
+        if (marks_at_open >= 0 && marks_at_open != home_marks) {
+            AskHomeLook(); // (another style chosen: the icons in the one before offered to be made again)
+        }
+        marks_at_open = -1;
         if (!views.empty() && view_games_for.empty() && !ViewFrom(views[view]).empty()) {
             BuildView(Selected() ? Selected()->path : std::string{}); // (a view's folders cut short by Finish: read again)
         }
@@ -8495,6 +8638,9 @@ void App::Draw(Canvas& c) {
         case Mode::ComboButtons:
             DrawComboButtons(c);
             break;
+        case Mode::Marks:
+            DrawMarks(c);
+            break;
         case Mode::LogViewer:
             DrawLogViewer(c);
             break;
@@ -9024,7 +9170,7 @@ void App::DrawShelfScreen(Canvas& c) {
     // The bar's corners: the settings and the receiver on the left, the way out on the right.
     if (!look || look->show_corners) {
         DrawRoundButton(c, font, Icon::Gear, 26 + radius, bar_y, radius, "",
-                        mode == Mode::Settings || mode == Mode::Picker || mode == Mode::OverlayKeys || mode == Mode::ComboButtons ||
+                        mode == Mode::Settings || mode == Mode::Picker || mode == Mode::OverlayKeys || mode == Mode::ComboButtons || mode == Mode::Marks ||
                             mode == Mode::Sources ||
                             Focused(26.0f + radius, static_cast<float>(bar_y)));
         DrawRoundButton(c, font, Icon::Link, 26 + radius + 2 * radius + 22, bar_y, radius, "", Focused(26.0f + 3 * radius + 22, static_cast<float>(bar_y)));

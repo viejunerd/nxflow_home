@@ -394,6 +394,69 @@ es "Atrás"
 en "No sound: "
 es "Sin sonido: "
 
+en "Classic"
+es "Clásico"
+
+en "8-bit"
+es "8 bits"
+
+en "Green LCD"
+es "LCD verde"
+
+en "Neon"
+es "Neón"
+
+en "Dual"
+es "Dual"
+
+en "Cartridge"
+es "Cartucho"
+
+en "Holo"
+es "Holo"
+
+en "Red 3D"
+es "Rojo 3D"
+
+en "CRT"
+es "CRT"
+
+en "The places drawn on the HOME icons"
+es "Las ubicaciones dibujadas en los iconos de HOME"
+
+en "{count} of your HOME icons have their place drawn in another style than \"{style}\", the one chosen in Settings (Library, Icon marks). Reinstall their HOME shortcuts to give them this one? Their games and saves stay as they are."
+es "{count} de tus iconos de HOME tienen su ubicación dibujada en otro estilo distinto de \"{style}\", el elegido en Ajustes (Biblioteca, Marcas de los iconos). ¿Reinstalar sus accesos directos de HOME para darles este? Sus juegos y partidas guardadas se quedan como están."
+
+en "Reinstall"
+es "Reinstalar"
+
+en "Later"
+es "Más tarde"
+
+en "Icon marks"
+es "Marcas de los iconos"
+
+en "Where each game is, drawn on its HOME icon: how each style looks, on your games"
+es "Dónde está cada juego, dibujado en su icono de HOME: cómo queda cada estilo, en tus juegos"
+
+en "In use"
+es "En uso"
+
+en "On the microSD card"
+es "En la tarjeta microSD"
+
+en "On a USB drive"
+es "En un disco USB"
+
+en "On a PC"
+es "En un PC"
+
+en "Icons already on HOME keep the style they were put there with: as you leave Settings, nx2-flow offers to reinstall their shortcuts in the one chosen. Place on HOME icons, in Library, leaves it out altogether."
+es "Los iconos que ya están en HOME mantienen el estilo con el que se pusieron: al salir de Ajustes, nx2-flow ofrece reinstalar sus accesos directos con el elegido. Ubicación en los iconos de HOME, en Biblioteca, la quita del todo."
+
+en "Choose"
+es "Elegir"
+
 en "The console isn't connected to the internet: updates can't be looked for."
 es "La consola no está conectada a internet: no se pueden buscar actualizaciones."
 
@@ -414,18 +477,6 @@ es "Una versión más nueva que esta ({version}). Sus dos programas, nx2-flow y 
 
 en "Update"
 es "Actualizar"
-
-en "Later"
-es "Más tarde"
-
-en "A new look for the HOME icons"
-es "Nuevo aspecto de los iconos de HOME"
-
-en "The microSD card and USB drive drawn on the HOME icons are smaller now, and let the game's picture show through. {count} of your icons have the old ones: reinstall their HOME shortcuts to give them the new look? Their games and saves stay as they are."
-es "La tarjeta microSD y el disco USB que se dibujan en los iconos de HOME ahora son más pequeños y dejan ver la imagen del juego. {count} de tus iconos tienen los antiguos: ¿reinstalar sus accesos directos de HOME para darles el aspecto nuevo? Sus juegos y partidas guardadas no cambian."
-
-en "Reinstall"
-es "Reinstalar"
 
 en "{game} was moved to another place: from {from} to {to}. Its HOME shortcut will be reinstalled, so that its icon shows where it is now."
 es "{game} se ha movido de sitio: antes estaba en {from} y ahora en {to}. Su acceso directo del menú HOME se reinstalará para que su icono muestre dónde está ahora."
@@ -2809,6 +2860,9 @@ es "Ubicación en los iconos de HOME"
 en "A game's icon on the HOME menu shows where the game is, in a corner of its picture: the microSD card, a USB drive or a PC. Icons already on HOME change when they are put there again (Library, HOME icons of all games)."
 es "El icono de un juego en el menú HOME muestra dónde está el juego, en una esquina de su imagen: la tarjeta microSD, un disco USB o un PC. Los iconos que ya están en HOME cambian cuando se vuelven a poner (Biblioteca, Iconos en HOME de todos los juegos)."
 
+en "The style of the place drawn on the HOME icons: retro, futuristic, or only the symbol. A: see them all on your games. As you leave Settings, the icons already on HOME are offered to be reinstalled in the one chosen."
+es "El estilo de la ubicación dibujada en los iconos de HOME: retro, futurista o solo el símbolo. A: verlos todos en tus juegos. Al salir de Ajustes, se ofrece reinstalar con el elegido los iconos que ya están en HOME."
+
 en "Menu language"
 es "Idioma del menú"
 
@@ -3165,9 +3219,6 @@ es "Cargador de juegos (LayeredFS no disponible)"
 
 en "Save slot"
 es "Hueco de partida"
-
-en "Choose"
-es "Elegir"
 
 en " (no plugin)"
 es " (sin plugin)"

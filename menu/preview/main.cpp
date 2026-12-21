@@ -1186,7 +1186,7 @@ int HomeIcons(const std::string& card, const std::string& out) {
         const std::vector<std::uint8_t> nro = Flow::HomeIcon::Make(base, g, {}, why);
         write(dir + m + ".nro", std::string(nro.begin(), nro.end()));
         write(dir + m + ".ini", "home=0400f12345678000\n");
-        write(dir + m + ".badge", "usb\nlook=2\n");
+        write(dir + m + ".badge", "usb\nlook=default\n");
         write(dir + m + ".from", "sd\n");
         const std::string was = [&] {
             std::string t;
@@ -1227,7 +1227,7 @@ int HomeIcons(const std::string& card, const std::string& out) {
         }
         write(dir + "0400f00000011000.nro", std::string(nro.begin(), nro.end()));
         write(dir + "0400f00000011000.ini", "home=0400f12345679000\n");
-        write(dir + "0400f00000011000.badge", "sd\nlook=2\n");
+        write(dir + "0400f00000011000.badge", "sd\nlook=default\n");
         write(dir + "0400f00000011000.from", "usb\n");
         {
             Run run;
@@ -1259,6 +1259,48 @@ int HomeIcons(const std::string& card, const std::string& out) {
             Run run;
             open(run);
             check(!run.app.Asking(), "the older look put off: not asked the next time");
+        }
+        std::filesystem::remove(dir + "look.later", ec);
+        // the styles of the place: Settings' screen of examples, and another one chosen asks about the icons in the one before
+        write(dir + m + ".badge", "usb\nlook=default\n");
+        write(dir + "0400f00000011000.badge", "sd\nlook=2\n"); // (0.9.1-home.5's: the classic one)
+        {
+            Run run;
+            open(run);
+            check(run.app.Asking(), "0.9.1-home.5's look, the default chosen: asked");
+            run.Press(Key('b'), 30);
+            check(!run.app.Asking(), "put off");
+            std::filesystem::remove(dir + "look.later", ec);
+            run.Act("settings", 30);
+            run.ToRow("Icon marks", 20);
+            run.Shot("homeicon-10-marks-row");
+            run.Press(Key('a'), 30);
+            run.Shot("homeicon-11-marks");
+            run.Press(Key('D'), 2, 10);
+            run.Shot("homeicon-12-marks-8bit");
+            run.Press(Key('a'), 30);
+            check(!run.app.Asking(), "chosen: back in Settings, nothing asked yet");
+            run.Press(Key('b'), 20);
+            run.Press(Key('b'), 60);
+            check(run.app.Asking(), "another style, Settings left: asked about the icons in the other");
+            run.Shot("homeicon-13-other-style");
+            run.Press(Key('b'), 30);
+            check(std::filesystem::exists(dir + "look.later"), "Later: put off for this style");
+        }
+        {
+            Run run;
+            open(run);
+            check(!run.app.Asking(), "the 8-bit style put off: not asked the next time");
+        }
+        {
+            std::string text;
+            if (std::FILE* f = std::fopen(cfg.c_str(), "rb")) {
+                for (int c; (c = std::fgetc(f)) != EOF;) {
+                    text += static_cast<char>(c);
+                }
+                std::fclose(f);
+            }
+            check(text.find("home_marks=pixel") != std::string::npos, "the style kept in menu.cfg");
         }
         std::filesystem::remove(dir + "look.later", ec);
         write(cfg, was);

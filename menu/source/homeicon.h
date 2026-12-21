@@ -56,20 +56,30 @@ std::vector<Moved> MovedGames();
 /// Not asked again about these, until their games move once more.
 void Later(const std::vector<Moved>& moved);
 
-/// The look of the place drawn on the icons now (nx2-home's BADGE_LOOK): 2, smaller and see-through, since 0.9.1-home.5.
-inline constexpr int kBadgeLook = 2;
-/// The icons on HOME with a place drawn in an older look (their .badge says no "look=", or an older one): their ids. None once
-/// LookLater was said for this look.
-std::vector<std::string> OldLook();
-/// Not asked again about the icons' older look, until there is a newer one.
-void LookLater();
+/// The styles of the place drawn on the icons (home_marks.h, made by tools/make_marks.py, the same as nx2-home's): how many,
+/// each one's key (menu.cfg's home_marks=, nx2-home's marks=, the .badge's look=), and a key's number (0, the default, when it
+/// isn't one).
+int MarkStyles();
+const char* MarkKey(int style);
+int MarkOf(const std::string& key);
+/// An example of an icon with a style's corner, in the canvas's colours (0xAABBGGRR), 256 x 256: first the picture (a JPEG or PNG
+/// of the card, the middle of its longer side; none or unreadable: a plain one), then the corner of a style and place over it.
+std::vector<std::uint32_t> MarkPicture(const std::string& picture);
+std::vector<std::uint32_t> MarkOver(const std::vector<std::uint32_t>& picture, int style, int place);
+
+/// The icons on HOME with a place drawn in another style than `key` (their .badge's look=; none: before 0.9.1-home.5, "2":
+/// 0.9.1-home.5's, the classic one): their ids. None once LookLater was said for this style.
+std::vector<std::string> OldLook(const std::string& key);
+/// Not asked again about the icons in another style, until another is chosen.
+void LookLater(const std::string& key);
 
 /// The program that puts them on the HOME menu, written on the card when it isn't there or is another build's.
 inline constexpr const char* kInstaller = "/nx2-flow/nx2-home.nro";
 bool WriteInstaller(std::string& why);
 /// Its arguments: the games it is to put there (none: it only lists those made), and `menu`, the program to come back to.
 /// `badges`: whether the icons show where their games are.
-std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu, bool badges = true);
+/// `marks`: the style of the place drawn (MarkKey), empty for nx2-home's default.
+std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu, bool badges = true, const std::string& marks = {});
 
 /// The game an argument of this menu asks to start ("start=<id>"): its id, lower case; empty when it isn't that.
 std::string Asked(const std::string& argument);

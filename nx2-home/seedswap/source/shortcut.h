@@ -22,6 +22,9 @@ typedef struct {
 
 // Whether the icons show where their games are, in a corner of their picture ("badges=off": not).
 extern bool shortcut_badges;
+// The style of that corner ("marks=<key>": its number in marks.h's mark_keys, 0 the default), and a key's number.
+extern int shortcut_marks;
+int shortcut_marks_of(const char *key);
 // The icon's picture with that corner drawn on it, as a JPEG of 256 x 256: false when it can't be read (left as it was).
 bool shortcut_badge(uint8_t **jpeg, size_t *n, int place);
 
