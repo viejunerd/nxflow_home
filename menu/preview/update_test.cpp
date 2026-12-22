@@ -67,6 +67,8 @@ int main(int argc, char** argv) {
     // versions
     Check(Compare("v0.9.1-home.6", "0.9.1-home.5") > 0, "home.6 is newer than home.5");
     Check(Compare("v0.9.1-home.10", "0.9.1-home.9") > 0, "home.10 is newer than home.9");
+    Check(Compare("v0.9.1-home.11.1", "0.9.1-home.11") > 0 && Compare("v0.9.1-home.11.1", "0.9.1-home.11-pc2") > 0 &&
+              Compare("v0.9.1-home.12", "0.9.1-home.11.1") > 0, "home.11.1 is between home.11 (and its tries) and home.12");
     Check(Compare("v0.9.1-home.5", "0.9.1-home.5") == 0, "the same version, with and without its v");
     Check(Compare("0.9.2-home.1", "0.9.1-home.9") > 0, "a newer nx2-flow is newer");
     Check(Compare("0.9.1-home.4", "0.9.1-home.5") < 0, "home.4 is older");

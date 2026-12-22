@@ -103,9 +103,14 @@ What is not in nx2-flow:
   never turned into an NSP. One compressed in a single piece is written again
   *in blocks* once, still an NSZ. See the [FAQ](docs/wiki/FAQ.md#can-i-play-from-an-nsz).
 - **Games in folders inside folders** are all listed.
-- **Delete a game** from its options (*Library → Delete the game*): its files,
-  updates, DLC, folder and what nx2-flow kept of it. It shows what goes and asks
-  twice.
+- **Delete a game**: hold **X** on it, or its options (*Library → Delete the
+  game*). Its files, updates, DLC, folder, what nx2-flow kept of it and its HOME
+  icon. It shows what goes and asks twice.
+- **Copy a game from a computer to the card** (`0.9.1-home.11.1`): with *Games
+  from: PC*, its options, *Library → Copy to the SD card*. It is cut in parts by
+  itself on a FAT32 card. Not tried on a console yet.
+- **Search**: press the **left stick** in and type part of a name. **B** shows
+  all the games again. The **right stick** changes the style.
 - **Told before a game closes**: when the title nx2-flow is open over keeps less
   system memory than the game asks for, it says so. The game loader's own memory
   for such games grows as they need it.
