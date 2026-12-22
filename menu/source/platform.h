@@ -106,8 +106,8 @@ bool PcFind(std::string& host, std::string& why);
 /// Connected to the PC at `host` ("address" or "address:port", a private address). False, with `why`.
 bool PcOpen(const std::string& host, std::string& why);
 void PcClose();
-/// What a folder the PC serves holds ("/" its root); empty when it isn't there.
-std::vector<UsbEntry> PcList(const std::string& path);
+/// What a folder the PC serves holds ("/" its root); empty when it isn't there. `whole`: whether it could be read.
+std::vector<UsbEntry> PcList(const std::string& path, bool* whole = nullptr);
 /// The size of an image on the PC, one file or a folder of parts; 0 when it isn't there.
 std::uint64_t PcImageSize(const std::string& path);
 /// A file of the PC copied to the card (a path of the card), through a .tmp file renamed when whole. False, with `why`.

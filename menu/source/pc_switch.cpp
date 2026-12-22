@@ -236,8 +236,11 @@ void PcClose() {
     Drop();
 }
 
-std::vector<UsbEntry> PcList(const std::string& path) {
+std::vector<UsbEntry> PcList(const std::string& path, bool* whole) {
     std::vector<UsbEntry> out;
+    if (whole) {
+        *whole = false;
+    }
     Reply reply{};
     if (!Exchange(kList, 0, static_cast<std::uint32_t>(path.size()), path, reply) || reply.size > (4u << 20)) {
         return out;
@@ -246,6 +249,9 @@ std::vector<UsbEntry> PcList(const std::string& path) {
     if (!text.empty() && !ReceiveAll(text.data(), text.size())) {
         Drop();
         return out;
+    }
+    if (whole) {
+        *whole = true;
     }
     // a line an entry: "D name", or "F size name"
     for (std::size_t at = 0; at < text.size();) {

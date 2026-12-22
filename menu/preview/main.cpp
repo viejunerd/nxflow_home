@@ -213,7 +213,10 @@ bool PcOpen(const std::string&, std::string& why) {
     return g_pretend_pc;
 }
 void PcClose() {}
-std::vector<UsbEntry> PcList(const std::string& path) {
+std::vector<UsbEntry> PcList(const std::string& path, bool* whole) {
+    if (whole) {
+        *whole = g_pretend_pc;
+    }
     return g_pretend_pc ? PretendList(path) : std::vector<UsbEntry>{};
 }
 std::uint64_t PcImageSize(const std::string&) {
@@ -448,7 +451,7 @@ Flow::Input Key(char which) {
     case 'r': in.r = true; break;
     case 'z': in.zl = true; break;
     case 'Z': in.zr = true; break;
-    case 'S': in.lstick = true; break;
+    case 'S': in.rstick = true; break;
     case '+': in.plus = true; break;
     case '-': in.minus = true; break;
     case 'U': in.up = true; break;

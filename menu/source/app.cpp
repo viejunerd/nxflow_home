@@ -323,13 +323,14 @@ constexpr int kSheetLanguage = 153;  // (the language the game is told of, game.
 constexpr int kSheetDlc = 154;       // (its add-on content, given to it or not)
 constexpr int kSheetPerfReset = 155; // (the performance options back to their defaults)
 constexpr int kSheetDelete = 159;    // (the game deleted from the card, with all that is its own)
+constexpr int kSheetCopy = 167;      // (a PC's game copied to the card)
 constexpr int kSheetGpu = 152;      // (graphics memory, main.npdm's word 0x10: the game's own, or forced; LayeredFS)
 // (each row of a game's options has a number of its own: two with the same one did each other's work, the overlay's
 // switch changing the game's language. The compiler checks it; the rows made in numbers are kSheetModItem and up)
 constexpr int kSheetIds[] = {kSheetLog, kSheetModsOn, kSheetMods, kSheetHooks, kSheetSaves, kSheetStart, kSheetDonor, kSheetSelf, kSheetWhole,
                              kSheetAdvanced, kSheetViewLog, kSheetPlace, kSheetGo, kSheetSdSaves, kSheetStandin, kSheetGpu, kSheetLanguage,
                              kSheetDlc, kSheetPerfReset, kSheetOverlay, kSheetCheck, kSheetNoPatches, kSheetName, kSheetCoverNow,
-                             kSheetCoverCode, kSheetCoverGet, kSheetCoverForce, kSheetHomeIcon, kSheetHomeIcons, kSheetDelete};
+                             kSheetCoverCode, kSheetCoverGet, kSheetCoverForce, kSheetHomeIcon, kSheetHomeIcons, kSheetDelete, kSheetCopy};
 constexpr bool SheetIdsApart() {
     for (int a : kSheetIds) {
         int same = 0;
@@ -739,6 +740,7 @@ void App::Start() {
         StartUsbScan(); // (the drive's games, or the PC's: listed when its thread has read it)
     }
     NoteCard(true);
+    CopyIn::Clean(OnCard(CopyStage())); // (what a copy from a PC cut short left)
     ResumeCut();
     if (!sources_known) {
         OpenSources(true); // (asked once: where the games are)
@@ -2333,6 +2335,7 @@ void App::SetSource(int which, int step) {
 void App::FinishSource() {
     source_pending = false;
     Rescan();
+    SelectCopied();
     if (!source_usb) {
         Notice(_("Games from the SD card: ") + Count(games.size(), _("game"), _("games")));
     }
@@ -2453,6 +2456,9 @@ void App::SaveViews() {
 
 std::string App::ViewKey() const {
     std::string key = views.empty() ? std::string{"all"} : views[view].name;
+    if (!search.empty()) {
+        key += " search"; // (not the view's own places: SaveArrangement)
+    }
     if (!open_group.empty()) {
         key += "-" + open_group;
     }
@@ -2463,6 +2469,40 @@ std::string App::ViewKey() const {
     }
     return key;
 }
+
+// The shelf's search: only what has every word of it in its name, its file's name or its title id
+namespace {
+/// Lower case and without accents (Latin letters': "Pokémon" is found by "pokemon"), a decomposed one's (a Mac's file names) too.
+std::string Plain(const std::string& text) {
+    static const char kPlain[] = "aaaaaaaceeeeiiiidnooooo/ouuuuytsaaaaaaaceeeeiiiidnooooo/ouuuuyty";
+    std::string out;
+    for (std::size_t k = 0; k < text.size(); ++k) {
+        const unsigned char a = static_cast<unsigned char>(text[k]);
+        const unsigned char b = k + 1 < text.size() ? static_cast<unsigned char>(text[k + 1]) : 0;
+        if (a == 0xC3 && b >= 0x80 && b <= 0xBF) {
+            out += kPlain[b - 0x80];
+            ++k;
+        } else if (a == 0xCC || (a == 0xCD && b < 0xB0)) {
+            ++k; // (an accent by itself)
+        } else {
+            out += static_cast<char>(std::tolower(a));
+        }
+    }
+    return out;
+}
+bool Matches(const Game& game, const std::string& words) {
+    const std::string in = Plain(game.title + "\n" + game.own_title + "\n" + game.file + "\n" + game.id);
+    std::string want = Plain(words);
+    for (std::size_t at = 0; at < want.size();) {
+        const std::size_t end = std::min(want.find(' ', at), want.size());
+        if (end > at && in.find(want.substr(at, end - at)) == std::string::npos) {
+            return false;
+        }
+        at = end + 1;
+    }
+    return true;
+}
+} // namespace
 
 void App::BuildView(const std::string& keep) {
     games.clear();
@@ -2521,7 +2561,13 @@ void App::BuildView(const std::string& keep) {
         const bool shows_folders = !styles.empty() && styles[style].folders && (styles[style].arrange || styles[style].navigation == "grid");
         const bool folders = shows_folders && !v.folders.empty();
         const std::string root = CardRoot();
-        if (shows_folders && !root.empty()) {
+        if (!search.empty()) {
+            for (const Game& g : pool) { // (whatever folder it is in)
+                if (shown(g)) {
+                    games.push_back(g);
+                }
+            }
+        } else if (shows_folders && !root.empty()) {
             BuildCardView(pool, root); // (the homebrew view: the card's folders, as the homebrew menu shows them)
         } else if (folders && !open_group.empty()) {
             for (const ViewDef::Folder& fo : v.folders) {
@@ -2558,6 +2604,9 @@ void App::BuildView(const std::string& keep) {
     }
     if (!media_on) {
         GivenNames(games); // (a view's own folders' games, a plugin's: the names given them too)
+        if (!search.empty()) {
+            games.erase(std::remove_if(games.begin(), games.end(), [&](const Game& g) { return !Matches(g, search); }), games.end());
+        }
     }
     selected = 0;
     for (std::size_t k = 0; k < games.size(); ++k) {
@@ -2617,7 +2666,7 @@ float App::FramePause() const {
     if (mode == Mode::Transfer) {
         return Transfer::Look().busy ? 0.08f : 0.02f;
     }
-    if (mode == Mode::Unpack || mode == Mode::Cutting) {
+    if (mode == Mode::Unpack || mode == Mode::Cutting || mode == Mode::Copying) {
         return 0.1f; // (the thread that unpacks has the processor)
     }
     return 0.0f;
@@ -2849,6 +2898,20 @@ Request App::UpdateInner(const Input& in, float dt) {
         UpdateCutting(in);
         return {};
     }
+    if (mode == Mode::Copying) {
+        const CopyIn::Progress p = CopyIn::Look();
+        if (p.finished) { // (it may end while the question of stopping it is up)
+            ask = Ask::None;
+            FinishCopy(p);
+            return {};
+        }
+        if (ask == Ask::None) {
+            if (in.b) {
+                PutQuestion(Ask::StopCopy, _("Stop copying?"), _("What was copied of it so far is deleted from the card."), _("Stop"), _("Continue"), true);
+            }
+            return {};
+        }
+    }
     if (ask != Ask::None) {
         if (mode == Mode::Unpack) {
             const Extract::Progress p = Extract::Look();
@@ -2946,6 +3009,7 @@ Request App::UpdateInner(const Input& in, float dt) {
         UpdateFiles(in);
         break;
     case Mode::Cutting:
+    case Mode::Copying:
         break;
     case Mode::Styles:
         UpdateStyles(in);
@@ -3012,6 +3076,14 @@ Request App::UpdateShelf(const Input& in) {
         if (Request r = UpdatePointer(in); r.kind != Request::Kind::None || in.click || in.right_click || in.wheel) {
             return r;
         }
+    }
+    if (in.lstick && carry < 0 && !media_on) {
+        return DoAction("search");
+    }
+    if (in.b && carry < 0 && !search.empty() && !media_on) {
+        search.clear();
+        BuildView(Selected() ? Selected()->path : std::string{});
+        return {};
     }
     if (in.lstick || in.rstick) {
         StepStyle(1); // (a stick pressed in: the next style)
@@ -5673,6 +5745,21 @@ Request App::UpdateAsk(const Input& in) {
     case Ask::StopUnpack:
         Extract::Cancel();
         break;
+    case Ask::Copy:
+        BeginCopy();
+        break;
+    case Ask::StopCopy:
+        CopyIn::Cancel();
+        break;
+    case Ask::Copied:
+        search.clear();
+        if (Source() == 0) {
+            Rescan();
+            SelectCopied();
+        } else {
+            SetSource(0);
+        }
+        break;
     case Ask::UseLoaderSaves:
         UseLoaderSaves();
         break;
@@ -5784,6 +5871,201 @@ std::vector<std::string> App::KeptFolders() const {
         }
     }
     return keep;
+}
+
+// ---- A PC's game copied to the card (copyin.h)
+
+std::string App::CopyStage() const {
+    return (games_folder == "/" ? std::string{} : games_folder) + "/.nx2-flow-copy";
+}
+
+void App::AskCopy(const Game& game) {
+    if (usb_scanning || view_scanning) { // (one reader of the PC at a time)
+        Notice(_("The PC's games are still being read: try again in a moment"), true);
+        return;
+    }
+    copying = game;
+    copy_job = {};
+    copy_job.stage = OnCard(CopyStage());
+    const std::string top = games_folder == "/" ? std::string{} : games_folder;
+    std::uint64_t bytes = game.size, largest = game.size;
+    if (game.OnUsb()) { // (a game folder: romfs.bin's folder there)
+        copy_job.tree = game.usb_image.substr(4, game.usb_image.rfind('/') - 4);
+        copy_job.as_folder = true;
+    } else {
+        std::set<std::string> names;
+        bytes = largest = 0;
+        const auto put = [&](const std::string& path, const std::string& id, std::uint64_t size) {
+            std::string name = CopyIn::CardName(path.substr(path.rfind('/') + 1), id);
+            const std::size_t dot = name.rfind('.');
+            const std::string stem = name.substr(0, dot), end = name.substr(dot);
+            for (int k = 2; !names.insert(LowerCase(name)).second; ++k) {
+                name = stem + " (" + std::to_string(k) + ")" + end;
+            }
+            copy_job.files.push_back({path.substr(4), name, size});
+            bytes += size;
+            largest = std::max(largest, size);
+        };
+        put(game.File(), game.id, game.parts.empty() ? game.size : game.parts[0].size);
+        for (const std::vector<Game::Beside>* list : {&game.update_file, &game.addon_files}) {
+            for (const Game::Beside& b : *list) {
+                put(b.path, b.id, b.size);
+            }
+        }
+        copy_job.as_folder = copy_job.files.size() > 1;
+    }
+    // (one file goes in the games folder itself; a game of several, in a folder of its own there)
+    std::string into = games_folder;
+    bool there = false;
+    if (copy_job.as_folder) {
+        into = top + "/" + FolderNameFor(game.title, game.id.empty() ? std::string{"game"} : game.id);
+        if (Exists(into) && !game.id.empty()) {
+            into += " [" + game.id + "]";
+        }
+        there = Exists(into);
+        copied_path = into;
+    } else {
+        copied_path = top + "/" + copy_job.files[0].name;
+        there = Exists(copied_path) || Exists(copied_path + ".001") || Exists(copied_path + ".00");
+    }
+    if (there) {
+        PutQuestion(Ask::Told, _("It is on the card already"), copied_path + _(". To copy it again, delete that one first (Games from: SD card, the "
+                    "game's settings, Library)."), _("OK"), _("Back"), true);
+        return;
+    }
+    copy_job.into = OnCard(into);
+    // (whether a file of 4 GB can be written: tried on the card now, as what was noted of it may be from before it was formatted. Not
+    // known: in parts, which any card takes)
+    MakeFolders(kCache);
+    MakeFolders(games_folder);
+    if (const int kind = Parts::CardKind(OnCard(kCache)); kind > 0) {
+        card_kind = kind;
+    }
+    copy_job.cut = card_kind != 2;
+    std::uint64_t total = 0, free = 0;
+    Parts::CardSpace(OnCard("/"), total, free);
+    if (free && free < bytes + (64ull << 20)) {
+        PutQuestion(Ask::Told, _("Not enough space on SD card"),
+                    _("Copying it needs ") + HumanSize(bytes + (64ull << 20)) + _(" free, and the card has ") + HumanSize(free) + ".", _("OK"), _("Back"), true);
+        return;
+    }
+    std::string text = HumanSize(bytes);
+    if (copy_job.files.size() > 1) {
+        text += _(" in ") + std::to_string(copy_job.files.size()) + _(" files: the game") + (game.update_file.empty() ? "" : _(", its update")) +
+                (game.addon_files.empty() ? "" : ", DLC");
+    }
+    text += _(". It goes to ") + copied_path + _(". Free on the card: ") + HumanSize(free) + ".";
+    if (copy_job.cut && largest > Parts::kPartSize) {
+        text += std::string{" "} + (card_kind == 1 ? _("The card is FAT32") : _("The card may be FAT32")) +
+                _(": what is over 4 GB is cut in parts as it is copied, and read as one.");
+    }
+    text += std::string{" "} + _("Keep the PC awake and the companion open until it ends.");
+    PutQuestion(Ask::Copy, _("Copy ") + game.title + _(" to the SD card?"), text, _("Copy"), _("Back"));
+}
+
+void App::BeginCopy() {
+    CopyIn::Source source;
+    source.connect = [host = copying.net_host](std::string& why) { return Platform::PcOpen(host, why); };
+    source.open = [](const std::string& path, std::uint64_t& size) { return Platform::PcReader(path, size); };
+    source.list = [](const std::string& path, std::vector<CopyIn::Entry>& out) {
+        bool whole = false;
+        out.clear();
+        for (const Platform::UsbEntry& e : Platform::PcList(path, &whole)) {
+            out.push_back({e.name, e.folder, e.size});
+        }
+        return whole;
+    };
+    source.close = [] { Platform::PcClose(); };
+    std::string error;
+    if (!CopyIn::Start(copy_job, std::move(source), error)) {
+        Notice(_("It can't be copied: ") + error, true);
+        return;
+    }
+    Platform::KeepAwake(true);
+    copy_since = time;
+    mode = Mode::Copying;
+}
+
+void App::FinishCopy(const CopyIn::Progress& p) {
+    Platform::KeepAwake(false);
+    CopyIn::Clear();
+    mode = Mode::Shelf;
+    if (p.error == "canceled") {
+        copied_path.clear();
+        Notice(_("Stopped: nothing of it was left on the card"));
+    } else if (!p.error.empty()) {
+        copied_path.clear();
+        PutQuestion(Ask::Told, _("It wasn't copied"), p.error + _(". Nothing of it was left on the card."), _("OK"), _("Back"), true);
+    } else {
+        PutQuestion(Ask::Copied, _("Copied and checked"), copying.title + ": " + copied_path + _(". It is in the SD card's games now. Go to them?"),
+                    _("See the SD card's games"), _("Stay here"));
+    }
+}
+
+/// The game just copied, selected in the card's list.
+void App::SelectCopied() {
+    if (copied_path.empty()) {
+        return;
+    }
+    for (std::size_t k = 0; k < games.size(); ++k) {
+        if (!games[k].Remote() && games[k].path.rfind(copied_path, 0) == 0) {
+            selected = static_cast<int>(k);
+            position = static_cast<float>(selected);
+            lap = 0;
+            slots_for.clear();
+            break;
+        }
+    }
+    copied_path.clear();
+}
+
+void App::DrawCopy(Canvas& c) {
+    Dim(c);
+    const int W = c.Width();
+    const int w = 860, x = (W - w) / 2, y = 150, h = 330;
+    c.FillRoundRect(x, y, w, h, 16, kColBg);
+    DrawGameHead(c, x, y, w, copying, _("Copying to the SD card"));
+    const CopyIn::Progress p = CopyIn::Look();
+    const double part = p.total ? std::min(1.0, static_cast<double>(p.done) / static_cast<double>(p.total)) : 0.0;
+    int ty = y + 96 + 46;
+    const std::string stage = p.again ? std::string{_("The PC doesn't answer: trying again (")} + std::to_string(p.again) + ")"
+                              : p.name.empty() ? std::string{_("Connecting to the PC...")}
+                              : (p.checking ? _("Checking what was written: ") : _("Copying: ")) + p.name;
+    font.Draw(c, x + 34, ty, font.Truncate(stage, 20, w - 68), 20, p.again ? kColWarnText : kColText);
+    ty += 26;
+    const int bx = x + 34, bw = w - 68;
+    c.FillRoundRect(bx, ty, bw, 14, 7, kColRail);
+    if (part > 0.0) {
+        c.FillRoundRect(bx, ty, std::max(14, static_cast<int>(bw * part)), 14, 7, kColAccent);
+    }
+    ty += 44;
+    const float seconds = time - copy_since;
+    std::string said = HumanSize(p.copied) + _(" of ") + HumanSize(p.bytes);
+    if (seconds > 4.0f && part > 0.01 && part < 1.0) {
+        const int left = static_cast<int>(seconds / part * (1.0 - part));
+        said += _("   about ") + (left >= 60 ? std::to_string(left / 60) + _(" min") : std::to_string(left) + " s") + _(" left");
+    }
+    font.Draw(c, x + 34, ty, said, 17, kColTextDim);
+    ty += 30;
+    font.Draw(c, x + 34, ty, font.TruncateFront(copied_path, 15, w - 68), 15, kColTextDim);
+    DrawHints(c, {{"B", _("Stop")}});
+}
+
+void App::AskSearch() {
+    if (media_on) {
+        return;
+    }
+    std::string typed;
+    if (!Platform::AskText(_("Search by name (empty: all of them)"), search, typed)) {
+        return;
+    }
+    const std::size_t from = typed.find_first_not_of(' ');
+    search = from == std::string::npos ? std::string{} : typed.substr(from, typed.find_last_not_of(' ') - from + 1);
+    open_group.clear();
+    BuildView(Selected() ? Selected()->path : std::string{});
+    if (!search.empty()) {
+        Notice("\"" + search + "\": " + Count(games.size(), _("item"), _("items")) + _(". B: all of them again"));
+    }
 }
 
 void App::AskDeleteGame(const Game& game) {
@@ -6507,7 +6789,14 @@ std::vector<App::Row> App::SheetRows() {
     for (Row& row : NameAndCoverRows(*game)) {
         rows.push_back(std::move(row));
     }
-    if (game->IsGame()) {
+    if (game->IsGame() && !game->net_host.empty()) {
+        add(kCatLibrary, kSheetCopy,
+            {_("Copy to the SD card"), "A",
+             _("Copies it from the PC to the card's games folder, with its update and DLC, to be played without the PC. On a FAT32 card a "
+             "file of 4 GB or more is cut in parts as it is copied, which are read as one. What is written is checked, and nothing "
+             "changes on the PC."),
+             false});
+    } else if (game->IsGame()) {
         add(kCatLibrary, kSheetDelete,
             {_("Delete the game"), "A",
              _("Deletes it from the card with everything of its own: its files (NUP, NSP, NSZ, XCI, in parts or not), its game folder, its "
@@ -6907,6 +7196,13 @@ void App::ChangeSheet(int row, int dir, bool press) {
     case kSheetPlace:
         if (press) {
             OpenPlace();
+        }
+        break;
+    case kSheetCopy:
+        if (press) {
+            if (const Game* g = Selected()) {
+                AskCopy(*g);
+            }
         }
         break;
     case kSheetDelete:
@@ -9061,6 +9357,9 @@ void App::Draw(Canvas& c) {
         case Mode::Files:
             DrawFiles(c);
             break;
+        case Mode::Copying:
+            DrawCopy(c);
+            break;
         case Mode::Cutting:
             DrawCutting(c);
             break;
@@ -9244,7 +9543,8 @@ void App::DrawShelfScreen(Canvas& c) {
     if (mode == Mode::Shelf && (!look || look->show_header) && (open_group.empty() || (look && !look->folder_title))) {
         font.Draw(c, 28, 40, kName, 24, kColText);
         if (!views.empty()) {
-            const std::string where = _(views[view].name) + (open_group.empty() ? "" : "  /  " + open_group);
+            const std::string where = _(views[view].name) + (open_group.empty() ? "" : "  /  " + open_group) +
+                                      (search.empty() ? "" : "  /  \"" + search + "\"");
             font.Draw(c, 28 + font.Measure(kName, 24) + 16, 40, where, 17, kColTextDim);
         }
     }
@@ -9285,13 +9585,16 @@ void App::DrawShelfScreen(Canvas& c) {
         const bool all_games = views.empty() || (views[view].source == "games" && open_group.empty() && !own_folders);
         // (a card folder opened in the homebrew view, with nothing in it: said so, and the way back)
         const bool empty_folder = !views.empty() && views[view].source == "homebrew" && !open_group.empty();
-        const char* heading = empty_folder ? _("This folder is empty")
+        const bool searched = !search.empty() && !media_on && !view_scanning && !usb_scanning;
+        const char* heading = searched ? _("Nothing has that name")
+                              : empty_folder ? _("This folder is empty")
                               : media_on ? _("No movies found")
                               : view_scanning ? _("Reading this view's folders...")
                               : usb_scanning ? (source_pc ? _("Looking for the PC's games...") : _("Reading the USB drive..."))
                               : all_games  ? _("No games found")
                                            : _("Nothing in this view");
-        const std::string sub = empty_folder ? std::string{_("B: back to the folder it is in.")}
+        const std::string sub = searched ? "\"" + search + "\". " + _("B: all of them again. L and R: search in another view.")
+                                : empty_folder ? std::string{_("B: back to the folder it is in.")}
                                 : media_on ? _("Add mp4 or mkv files to ") + styles[style].media.folder + _("; L or R: back to the games.")
                                 : view_scanning || usb_scanning ? std::string{}
                                 : own_folders && open_group.empty() ? std::string{_("Nothing found in its folders (Settings > Views). L-Stick: another view.")}
@@ -9397,7 +9700,7 @@ void App::DrawShelfScreen(Canvas& c) {
                 {"play", {"A", _("Play")}}, {"flip", {"Y", _("Flip")}}, {"options", {"X", _("Game settings")}},
                 {"start_settings", {"X", _("Game settings")}}, {"shelf", {"RS", _("Style")}}, {"style", {"RS", _("Style")}}, {"settings", {"-", _("Settings")}},
                 {"transfer", {"ZL", _("Receive")}}, {"exit", {"+", _("Exit")}}, {"views", {"L R", _("Views")}}, {"dump", {"D", _("Back up card")}},
-                {"extraction", {"E", _("Extraction")}}, {"source", {"@source", "SD / USB / PC"}}};
+                {"extraction", {"E", _("Extraction")}}, {"search", {"LS", _("Search")}}, {"source", {"@source", "SD / USB / PC"}}};
             std::vector<Pill> pills;
             if (look && !look->pills.empty()) {
                 for (const StylePill& sp : look->pills) {
@@ -9409,7 +9712,7 @@ void App::DrawShelfScreen(Canvas& c) {
                 }
             } else {
                 pills = {{"A", _("Play"), "play"},          {"X", _("Game settings"), "options"}, {"Y", _("Flip"), "flip"},
-                         {"L R", _("Views"), "views"}, {"RS", _("Style"), "shelf"}};
+                         {"L R", _("Views"), "views"}, {"LS", _("Search"), "search"}, {"RS", _("Style"), "shelf"}};
             }
             // (no button's name on them: the pad moves onto them, A does their work)
             int total = 0;
@@ -9437,7 +9740,7 @@ void App::DrawShelfScreen(Canvas& c) {
                     {"options", Icon::Info, "X"},         {"start_settings", Icon::Info, "X"}, {"flip", Icon::Flip, "Y"},
                     {"exit", Icon::Power, "+"},           {"shelf", Icon::Shelf, "RS"}, {"play", Icon::Check, "A"},
                     {"views", Icon::Search, "L R"},        {"dump", Icon::Refresh, "D"},
-                    {"extraction", Icon::More, "E"},     {"source", Icon::Refresh, "@source"}};
+                    {"extraction", Icon::More, "E"},     {"search", Icon::Search, "LS"}, {"source", Icon::Refresh, "@source"}};
         const int n = static_cast<int>(look->button_row.size());
         int bx = W / 2 - (n - 1) * look->button_row_gap / 2;
         for (const std::string& name : look->button_row) {
@@ -11749,7 +12052,7 @@ void App::DrawPlace(Canvas& c) {
 
 void App::AddButtonHit(float x0, float y0, float x1, float y1, const std::string& hint) {
     static const std::pair<const char*, const char*> kByHint[] = {{"A", "play"},       {"X", "options"}, {"Y", "flip"},
-                                                                  {"RS", "shelf"},      {"-", "settings"}, {"ZL", "transfer"}, {"+", "exit"},
+                                                                  {"RS", "shelf"},      {"LS", "search"},  {"-", "settings"}, {"ZL", "transfer"}, {"+", "exit"},
                                                                   {"L R", "views"},     {"D", "dump"},          {"E", "extraction"}};
     if (hint.size() > 1 && hint[0] == '@') {  // (a button no pad button does the work of: its action itself)
         hits.push_back({x0, y0, x1, y1, -1, -1, hint.substr(1)});
@@ -11916,6 +12219,8 @@ Request App::DoAction(const std::string& action) {
     } else if (action == "shelf" || action == "style") {
         StepStyle(1);
         Notice(std::string{_("Style: ")} + CurStyle().name);
+    } else if (action == "search") {
+        AskSearch();
     } else if (action == "settings") {
         OpenSettings();
     } else if (action == "transfer") {
@@ -12348,6 +12653,9 @@ void App::MakeSlots() {
 }
 
 void App::SaveArrangement() {
+    if (!search.empty()) {
+        return; // (some of the view's games: their places among all of them aren't these)
+    }
     MakeFolders("/nx2-flow/arrange");
     if (std::FILE* f = std::fopen(OnCard("/nx2-flow/arrange/" + CurStyle().id + "@" + ViewKey() + ".txt").c_str(), "wb")) {
         for (std::size_t k = 0; k < slots.size(); ++k) {
@@ -13175,6 +13483,9 @@ std::string App::KeyFor(const std::string& action) {
     }
     if (action == "shelf" || action == "style") {
         return "RS";
+    }
+    if (action == "search") {
+        return "LS";
     }
     if (action == "views") {
         return "L R";
@@ -14171,7 +14482,7 @@ void App::DrawSheet(Canvas& c) {
     }
     const int id = help_at >= 0 ? rows[help_at].id : -1;
     const bool arrows = help_at >= 0 && rows[help_at].arrows;
-    const bool opens = id == kSheetAdvanced || id == kSheetViewLog || id == kSheetPlace || id == kSheetCheck || id == kSheetName || id == kSheetDelete ||
+    const bool opens = id == kSheetAdvanced || id == kSheetViewLog || id == kSheetPlace || id == kSheetCheck || id == kSheetName || id == kSheetDelete || id == kSheetCopy ||
                        id == kSheetCoverCode || id == kSheetCoverGet || id == kSheetCoverForce;
     if (id == kSheetGo) {
         hints.push_back({"A", _("Start game")});

@@ -671,6 +671,7 @@ void TakeNsps(std::vector<Game>& nsps, std::vector<Game>& games) {
         for (Game& base : nsps) {
             if (base.title_id && (base.title_id & 0xFFF) == 0 && base.title_id == of) {
                 base.addons++;
+                base.addon_files.push_back({nsp.path, nsp.id, nsp.size});
                 nsp.title_id = 0;  // (taken: not listed by itself)
                 break;
             }
@@ -684,6 +685,7 @@ void TakeNsps(std::vector<Game>& nsps, std::vector<Game>& games) {
             if (base.title_id && base.title_id == (nsp.title_id & ~0xFFFull)) {
                 if (NewerUpdate(base.update, nsp.path)) {
                     base.update = nsp.path; // (the newest, of several, by the version in their names)
+                    base.update_file = {{nsp.path, nsp.id, nsp.size}};
                 }
                 nsp.title_id = 0; // (taken, an older one too: not listed by itself)
             }

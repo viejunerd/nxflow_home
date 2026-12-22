@@ -18,6 +18,7 @@
 #include "banner.h"
 #include "covers.h"
 #include "diagnostics.h"
+#include "copyin.h"
 #include "extract.h"
 #include "library.h"
 #include "nup_health.h"
@@ -139,14 +140,14 @@ public:
 private:
     enum class Mode { Shelf, Sheet, Advanced, Saves, Settings, Picker, Transfer, LogViewer, Health, Unpack, PickGame, Dups, Styles, Views,
                       Place, PickFolder, Files, Cutting, Zoom, OverlayKeys, ComboButtons, Launch, Sources, Player, Backups,
-                      ViewEdit, Layouts, StyleLook, Nro, Marks };
+                      ViewEdit, Layouts, StyleLook, Nro, Marks, Copying };
     /// A question put to the user over whatever is on screen, and what a yes does (and X, when it has a third answer).
     enum class Ask { None, OpenAdvanced, DeleteSlot, MakeSlot, LeaveTransfer, LaunchWarning, Unpack, SmallSave, StopUnpack, Told, CardOut,
                      Enlarge, UseLoaderSaves, DeleteDups, DeleteMarked, DeleteMarkedSure, Bits, BitsSure, Services, Dump, Exit, ProgressOff, LeftGame,
                      DeleteFile, DeleteFileSure, Cut, Join, UsbSpeed, OverlaySure,
                      RestoreBackup, DeleteBackup, RestoreAside, NoCompat, StandInOn, StandInOff, DeleteNro, UngroupFolder,
                      HostSure, HostSysres, OldSaves, UseLayeredSaves, HomeMoved, HomeLook, Update, Blocks,
-                     DeleteGame, DeleteGameSure, HomeOff };
+                     DeleteGame, DeleteGameSure, HomeOff, Copy, StopCopy, Copied };
 
     struct Row {
         std::string label;
@@ -301,6 +302,21 @@ private:
     void UpdateCutting(const Input& in);
     void FinishCutting(const Parts::Progress& p);
     void DrawCutting(SwitchFrontend::Ui::Canvas& c);
+
+    // A PC's game copied to the card (copyin.h; Mode::Copying).
+    Game copying;
+    CopyIn::Job copy_job;
+    std::string copied_path; // (where it goes, as a path of the card)
+    float copy_since{};
+    std::string CopyStage() const;
+    void AskCopy(const Game& game);
+    void BeginCopy();
+    void FinishCopy(const CopyIn::Progress& p);
+    void SelectCopied();
+    void DrawCopy(SwitchFrontend::Ui::Canvas& c);
+
+    std::string search; // (the shelf shows only what has these words in its name; empty: all of it)
+    void AskSearch();
 
     /// A game's options, on a category (SheetCat); `on_start`: the focus on its Start button.
     void OpenSheet(int cat = 0, bool on_start = false);

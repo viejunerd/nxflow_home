@@ -706,6 +706,18 @@ es "Módulos de Switch no guardados"
 en "They couldn't be put on the card: "
 es "No se pudieron poner en la tarjeta: "
 
+en "Stop copying?"
+es "¿Parar la copia?"
+
+en "What was copied of it so far is deleted from the card."
+es "Lo que se haya copiado hasta ahora se borra de la tarjeta."
+
+en "Stop"
+es "Parar"
+
+en "Continue"
+es "Continuar"
+
 en "Style: "
 es "Estilo: "
 
@@ -1297,9 +1309,6 @@ es "¿Cancelar?"
 en "The files stay as they were."
 es "El archivo a medias se borra y su original se conserva."
 
-en "Continue"
-es "Continuar"
-
 en "Cancel backup?"
 es "¿Cancelar la copia?"
 
@@ -1792,6 +1801,105 @@ es "¿Borrar para siempre los archivos marcados de la tarjeta SD?"
 en "Could not delete all archive files"
 es "No se pudieron borrar todos los archivos"
 
+en "It is on the card already"
+es "Ya está en la tarjeta"
+
+en ". To copy it again, delete that one first (Games from: SD card, the game's settings, Library)."
+es ". Para copiarlo otra vez, borra antes ese (Juegos de: tarjeta SD, opciones del juego, Biblioteca)."
+
+en "Copying it needs "
+es "Para copiarlo hacen falta "
+
+en " free, and the card has "
+es " libres, y la tarjeta tiene "
+
+en " files: the game"
+es " archivos: el juego"
+
+en ", its update"
+es ", su actualización"
+
+en ". It goes to "
+es ". Irá a "
+
+en ". Free on the card: "
+es ". Libre en la tarjeta: "
+
+en "The card is FAT32"
+es "La tarjeta es FAT32"
+
+en "The card may be FAT32"
+es "La tarjeta puede ser FAT32"
+
+en ": what is over 4 GB is cut in parts as it is copied, and read as one."
+es ": lo que pase de 4 GB se parte al copiarlo, y se lee como uno solo."
+
+en "Keep the PC awake and the companion open until it ends."
+es "Deja el PC encendido y el compañero abierto hasta que termine."
+
+en "Copy "
+es "¿Copiar "
+
+en " to the SD card?"
+es " a la tarjeta SD?"
+
+en "Copy"
+es "Copiar"
+
+en "It can't be copied: "
+es "No se puede copiar: "
+
+en "Stopped: nothing of it was left on the card"
+es "Copia parada: no ha quedado nada en la tarjeta"
+
+en "It wasn't copied"
+es "No se ha copiado"
+
+en ". Nothing of it was left on the card."
+es ". No ha quedado nada en la tarjeta."
+
+en "Copied and checked"
+es "Copiado y comprobado"
+
+en ". It is in the SD card's games now. Go to them?"
+es ". Ya está en los juegos de la tarjeta SD. ¿Ir a ellos?"
+
+en "See the SD card's games"
+es "Ver los de la tarjeta"
+
+en "Stay here"
+es "Seguir aquí"
+
+en "Copying to the SD card"
+es "Copiando a la tarjeta SD"
+
+en "The PC doesn't answer: trying again ("
+es "El PC no responde: probando otra vez ("
+
+en "Connecting to the PC..."
+es "Conectando con el PC..."
+
+en "Checking what was written: "
+es "Comprobando lo escrito: "
+
+en "Copying: "
+es "Copiando: "
+
+en "   about "
+es "   unos "
+
+en " min"
+es " min"
+
+en " left"
+es " restantes"
+
+en "Search by name (empty: all of them)"
+es "Buscar por nombre (vacío: todos)"
+
+en ". B: all of them again"
+es ". B: todos otra vez"
+
 en "It is on the USB drive or the PC, which nx2-flow only reads: delete it there"
 es "Está en la unidad USB o en el PC, que nx2-flow solo lee: bórralo allí"
 
@@ -2278,6 +2386,12 @@ es "Iconos en HOME de todos los juegos"
 en "The list of every game here, to put several on the HOME menu at once, or take off those that are there. Nothing is installed until you say so."
 es "La lista de todos los juegos de aquí, para poner varios en el menú HOME a la vez, o quitar los que ya están. No se instala nada hasta que lo digas."
 
+en "Copy to the SD card"
+es "Copiar a la tarjeta SD"
+
+en "Copies it from the PC to the card's games folder, with its update and DLC, to be played without the PC. On a FAT32 card a file of 4 GB or more is cut in parts as it is copied, which are read as one. What is written is checked, and nothing changes on the PC."
+es "Lo copia del PC a la carpeta de juegos de la tarjeta, con su actualización y sus DLC, para jugar sin el PC. En una tarjeta FAT32, un archivo de 4 GB o más se parte al copiarlo y se lee como uno solo. Lo escrito se comprueba, y en el PC no cambia nada."
+
 en "Delete the game"
 es "Borrar el juego"
 
@@ -2577,9 +2691,6 @@ es "Nombre de la copia de los datos guardados de la consola"
 
 en "Copy the console's saved data into slot \""
 es "¿Copiar los datos guardados de la consola en el hueco \""
-
-en "Copy"
-es "Copiar"
 
 en "Copying the console's saved data..."
 es "Copiando los datos guardados de la consola..."
@@ -3220,6 +3331,9 @@ es "Parar la transferencia"
 en "Stay"
 es "Quedarse"
 
+en "Nothing has that name"
+es "Nada tiene ese nombre"
+
 en "This folder is empty"
 es "Esta carpeta está vacía"
 
@@ -3231,6 +3345,9 @@ es "No se encontraron juegos"
 
 en "Nothing in this view"
 es "No hay nada en esta vista"
+
+en "B: all of them again. L and R: search in another view."
+es "B: todos otra vez. L y R: buscar en otra vista."
 
 en "B: back to the folder it is in."
 es "B: volver a la carpeta en la que está."
@@ -3297,6 +3414,9 @@ es "Salir"
 
 en "Back up card"
 es "Copiar tarjeta"
+
+en "Search"
+es "Buscar"
 
 en " parts)"
 es " partes)"
@@ -4381,15 +4501,6 @@ es "Copiando la tarjeta de juego"
 en "Backing up game card for LayeredFS"
 es "Copiando la tarjeta de juego para LayeredFS"
 
-en "   about "
-es "   unos "
-
-en " min"
-es " min"
-
-en " left"
-es " restantes"
-
 en "This style has no Media section"
 es "Este estilo no tiene sección de vídeos"
 
@@ -4515,6 +4626,54 @@ es "solo algunos están en la memoria de este juego"
 
 en "this game has used them already. Close it (HOME, X) and start it again holding R"
 es "este juego ya los ha usado. Ciérralo (HOME, X) y vuelve a iniciarlo manteniendo R"
+
+en " can't be read from the PC"
+es " no se puede leer del PC"
+
+en "the file changed on the PC while it was copied"
+es "el archivo cambió en el PC mientras se copiaba"
+
+en "the connection to the PC broke"
+es "se cortó la conexión con el PC"
+
+en " can't be written"
+es " no se puede escribir"
+
+en "the card didn't take what was written"
+es "la tarjeta no aceptó lo escrito"
+
+en "what the card has isn't what was written: the card may be failing"
+es "lo que hay en la tarjeta no es lo que se escribió: puede que la tarjeta esté fallando"
+
+en "the file is too large to be cut in parts"
+es "el archivo es demasiado grande para partirlo"
+
+en "the folder on the PC has too many folders within folders"
+es "la carpeta del PC tiene demasiadas carpetas anidadas"
+
+en "the folder can't be read from the PC"
+es "la carpeta no se puede leer del PC"
+
+en "the folder on the PC has too many files"
+es "la carpeta del PC tiene demasiados archivos"
+
+en "it can't be put in its place"
+es "no se puede poner en su sitio"
+
+en " can't be put in its place"
+es " no se puede poner en su sitio"
+
+en "nothing to copy was found on the PC"
+es "no se encontró nada que copiar en el PC"
+
+en " MB must be free on the card ("
+es " MB libres necesarios en la tarjeta (hay "
+
+en " MB are)"
+es " MB)"
+
+en "another copy is under way"
+es "ya hay otra copia en marcha"
 
 en "SteamGridDB didn't answer (is the key right?)"
 es "SteamGridDB no respondió (¿es correcta la clave?)"
@@ -5008,17 +5167,8 @@ es "Leyendo el archivo..."
 en "only a whole NSP or XCI file on the SD card can be prepared"
 es "solo se puede preparar un archivo NSP o XCI entero que esté en la tarjeta SD"
 
-en " MB must be free on the card ("
-es " MB libres necesarios en la tarjeta (hay "
-
-en " MB are)"
-es " MB)"
-
 en "Writing in blocks: "
 es "Escribiendo en bloques: "
-
-en "Checking what was written: "
-es "Comprobando lo escrito: "
 
 en "the new file couldn't be put in the old one's place"
 es "no se pudo poner el archivo nuevo en el lugar del antiguo"
@@ -5692,9 +5842,6 @@ es "desconocido"
 en "no connection to the PC"
 es "sin conexión con el PC"
 
-en "the connection to the PC broke"
-es "se cortó la conexión con el PC"
-
 en "it isn't in the folder the PC serves"
 es "no está en la carpeta que sirve el PC"
 
@@ -5724,9 +5871,6 @@ es " no está sirviendo juegos ("
 
 en " can't be read from the PC ("
 es " no se puede leer desde el PC ("
-
-en " can't be written"
-es " no se puede escribir"
 
 en "copying "
 es "la copia de "

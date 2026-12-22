@@ -94,6 +94,11 @@ struct Game {
     std::uint64_t journal_size{};
     std::string update;           // Nsp: its update's NSP beside it (a path of the card), when there is one.
     int addons{};                 // Nsp: NSPs of its add-on content beside it (the game loader reads them).
+    struct Beside {               // Nsp: the files of `update` and `addons`, each with its own title id.
+        std::string path, id;
+        std::uint64_t size{};
+    };
+    std::vector<Beside> update_file, addon_files;
     bool card_dump{};             // Nsp: a game card's dump (XCI), not an NSP.
     bool loader_folder{};         // Folder: exefs/main and romfs.bin (one file or its parts): the game loader can run it too.
     // Folder: the same game's NUP, NSP or game card's dump, also on the card (listed with it, not by itself): to be deleted

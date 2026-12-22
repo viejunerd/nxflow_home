@@ -17,7 +17,7 @@
 #   make clean
 
 # The PC programs and their tests build with the PC's compiler; only the console program needs devkitPro.
-HOST_GOALS := langtest clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest hometest updatetest bundledtest nestedtest deletetest nsztest font stylecheck
+HOST_GOALS := langtest clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest hometest updatetest bundledtest nestedtest deletetest copyintest nsztest font stylecheck
 ifeq ($(strip $(DEVKITPRO)),)
 ifneq ($(filter-out $(HOST_GOALS),$(or $(MAKECMDGOALS),all)),)
 $(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>/devkitpro")
@@ -30,9 +30,9 @@ endif
 
 TARGET   := nx2-flow
 TITLE    := nx2-flow
-VERSION  := 0.9.1-home.11
+VERSION  := 0.9.1-home.11-pc1
 OUT      := out
-SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr update bundled nsz_blocks
+SOURCES  := app copyin covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr update bundled nsz_blocks
 # The rules for a NUP file kept in parts are the game loader's own header: one place for both.
 PARTS    := ../loader/runtime
 HEADERS  := $(wildcard source/*.h) $(PARTS)/nupparts.h $(PARTS)/nup_title.h $(PARTS)/lz4b.h $(PARTS)/nup_toc.h
@@ -206,7 +206,7 @@ $(OUT)/zstd/%.o: $(ZSTD)/%.c
 HOSTCXX  ?= g++
 PYTHON   ?= python
 
-.PHONY: langtest all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest hometest plugintest bannertest updatetest bundledtest nestedtest deletetest nsztest
+.PHONY: langtest all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest hometest plugintest bannertest updatetest bundledtest nestedtest deletetest copyintest nsztest
 all: $(OUT)/$(TARGET).nro
 
 # The test of the table of contents is built with the address and undefined-behaviour sanitizers, as the C side of the loader
@@ -229,7 +229,7 @@ $(OUT)/$(TARGET).nacp: Makefile | $(OUT)
 $(OUT)/$(TARGET).nro: $(OUT)/$(TARGET).elf $(OUT)/$(TARGET).nacp icon.jpg
 	$(TOOLS)/elf2nro $< $@ --nacp=$(OUT)/$(TARGET).nacp --icon=icon.jpg
 
-PREVIEW_SOURCES := preview/main.cpp source/app.cpp source/covers.cpp source/diagnostics.cpp source/images.cpp source/library.cpp source/nup.cpp source/nup_health.cpp source/style.cpp source/sound.cpp source/parts.cpp source/media.cpp source/plugins.cpp source/standin.cpp source/homeicon.cpp source/banner.cpp source/ctr.cpp source/update.cpp
+PREVIEW_SOURCES := preview/main.cpp source/app.cpp source/copyin.cpp source/covers.cpp source/diagnostics.cpp source/images.cpp source/library.cpp source/nup.cpp source/nup_health.cpp source/style.cpp source/sound.cpp source/parts.cpp source/media.cpp source/plugins.cpp source/standin.cpp source/homeicon.cpp source/banner.cpp source/ctr.cpp source/update.cpp
 HOSTCC   ?= gcc
 PREVIEW_QJS := $(foreach q,$(QJS_C),$(OUT)/preview/qjs/$(q).o)
 # (the zstd that reads RVZ files, for a disc's banner: its decompression only)
@@ -364,6 +364,13 @@ deletetest:
 	mkdir -p $(OUT)/preview/delete
 	$(HOSTCXX) -std=gnu++20 -O1 -g -Wall -Isource -I$(PARTS) $(SANITIZE) preview/delete_test.cpp source/library.cpp source/nup.cpp source/images.cpp -o $(OUT)/preview/delete_test$(EXE)
 	$(OUT)/preview/delete_test$(EXE) $(OUT)/preview/delete
+
+# A game copied from a PC to the card (source/copyin.cpp), from a pretend PC: whole, in parts, with the connection breaking, stopped.
+copyintest:
+	rm -rf $(OUT)/preview/copyin
+	mkdir -p $(OUT)/preview/copyin
+	$(HOSTCXX) -std=gnu++20 -O1 -g -Wall -Wextra -pthread -Isource -I$(PARTS) $(SANITIZE) preview/copyin_test.cpp source/copyin.cpp source/library.cpp source/nup.cpp source/images.cpp -o $(OUT)/preview/copyin_test$(EXE)
+	$(OUT)/preview/copyin_test$(EXE) $(OUT)/preview/copyin
 
 # NSZs: a made-up game packed by the nsz tool itself (pip install nsz; loader/tests/make_nsz.py), read by the menu (source/extract.cpp,
 # source/nsz_blocks.cpp) and by the game loader (loader/runtime/nsp.c), which must give what the same game's NSPs give.
