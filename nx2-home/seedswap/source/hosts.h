@@ -44,6 +44,8 @@ bool npdm_for_game(const uint8_t *host, size_t hn, const uint8_t *game, size_t g
 
 bool hosts_npdm(const Host *h, uint8_t **out, size_t *n, char *err, size_t errn);
 int hosts_import(HostSet *s);
+// Why the last title asked for in hosts_import gave no data: the console's code, or what is wrong with them. "" when it did.
+const char *hosts_import_why(void);
 void hosts_forget_asked(uint64_t id);
 void hosts_mark_stale(uint64_t id);
 bool hosts_request(const Host *h);

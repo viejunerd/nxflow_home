@@ -1021,6 +1021,36 @@ int HomeIcons(const std::string& card, const std::string& out) {
         const Flow::Request r = opened(run, id, starts);
         check(r.kind == Flow::Request::Kind::Launch && r.nup == path && starts == 1, std::string{"started, once: "} + c.what);
     }
+    {
+        // (its picture, not the shelf nor what is being done, from the first moment; the text when the card has no picture)
+        const std::string jpg = card + "/nx2-flow/cache/" + id + ".jpg";
+        std::error_code e2;
+        const bool had = std::filesystem::exists(jpg);
+        if (!had) {
+            for (const auto& e : std::filesystem::directory_iterator(card + "/nx2-flow/cache", e2)) {
+                if (e.path().extension() == ".jpg") {
+                    std::filesystem::copy_file(e.path(), jpg, e2);
+                    break;
+                }
+            }
+        }
+        check(std::filesystem::exists(jpg), "a picture to show");
+        Run run;
+        run.out = out;
+        run.app.StartAtOnce(id);
+        run.app.PreStart();
+        run.ProgressShot("homeicon-0-restoring");
+        run.app.Start();
+        run.Shot("homeicon-0-loading");
+        Run none;
+        none.out = out;
+        none.app.StartAtOnce("0400f0000fff1000");
+        none.app.PreStart();
+        none.ProgressShot("homeicon-0-no-picture");
+        if (!had) {
+            std::filesystem::remove(jpg, e2);
+        }
+    }
     write(views, "view\tGames\tgames\n");
     {
         Run run;

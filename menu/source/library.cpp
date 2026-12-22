@@ -1433,6 +1433,22 @@ bool SwitchPatches(const PatchFolder& folder, bool on, std::string& why) {
     return ok;
 }
 
+std::uint32_t FolderLanguages(const Game& game) {
+    for (const char* at : {"/control.nacp", "/control/control.nacp"}) {
+        std::uint32_t flags = 0;
+        if (std::FILE* f = std::fopen(OnCard(game.path + at).c_str(), "rb")) {
+            if (std::fseek(f, 0x302C, SEEK_SET) != 0 || std::fread(&flags, 1, sizeof flags, f) != sizeof flags) {
+                flags = 0;
+            }
+            std::fclose(f);
+        }
+        if (flags) {
+            return flags;
+        }
+    }
+    return 0;
+}
+
 std::vector<std::string> GameBuildIds(const Game& game) {
     std::vector<std::string> ids;
     if (game.form != Game::Form::Folder || game.OnUsb()) {

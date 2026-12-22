@@ -600,11 +600,18 @@ int plat_signature_plugin_install(void) {
     return write_text(VFS_SD, SIGCMD_PLUGIN_FILE, stand_in) ? 1 : -1;
 }
 
+uint64_t plat_running_program(void) {
+    const char *s = getenv("SEEDSWAP_RUNNING");
+    return s ? strtoull(s, NULL, 16) : 0;
+}
+
 int plat_read_program_policy(uint64_t program, uint8_t **npdm, size_t *n, uint8_t info[0x1a4]) {
     const char *root = getenv("SEEDSWAP_PROGRAMS");
     char p[600];
     *npdm = NULL;
     *n = 0;
+    const char *refused = getenv("SEEDSWAP_POLICY_RC");
+    if (refused) return (int)strtoul(refused, NULL, 16);
     if (!root) return -1;
     snprintf(p, sizeof(p), "%s/%016llx/codeinfo.bin", root, (unsigned long long)program);
     FILE *f = fopen(p, "rb");

@@ -89,6 +89,7 @@ typedef struct {
     const char *nro_path;
     const char *nro_argv;
     bool return_to_menu;
+    uint32_t languages; /* SupportedLanguageFlag: 0, American English only */
     bool no_user_select;
     bool verify;
     NspProgressFn progress_cb;

@@ -1713,6 +1713,14 @@ bool nsp_prepare_icon_jpeg(
 /* NACP / CNMT / PFS0 / RomFS / IVFC / NCA3                                   */
 /* -------------------------------------------------------------------------- */
 
+#define NSP_CTRL_FILES 17u /* control.nacp, and an icon for each language that has a name in it */
+static const char *const nsp_icon_names[16] = {
+    "icon_AmericanEnglish.dat", "icon_BritishEnglish.dat", "icon_Japanese.dat", "icon_French.dat", "icon_German.dat",
+    "icon_LatinAmericanSpanish.dat", "icon_Spanish.dat", "icon_Italian.dat", "icon_Dutch.dat", "icon_CanadianFrench.dat",
+    "icon_Portuguese.dat", "icon_Russian.dat", "icon_Korean.dat", "icon_TraditionalChinese.dat", "icon_SimplifiedChinese.dat",
+    "icon_BrazilianPortuguese.dat",
+};
+
 bool nsp_build_nacp(
     uint64_t title_id,
     const char *name,
@@ -1979,7 +1987,10 @@ bool nsp_build_small_romfs(
     for (size_t i = 0; i < count; i++) {
         size_t nlen = strlen(entries[i].name);
         fmeta += align_up_sz(0x20u + nlen, 4u);
-        data_size = align_up_sz(data_size, 0x10u) + entries[i].size;
+        bool again = false; /* the same bytes under another name: kept once */
+        for (size_t j = 0; j < i && !again; j++)
+            again = entries[i].size > 0u && entries[j].data == entries[i].data && entries[j].size == entries[i].size;
+        if (!again) data_size = align_up_sz(data_size, 0x10u) + entries[i].size;
     }
 
     size_t dh_at = 0x50u;
@@ -2023,7 +2034,18 @@ bool nsp_build_small_romfs(
     for (size_t i = 0; i < count; i++) {
         size_t nlen = strlen(entries[i].name);
         size_t next_meta = meta + align_up_sz(0x20u + nlen, 4u);
-        off = align_up_sz(off, 0x10u);
+        uint64_t at = UINT64_MAX;
+        size_t from = 0u;
+        for (size_t j = 0; j < i && at == UINT64_MAX; j++) {
+            if (entries[i].size > 0u && entries[j].data == entries[i].data && entries[j].size == entries[i].size)
+                at = rd64_le(img + fm_at + from + 0x08u);
+            from += align_up_sz(0x20u + strlen(entries[j].name), 4u);
+        }
+        bool again = at != UINT64_MAX;
+        if (!again) {
+            off = align_up_sz(off, 0x10u);
+            at = (uint64_t)off;
+        }
 
         uint32_t bucket_idx = romfs_name_hash(0u, (const uint8_t *)entries[i].name, nlen) % (uint32_t)hf;
         uint32_t prev_bucket = rd32_le(img + fh_at + 4u * bucket_idx);
@@ -2032,16 +2054,18 @@ bool nsp_build_small_romfs(
         uint8_t *rec = img + fm_at + meta;
         wr32_le(rec + 0x00u, 0u);
         wr32_le(rec + 0x04u, (i + 1u < count) ? (uint32_t)next_meta : NSP_ROMFS_NONE);
-        wr64_le(rec + 0x08u, (uint64_t)off);
+        wr64_le(rec + 0x08u, at);
         wr64_le(rec + 0x10u, (uint64_t)entries[i].size);
         wr32_le(rec + 0x18u, prev_bucket);
         wr32_le(rec + 0x1Cu, (uint32_t)nlen);
         memcpy(rec + 0x20u, entries[i].name, nlen);
 
-        if (entries[i].size > 0u && entries[i].data) {
-            memcpy(img + data_at + off, entries[i].data, entries[i].size);
+        if (!again) {
+            if (entries[i].size > 0u && entries[i].data) {
+                memcpy(img + data_at + off, entries[i].data, entries[i].size);
+            }
+            off += entries[i].size;
         }
-        off += entries[i].size;
         meta = next_meta;
     }
 
@@ -2821,13 +2845,21 @@ bool nsp_verify_buffer(
             &ctrl_romfs, &ctrl_romfs_len, err, err_cap)) {
         return false;
     }
-    Pfs0ViewEntry ctrl_files[8];
+    Pfs0ViewEntry ctrl_files[NSP_CTRL_FILES];
     size_t ctrl_fn = 0u;
-    if (!lookup_romfs_view(ctrl_romfs, ctrl_romfs_len, ctrl_files, 8u, &ctrl_fn, err, err_cap)) {
+    if (!lookup_romfs_view(ctrl_romfs, ctrl_romfs_len, ctrl_files, NSP_CTRL_FILES, &ctrl_fn, err, err_cap)) {
         return false;
     }
     const Pfs0ViewEntry *e_nacp = find_pfs0_entry(ctrl_files, ctrl_fn, "control.nacp");
-    const Pfs0ViewEntry *e_icon = find_pfs0_entry(ctrl_files, ctrl_fn, "icon_AmericanEnglish.dat");
+    const Pfs0ViewEntry *e_icon = NULL;
+    if (e_nacp && e_nacp->size == 0x4000u) { /* one for each language it lists */
+        uint32_t langs = rd32_le(e_nacp->data + 0x302Cu);
+        for (size_t i = 0; i < 16u; i++) {
+            if (!(langs >> i & 1u)) continue;
+            e_icon = find_pfs0_entry(ctrl_files, ctrl_fn, nsp_icon_names[i]);
+            if (!e_icon) break;
+        }
+    }
     if (!e_nacp || !e_icon) {
         set_err(err, err_cap, "Control RomFS missing control.nacp or icon.");
         return false;
@@ -3066,11 +3098,16 @@ bool nsp_build_to_file(
         goto cleanup;
     }
 
-    const NspMemEntry ctrl_romfs_entries[2] = {
-        {"control.nacp", nacp, nacp_len},
-        {"icon_AmericanEnglish.dat", icon_jpeg, icon_jpeg_len}
-    };
-    if (!nsp_build_small_romfs(ctrl_romfs_entries, 2u, &ctrl_romfs, &ctrl_romfs_len, err, err_cap)) {
+    /* Added for nx2-flow: the languages the title lists (cfg->languages; none: American English, as before), each with its icon.
+     * The console answers a program that asks its language with its own only when the title lists it. */
+    const uint32_t langs = (cfg->languages & 0xFFFFu) ? cfg->languages & 0xFFFFu : 1u;
+    wr32_le(nacp + 0x302Cu, langs);
+    NspMemEntry ctrl_romfs_entries[NSP_CTRL_FILES] = {{"control.nacp", nacp, nacp_len}};
+    size_t ctrl_n = 1u;
+    for (size_t i = 0; i < 16u; i++) {
+        if (langs >> i & 1u) ctrl_romfs_entries[ctrl_n++] = (NspMemEntry){nsp_icon_names[i], icon_jpeg, icon_jpeg_len};
+    }
+    if (!nsp_build_small_romfs(ctrl_romfs_entries, ctrl_n, &ctrl_romfs, &ctrl_romfs_len, err, err_cap)) {
         goto cleanup;
     }
     uint8_t ctrl_hdr[0x200];

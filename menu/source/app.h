@@ -7,6 +7,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <set>
@@ -87,7 +88,7 @@ public:
     /// This menu's own path (`sdmc:/...nro`), as the homebrew loader gave it: a plugin's {menu}.
     void SetSelf(const std::string& path) { self_nro = path; }
     /// A game to start as soon as the games are read, by its title id (its icon on the HOME menu: homeicon.h).
-    void StartAtOnce(const std::string& id) { start_wanted = id; }
+    void StartAtOnce(const std::string& id) { start_wanted = start_icon = id; }
     /// What the Joy-Con mouse is doing (main_switch.cpp), shown under the frame rate when that is shown.
     void SetPointerNote(const char* note) { pointer_note = note ? note : ""; }
     /// The right stick turns the game brought forward, by hand: its directions are not the cursor's then.
@@ -397,6 +398,12 @@ private:
     std::string renderer{"auto"};
     std::string self_nro;
     std::string start_wanted; // (StartAtOnce's, until it is started or can't be)
+    std::string start_icon;   // (the same, kept: its picture is what is shown while it starts, not the shelf or what is being done)
+    bool start_picture_read{};
+    SwitchFrontend::Ui::Image start_picture, start_backdrop; // (its icon, and that made small and blurred, to fill the screen)
+    std::chrono::steady_clock::time_point start_since{};
+    bool StartShown();
+    bool DrawStartPicture(SwitchFrontend::Ui::Canvas& c, const std::string& line);
     int start_from{-1};       // (where its icon says the game is: HomeIcon::WhereIs)
     unsigned start_seen{};    // (the sources looked in already: 1 the SD card, 2 a USB drive, 4 a PC)
     float start_wait{};       // (seconds waited for its USB drive since it was read last)

@@ -157,6 +157,10 @@ from HOME for the console to know it).
   0.9.1 doesn't read it: after the update, Switch 2 games start with the game loader until you say otherwise.)
 - **A game's options (X) > Start with**: *Default*, *LayeredFS* or *Game loader*. Stored as `start` in the
   game's `game.cfg`. A 32-bit Switch game doesn't have this choice.
+- **A Switch 2 game's NSP or XCI** starts through LayeredFS by default; its own *Start with* can say *Game loader* (hardly tried: go
+  back to LayeredFS if it doesn't start).
+- **Game language** (Settings, and each game's options) works through LayeredFS too, but for 32-bit games: a small patch of the game's
+  `sdk`, put in `sdmc:/kaihen/exefs_patches/nx2-flow/` while it runs. `layered-log.txt` says so in its `language:` line.
 
 | on the card | how it starts |
 |---|---|

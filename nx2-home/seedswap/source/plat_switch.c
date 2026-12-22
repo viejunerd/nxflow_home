@@ -1033,6 +1033,11 @@ int plat_signature_plugin_install(void) {
     return ok ? 1 : -1;
 }
 
+uint64_t plat_running_program(void) {
+    u64 id = 0;
+    return R_SUCCEEDED(svcGetInfo(&id, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0)) ? id : 0;
+}
+
 int plat_read_program_policy(uint64_t program, uint8_t **npdm, size_t *n, uint8_t info[0x1a4]) {
     static const u8 STORAGES[] = {NcmStorageId_SdCard, NcmStorageId_BuiltInUser, NcmStorageId_GameCard};
     *npdm = NULL;
@@ -1042,7 +1047,7 @@ int plat_read_program_policy(uint64_t program, uint8_t **npdm, size_t *n, uint8_
     Result last_rc = open_loader_root(&ldr, &owned);
     if (R_FAILED(last_rc)) {
         app_log("host %016llx: cannot open fsp-ldr root (0x%x)", (unsigned long long)program, (unsigned)last_rc);
-        return -1;
+        return (int)last_rc;
     }
     int found = -1;
     for (int a = program >> 56 == 0x04 ? 1 : 0; a >= 0 && found; a--)
@@ -1069,7 +1074,11 @@ int plat_read_program_policy(uint64_t program, uint8_t **npdm, size_t *n, uint8_
                 last_rc = rc;
                 continue;
             }
-            if (code_info[0x1a0] == 1 && R_SUCCEEDED(fsFsOpenFile(&code, "/main.npdm", FsOpenMode_Read, &f))) {
+            if (code_info[0x1a0] != 1)
+                app_log("host %016llx: storage %u, attributes %d: opened, but with no code data", (unsigned long long)program,
+                        STORAGES[s], a);
+            else if (R_FAILED(rc = fsFsOpenFile(&code, "/main.npdm", FsOpenMode_Read, &f))) last_rc = rc;
+            else {
                 uint8_t *d = NULL;
                 if (R_SUCCEEDED(fsFileGetSize(&f, &size)) && size >= 0x80 && size <= 0x10000 &&
                     (d = malloc((size_t)size)) && R_SUCCEEDED(fsFileRead(&f, 0, d, (u64)size, 0, &got)) &&
@@ -1088,7 +1097,7 @@ int plat_read_program_policy(uint64_t program, uint8_t **npdm, size_t *n, uint8_
     if (owned) serviceClose(&ldr);
     if (found != 0)
         app_log("host %016llx: console policy read failed (last 0x%x)", (unsigned long long)program, (unsigned)last_rc);
-    return found;
+    return found == 0 ? 0 : last_rc ? (int)last_rc : -1;
 }
 
 int plat_read_system_patcher(uint8_t **out, size_t *size, char *err, size_t errn) {

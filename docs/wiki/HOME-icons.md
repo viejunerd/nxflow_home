@@ -62,6 +62,23 @@ the one it was installed with, so the next time nx2-flow opens it says so:
 and it isn't asked again until the game moves once more. In **HOME icons of all games**, such an icon says *Moved*: **A**
 reinstalls it there too.
 
+## While the game starts
+
+![The game's picture as it starts](../screenshots/starting.jpg)
+
+The game's picture is shown until it runs. After some seconds, a line under it says what is being done. A question or an error
+is still asked or said, as from the shelf.
+
+## Its language
+
+An icon lists the languages of its game: started through LayeredFS, a game runs in the icon's place, and the console tells it its
+own language only when the icon has it. Icons put there before `0.9.1-home.7` list English only: put them there again.
+
+## If the permissions can't be read (`0xe3b20002`)
+
+Up to `0.9.1-home.6`, nx2-flow could leave the console refusing to read any game's permissions until it was restarted, and no
+Switch 2 game could be chosen. Turn the console off and on, start kaiHEN and try again. It doesn't happen from `0.9.1-home.7` on.
+
 ## Good to know
 
 - kaiHEN has to be running: after the console is turned off, start it again before opening an icon. If one doesn't open then, open

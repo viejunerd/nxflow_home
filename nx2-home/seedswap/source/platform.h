@@ -111,7 +111,10 @@ int plat_hen_protocol(void);
 int plat_signature_patches(void);
 int plat_signature_patches_set(bool on);
 int plat_signature_plugin_install(void);
+// 0, or the console's result code (-1 when there is none).
 int plat_read_program_policy(uint64_t program, uint8_t **npdm, size_t *n, uint8_t info[0x1a4]);
+// The title this program runs over (the one the homebrew menu was opened with), or 0.
+uint64_t plat_running_program(void);
 
 int plat_read_system_patcher(uint8_t **out, size_t *size, char *err, size_t errn);
 

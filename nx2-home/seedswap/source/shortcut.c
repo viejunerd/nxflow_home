@@ -153,6 +153,24 @@ static int by_name(const void *a, const void *b) {
     return c ? c : strcmp(x->id, y->id);
 }
 
+static uint32_t sc_le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+
+// The languages in a launcher's control data (after its program: "ASET", with where the control data is at 0x18); 0: none said.
+static uint32_t sc_languages(const char *nro) {
+    uint8_t h[0x20], a[0x28], v[4];
+    uint32_t langs = 0;
+    FILE *f = fopen(nro, "rb");
+    if (!f) return 0;
+    if (fread(h, 1, sizeof(h), f) == sizeof(h) && !memcmp(h + 0x10, "NRO0", 4)) {
+        long end = (long)sc_le32(h + 0x18);
+        if (!fseek(f, end, SEEK_SET) && fread(a, 1, sizeof(a), f) == sizeof(a) && !memcmp(a, "ASET", 4) &&
+            sc_le32(a + 0x20) >= 0x3030 && !fseek(f, end + (long)sc_le32(a + 0x18) + 0x302c, SEEK_SET) && fread(v, 1, 4, f) == 4)
+            langs = sc_le32(v);
+    }
+    fclose(f);
+    return langs;
+}
+
 int shortcut_list(Shortcut **out) {
     VfsEntry *e = NULL;
     int count = 0, n = 0, cap = 0;
@@ -178,6 +196,7 @@ int shortcut_list(Shortcut **out) {
         snprintf(s->name, sizeof(s->name), "%s", m.name);
         snprintf(s->publisher, sizeof(s->publisher), "%s", m.author);
         snprintf(s->version, sizeof(s->version), "%s", m.version);
+        s->languages = sc_languages(fs);
         s->app = sc_recorded(id);
         if (!s->app) s->app = shortcut_app_id(id, 0, NSP_SW2_PID_MIN, NSP_SW2_PID_MAX); // (its record lost)
         s->on_home = home_is_ours(s->app);
@@ -235,24 +254,38 @@ static bool host_ok(const Host *h) {
     return ok;
 }
 
-// Every Switch 2 game on the console that can be chosen: those whose permissions are known already, then the others.
+// Every Switch 2 game on the console that can be chosen: those SeedSwap has as hosts already (also the ones whose permissions
+// aren't known yet: choosing one asks for them again), then the others. The one this runs over goes first.
 int shortcut_donors(const Library *L, AppEntry **out) {
     int n = 0, cap = 0;
     *out = NULL;
+    AppEntry *all = NULL;
+    int na = apps_list(&all);
     for (int i = 0; i < L->hs.count; i++) {
         const Host *h = &L->hs.list[i];
-        if (!host_ok(h) || !grow(out, &cap, n + 1, sizeof(AppEntry))) continue;
+        if ((h->id >> 56) != 0x04 || home_is_ours(h->id)) continue;
+        bool there = false;
+        for (int k = 0; k < na && !there; k++) there = all[k].id == h->id;
+        if ((!there && !host_ok(h)) || !grow(out, &cap, n + 1, sizeof(AppEntry))) continue;
         AppEntry *e = &(*out)[n++];
         memset(e, 0, sizeof(*e));
         e->id = h->id;
         snprintf(e->name, sizeof(e->name), "%s", h->name);
     }
+    free(all);
     AppEntry *more = NULL;
     int k = lib_host_candidates(L, &more);
     for (int i = 0; i < k; i++)
         if ((more[i].id >> 56) == 0x04 && !home_is_ours(more[i].id) && grow(out, &cap, n + 1, sizeof(AppEntry)))
             (*out)[n++] = more[i];
     free(more);
+    uint64_t running = plat_running_program();
+    for (int i = 1; i < n; i++)
+        if ((*out)[i].id == running) {
+            AppEntry e = (*out)[i];
+            memmove(*out + 1, *out, (size_t)i * sizeof(AppEntry));
+            (*out)[0] = e;
+        }
     return n;
 }
 
@@ -267,31 +300,62 @@ uint64_t shortcut_donor(const Library *L, char *name, size_t n) {
     return id;
 }
 
+static bool donor_write(uint64_t id, char *err, size_t errn) {
+    char text[64];
+    mkdirs(VFS_SD, SHORTCUT_DIR);
+    snprintf(text, sizeof(text), "donor=%016llx\n", (unsigned long long)id);
+    if (write_text(VFS_SD, SC_DONOR, text)) return true;
+    snprintf(err, errn, _("The SD card can't be written (%s)."), vfs_last_error());
+    return false;
+}
+
 bool shortcut_donor_choose(Library *L, const AppEntry *app, char *err, size_t errn) {
-    char e2[200], text[64];
+    char e2[200], why[120];
     AppEntry a = *app;
     uint64_t was = L->hs.count ? L->hs.list[L->host].id : 0;
     int i = hosts_find(&L->hs, a.id);
-    if (i < 0) {
+    bool added = i < 0;
+    if (!added && host_ok(&L->hs.list[i])) return donor_write(a.id, err, errn);
+    if (added) {
         if (!lib_host_add(L, a.id, a.name, err, errn)) return false;
-        i = hosts_find(&L->hs, a.id);
-        bool ok = i >= 0 && host_ok(&L->hs.list[i]);
-        if (!ok) lib_host_remove(L, a.id, e2, sizeof(e2));
-        int back = was ? hosts_find(&L->hs, was) : -1;
-        if (back >= 0) lib_set_host(L, back);
-        if (!ok) {
-            snprintf(err, errn, _("%s's permissions couldn't be read. A game card has to be in the console, and an archived game "
-                     "has to be downloaded again. Otherwise, choose another game."), a.name[0] ? a.name : _("The game"));
-            return false;
-        }
+    } else { // (a host with no data, or with data that aren't good: read again)
+        hosts_mark_stale(a.id);
+        lib_load(L);
     }
-    mkdirs(VFS_SD, SHORTCUT_DIR);
-    snprintf(text, sizeof(text), "donor=%016llx\n", (unsigned long long)a.id);
-    if (!write_text(VFS_SD, SC_DONOR, text)) {
-        snprintf(err, errn, _("The SD card can't be written (%s)."), vfs_last_error());
+    snprintf(why, sizeof(why), "%s", hosts_import_why());
+    i = hosts_find(&L->hs, a.id);
+    bool ok = i >= 0 && host_ok(&L->hs.list[i]);
+    if (!ok && added) lib_host_remove(L, a.id, e2, sizeof(e2));
+    int back = was ? hosts_find(&L->hs, was) : -1;
+    if (back >= 0) lib_set_host(L, back);
+    if (ok) return donor_write(a.id, err, errn);
+    const char *name = a.name[0] ? a.name : _("The game");
+    app_log("icons: the permissions of %s (%016llx) couldn't be read (%s)", name, (unsigned long long)a.id,
+            why[0] ? why : "no reason given");
+    // fs 6400-6449, permission denied: a program changed the process of the Loader session they all share (nx2-flow itself did,
+    // up to 0.9.1-home.6). It stays so until the console restarts, whichever game is chosen.
+    unsigned long rc = strtoul(why, NULL, 16);
+    if (!strncmp(why, "0x", 2) && (rc & 0x1ff) == 2 && ((rc >> 9) & 0x1fff) >= 6400 && ((rc >> 9) & 0x1fff) < 6450) {
+        snprintf(err, errn, _("The console refuses to read any game's permissions until it restarts (%s). Turn it off and on again, start "
+                 "kaiHEN and come back here."), why);
         return false;
     }
-    return true;
+    snprintf(err, errn, _("%s's permissions couldn't be read (%s). A game card has to be in the console, and an archived game "
+             "has to be downloaded again. Otherwise, choose another game."), name, why[0] ? why : "?");
+    return false;
+}
+
+// With none chosen: the game this runs over, when it is one that can be.
+bool shortcut_donor_running(Library *L) {
+    char err[400];
+    AppEntry *apps = NULL;
+    uint64_t running = plat_running_program();
+    int n = running ? shortcut_donors(L, &apps) : 0;
+    bool ok = false;
+    for (int i = 0; i < n && !ok; i++)
+        if (apps[i].id == running) ok = shortcut_donor_choose(L, &apps[i], err, sizeof(err));
+    free(apps);
+    return ok;
 }
 
 // The title an icon gets: always the same for a game, so that making it again replaces it. `salt` moves on to another when
@@ -412,6 +476,9 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
         .loader_bytes = shortcut_loader, .loader_size = (size_t)(shortcut_loader_end - shortcut_loader),
         .npdm_path = npdm_fs, .out_path = nsp_fs, .name = s->name, .author = s->publisher, .version = s->version,
         .title_id_hex = hex, .icon_bytes = icon, .icon_size = icon_n, .nro_path = menu_at, .nro_argv = argv,
+        // (the game's languages: started through LayeredFS it runs in the icon's place, and the console answers it with its own
+        // language only if the icon's title lists it. Not known: all those with a name in the title)
+        .languages = s->languages & 0xffff ? s->languages : 0xffff,
         .return_to_menu = false, .no_user_select = false, .verify = true, .progress_cb = build_step, .progress_ctx = &st,
     };
     char e2[200] = "";

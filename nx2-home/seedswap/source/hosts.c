@@ -434,10 +434,14 @@ static void id_add(uint64_t **arr, int *n, int *cap, uint64_t id) {
     if (grow(arr, cap, *n + 1, sizeof(**arr))) (*arr)[(*n)++] = id;
 }
 
+static char g_why[120];
+const char *hosts_import_why(void) { return g_why; }
+
 static bool learn(Host *h, const uint8_t *npdm, size_t nn, const uint8_t *info, const char *from) {
     char why[120] = "";
     if (kept_same(h, npdm, nn, info)) return false;
     if (!npdm_host_ok(npdm, nn, h->id, info, 0x1a4, why, sizeof(why))) {
+        snprintf(g_why, sizeof(g_why), "%s", why);
         bool said = false;
         for (int i = 0; i < g_refused_count; i++) said |= g_refused[i] == h->id;
         if (!said) {
@@ -501,7 +505,10 @@ int hosts_import(HostSet *s) {
             if (!before) id_add(&g_asked, &g_asked_count, &g_asked_cap, h->id);
             uint8_t *npdm = NULL, info[0x1a4];
             size_t nn = 0;
-            if (plat_read_program_policy(h->id, &npdm, &nn, info) == 0)
+            g_why[0] = 0;
+            int rc = plat_read_program_policy(h->id, &npdm, &nn, info);
+            if (rc) snprintf(g_why, sizeof(g_why), "0x%x", (unsigned)rc);
+            else
                 stored += learn(h, npdm, nn, info, home_is_ours(h->id) ? "HOME install" : "the console");
             free(npdm);
         }

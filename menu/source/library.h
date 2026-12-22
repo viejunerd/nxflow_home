@@ -259,6 +259,8 @@ bool SwitchPatches(const PatchFolder& folder, bool on, std::string& why);
 bool PatchNameFits(const std::string& file, const std::string& build_id);
 /// The build ids of a game folder's modules (exefs/main, subsdk0-9, sdk), hex and lower case; empty when it has no exefs/.
 std::vector<std::string> GameBuildIds(const Game& game);
+/// The languages a game's folder says it has (its control.nacp's SupportedLanguageFlag); 0: not known.
+std::uint32_t FolderLanguages(const Game& game);
 
 /// A name as a slot may have it: letters, digits, spaces, "-", "_" and ".", at most 32 of
 /// them, and not "default". Empty when nothing usable is left of what was typed.

@@ -57,6 +57,10 @@ What is not in nx2-flow:
   once, or take them off.
 - **The Switch 2 game to borrow from is yours to choose**: any you have on the
   console. It is remembered, **Y** changes it, and it isn't modified.
+- **The game's own picture while it starts**: opened from its icon, the game's
+  icon fills the screen until it runs, not nx2-flow's shelf.
+- **Your language**: the icon lists the game's languages, so that a game started
+  through LayeredFS is told the console's; *Game language* works there too.
 - **Games on an external USB drive**, or on a PC. The icon remembers where its
   game is and reads it by itself, whatever the shelf is showing; it waits for a
   drive that is slow to start, and finds a game you moved to the card, or back.

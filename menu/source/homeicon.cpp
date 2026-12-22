@@ -72,6 +72,11 @@ std::vector<std::uint8_t> Nacp(const Game& game) {
         std::copy(publisher.begin(), publisher.end(), nacp.begin() + static_cast<std::ptrdiff_t>(lang * 0x300 + 0x200));
     }
     std::copy(version.begin(), version.end(), nacp.begin() + 0x3060);
+    // (the game's languages, for the title nx2-home makes of this: the console answers what runs in its place by them)
+    const std::uint32_t languages = game.form == Game::Form::Folder ? FolderLanguages(game) : 0;
+    for (int k = 0; k < 4; ++k) {
+        nacp[0x302C + k] = static_cast<std::uint8_t>(languages >> (8 * k));
+    }
     return nacp;
 }
 

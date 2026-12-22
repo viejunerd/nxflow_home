@@ -13,6 +13,7 @@ typedef struct {
     char publisher[128];
     char version[16];
     uint64_t app;
+    uint32_t languages; // the game's, as nx2-flow wrote them in its launcher (control.nacp's SupportedLanguageFlag); 0: not known
     int place;   // where its game is, as nx2-flow found it last (SHORTCUT_DIR/<id>.from): 0 the SD card, 1 a USB drive, 2 a PC; -1
     int badge;   // the place its icon on HOME shows (<id>.badge, written here): the same, 3 none; -1 not known
     bool on_home;
@@ -37,6 +38,7 @@ const char *shortcut_keys(void);
 int shortcut_donors(const Library *L, AppEntry **out);
 uint64_t shortcut_donor(const Library *L, char *name, size_t n);
 bool shortcut_donor_choose(Library *L, const AppEntry *app, char *err, size_t errn);
+bool shortcut_donor_running(Library *L);
 
 uint64_t shortcut_app_id(const char *id, unsigned salt, uint64_t lo, uint64_t hi);
 bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb, char *err, size_t errn);

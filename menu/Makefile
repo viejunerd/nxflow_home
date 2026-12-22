@@ -17,7 +17,7 @@
 #   make clean
 
 # The PC programs and their tests build with the PC's compiler; only the console program needs devkitPro.
-HOST_GOALS := clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest hometest font stylecheck
+HOST_GOALS := langtest clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest hometest font stylecheck
 ifeq ($(strip $(DEVKITPRO)),)
 ifneq ($(filter-out $(HOST_GOALS),$(or $(MAKECMDGOALS),all)),)
 $(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>/devkitpro")
@@ -30,7 +30,7 @@ endif
 
 TARGET   := nx2-flow
 TITLE    := nx2-flow
-VERSION  := 0.9.1-home.6
+VERSION  := 0.9.1-home.7
 OUT      := out
 SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr update
 # The rules for a NUP file kept in parts are the game loader's own header: one place for both.
@@ -94,7 +94,7 @@ endif
 # (both consoles: the 32-bit module, rom32, put in a 32-bit game: its files from its NSP and its saves from the card)
 USB_O    += $(OUT)/rom32_nso.o $(OUT)/ovl32_nso.o
 HOMEPUT_O := $(if $(filter switch1,$(CONSOLE)),,$(OUT)/homeput_nro.o)
-OBJECTS  := $(foreach s,$(SOURCES),$(OUT)/$(s).o) $(OUT)/standin_nro.o $(OUT)/homeicon_nro.o $(HOMEPUT_O) $(OUT)/lfs_run.o $(OUT)/compat_core.o $(USB_O) $(foreach z,$(ZSTD_C),$(OUT)/zstd/$(z).o) $(foreach q,$(QJS_C),$(OUT)/qjs/$(q).o)
+OBJECTS  := $(foreach s,$(SOURCES),$(OUT)/$(s).o) $(OUT)/standin_nro.o $(OUT)/homeicon_nro.o $(HOMEPUT_O) $(OUT)/lfs_run.o $(OUT)/zbic.o $(OUT)/compat_core.o $(USB_O) $(foreach z,$(ZSTD_C),$(OUT)/zstd/$(z).o) $(foreach q,$(QJS_C),$(OUT)/qjs/$(q).o)
 HEADERS  += $(wildcard source/lfs/*.h) $(wildcard source/usb/*.h)
 .DEFAULT_GOAL := all
 
@@ -147,7 +147,11 @@ $(OUT)/ovl32_nso.o: source/ovl32_nso.S $(OVL32_NSO) | $(OUT)
 	$(CC) $(ARCH) -DOVL32_NSO='"$(OVL32_NSO)"' -c $< -o $@
 
 $(OUT)/lfs_run.o: source/lfs/lfs_run.c $(wildcard source/lfs/*.h) | $(OUT)
-	$(CC) $(CFLAGS) -Wno-format-truncation -c $< -o $@
+	$(CC) $(CFLAGS) -Wno-format-truncation -I$(ZSTD) -c $< -o $@
+
+# (the game loader's own reading of ZBIC, how a Switch 2 game's sdk may be packed: lfs/lfs_lang.h)
+$(OUT)/zbic.o: $(PARTS)/zbic.c | $(OUT)
+	$(CC) $(CFLAGS) -DNX2_LOADER -c $< -o $@
 
 $(OUT)/compat_core.o: source/compat_core.c source/compat_core.h | $(OUT)
 	$(CC) $(CFLAGS) -Wno-format-truncation -I$(ZSTD) -c $< -o $@
@@ -191,7 +195,7 @@ $(OUT)/zstd/%.o: $(ZSTD)/%.c
 HOSTCXX  ?= g++
 PYTHON   ?= python
 
-.PHONY: all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest hometest plugintest bannertest
+.PHONY: langtest all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest hometest plugintest bannertest
 all: $(OUT)/$(TARGET).nro
 
 # The test of the table of contents is built with the address and undefined-behaviour sanitizers, as the C side of the loader
@@ -308,6 +312,12 @@ kindtest:
 	mkdir -p $(OUT)/preview
 	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Wextra -Isource preview/kind_test.cpp -o $(OUT)/preview/kind_test$(EXE)
 	$(OUT)/preview/kind_test$(EXE)
+
+# Host unit tests for the language told to a game through LayeredFS (source/lfs/lfs_lang.h): the function found, the patch as read back.
+langtest: $(PREVIEW_ZSTD)
+	mkdir -p $(OUT)/preview/lang
+	$(HOSTCC) -std=gnu11 -O2 -Wall -Wextra $(SANITIZE) -Isource -I$(PARTS) -I$(ZSTD) preview/lang_test.c $(PREVIEW_ZSTD) -o $(OUT)/preview/lang_test$(EXE)
+	$(OUT)/preview/lang_test$(EXE) $(OUT)/preview/lang
 
 # Host unit tests for the games' programs for the HOME menu (source/homeicon.cpp): made, read back, and their argument.
 hometest:

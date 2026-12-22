@@ -1900,6 +1900,9 @@ es "Cargador de juegos: desde el archivo del juego junto a esta carpeta. Layered
 en "Game loader: straight from its file. LayeredFS: in place of an installed title (unpacks once), for a game that fails with the game loader."
 es "Cargador de juegos: directamente desde su archivo. LayeredFS: en lugar de un título instalado (se desempaqueta una vez), para un juego que falla con el cargador de juegos."
 
+en "LayeredFS: in place of an installed title. Game loader: straight from the .nsp or .xci file, which has to stay on the card; hardly tried with Switch 2 games: go back to LayeredFS if it doesn't start. Each way keeps its own saves."
+es "LayeredFS: en lugar de un título instalado. Cargador de juegos: directamente desde el archivo .nsp o .xci, que tiene que seguir en la tarjeta; apenas probado con juegos de Switch 2: vuelve a LayeredFS si no arranca. Cada forma guarda sus propias partidas."
+
 en " The other options follow from this one."
 es " Las demás opciones dependen de esta."
 
@@ -1932,6 +1935,12 @@ es "En lugar de"
 
 en "Installed donor title replaced at launch. With Saves on the card off, its saves are swapped with the game's while it runs and restored when nx2-flow reopens. "
 es "El título donante instalado que se sustituye al iniciar. Con Partidas en la tarjeta desactivado, sus partidas se cambian por las del juego mientras se juega y se restauran cuando se vuelve a abrir nx2-flow. "
+
+en "Game language"
+es "Idioma del juego"
+
+en "The language this game is told to use. Default: the one in Settings. Console's: the console's language if the game has it, otherwise the nearest one it has, or English. The game must have the language chosen."
+es "El idioma que se le indica a este juego. Predeterminado: el de Ajustes. El de la consola: el idioma de la consola si el juego lo tiene; si no, el más parecido que tenga, o el inglés. El juego debe tener el idioma elegido."
 
 en "May replace its own copy"
 es "Puede sustituir su propia copia"
@@ -1971,12 +1980,6 @@ es "Predeterminado (Sí)"
 
 en "Hold + and - for two seconds in the game (or the buttons of Settings > Overlay buttons): frame rate limit, console mode, CPU boost and the performance panel. A 32-bit module: what needs the game loader (refresh rate, VRR, FSR, resolution) isn't there. On by default.\002Set it to Off if the game stutters or closes."
 es "Mantén + y - dos segundos en el juego (o los botones de Ajustes > Botones del overlay): límite de fotogramas, modo de la consola, aceleración de CPU y el panel de rendimiento. Un módulo de 32 bits: lo que necesita el cargador de juegos (frecuencia, VRR, FSR, resolución) no está. Activado por defecto.\002Ponlo en No si el juego va a tirones o se cierra."
-
-en "Game language"
-es "Idioma del juego"
-
-en "The language this game is told to use. Default: the one in Settings. Console's: the console's language if the game has it, otherwise the nearest one it has, or English. The game must have the language chosen."
-es "El idioma que se le indica a este juego. Predeterminado: el de Ajustes. El de la consola: el idioma de la consola si el juego lo tiene; si no, el más parecido que tenga, o el inglés. El juego debe tener el idioma elegido."
 
 en "Restore defaults"
 es "Restablecer valores"
@@ -2647,8 +2650,8 @@ es "El cargador de juegos solo arranca juegos de 64 bits. Un juego de 32 bits se
 en "How Switch games start unless their own options say otherwise. Game loader: from the NSP, XCI or folder as it is, with the overlay and the performance options. 32-bit games always start through LayeredFS."
 es "Cómo se inician los juegos de Switch salvo que sus propias opciones digan otra cosa. Cargador de juegos: desde el NSP, XCI o carpeta tal cual, con el overlay y las opciones de rendimiento. Los juegos de 32 bits siempre se inician mediante LayeredFS."
 
-en "The language games are told to use, with the game loader, unless a game's own options say another. Console's: the console's language if the game has it, otherwise the nearest one it has, or English. Also for games opened from their HOME icon."
-es "El idioma que se les indica a los juegos con el cargador de juegos, salvo que las opciones de un juego digan otro. El de la consola: el idioma de la consola si el juego lo tiene; si no, el más parecido que tenga, o el inglés. También para los juegos abiertos desde su icono del menú HOME."
+en "The language games are told to use, unless a game's own options say another. Console's: the console's language if the game has it, otherwise the nearest one it has, or English. Also for games opened from their HOME icon."
+es "El idioma que se dice a los juegos que usen, salvo que las opciones de un juego digan otro. El de la consola: el idioma de la consola si el juego lo tiene; si no, el más parecido que tenga, o inglés. También para los juegos abiertos desde su icono de HOME."
 
 en "Style"
 es "Estilo"
@@ -5076,6 +5079,9 @@ es "falló la preparación de TLS"
 
 en "TLS handshake failed"
 es "falló el saludo TLS"
+
+en ": the console's date is wrong, set it in System Settings"
+es ": la fecha de la consola está mal, ponla bien en la Configuración de la consola"
 
 en "failed to send HTTP request"
 es "no se pudo enviar la petición HTTP"

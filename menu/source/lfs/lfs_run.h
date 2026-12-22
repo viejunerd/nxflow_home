@@ -64,6 +64,8 @@ typedef struct {
     int ovl_limit;          //   the frame rate limit: 0 the game's own, 1 unlocked, 30, 60
     int ovl_boost;          //   the CPU boost always on
     const char *ovl_keys;   //   the buttons that open its menu (menu.cfg's overlay_keys), or NULL: its defaults
+    const char* language;   // the language it is told (a console language code: lfs_lang.h), or NULL: the console's answer to the title
+    int language_auto;      //   it wasn't chosen, it is the console's: left alone in place of itself, where the console says it too
     int console_mode;       // a 32-bit game: the console mode it is told by its 32-bit module (0 the console's, 1 handheld, 2 docked)
 } LfsGame;
 

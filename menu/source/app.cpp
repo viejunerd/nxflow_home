@@ -24,6 +24,7 @@
 
 #include "compat_extract.h"
 #include "covers.h"
+#include "images.h"
 #include "media.h"
 #include "platform.h"
 #include "transfer.h"
@@ -346,8 +347,9 @@ int GpuForced(const std::string& said) {
     const int mb = std::atoi(said.c_str());
     return mb > 0 && mb <= 4096 ? mb : 0;
 }
-// The languages offered for Game language (menu.cfg's language=, a game's own in its game.cfg): the console's language codes. Only
-// the game loader answers the game's question of its language, so only its starts follow this. (From pull request #120.)
+// The languages offered for Game language (menu.cfg's language=, a game's own in its game.cfg): the console's language codes. The
+// game loader answers the game's question of its language with it; through LayeredFS, a patch of its sdk does (lfs/lfs_lang.h).
+// (From pull request #120.)
 struct GameLanguage {
     const char* code;
     const char* name;
@@ -3449,7 +3451,13 @@ void App::BeginDump(bool layered) {
 // An NSP of a Switch game's, or a game card's dump (not a 32-bit game's): the game loader can run it in place, with its update NSP
 // beside it, through the Switch 2's own code for Switch games (/nx2-flow/compat/, the console's keys). A dump only once it is known
 // which game it holds (CardGames, with the keys).
+// A Switch 2 game's is opened the same way, without that code; hardly tried, so only when its own options say so (LoaderIfAsked).
 static bool NspByLoader(const Game& game) {
+#ifndef NX2FLOW_SWITCH1
+    if (game.form == Game::Form::Nsp && game.kind == 2) {
+        return !game.card_dump || game.title_id;
+    }
+#endif
     return game.form == Game::Form::Nsp && game.kind == 1 && (!game.card_dump || game.title_id);
 }
 // An unpacked game (a folder with exefs/main and romfs.bin, not a 32-bit game's): the game loader reads its files where they are.
@@ -3475,6 +3483,14 @@ static bool ByLoader(const Game& game) {
         return false;
     }
     return game.form == Game::Form::Nup || LoaderDup(game) || NspByLoader(game) || FolderByLoader(game);
+}
+// Whether the game loader would run it from a Switch 2 game's NSP or XCI: LayeredFS unless the game's own options say the loader.
+static bool LoaderIfAsked(const Game& game) {
+    if (game.kind != 2 || game.form == Game::Form::Nup || FolderByLoader(game)) {
+        return false;
+    }
+    const Game* dup = LoaderDup(game);
+    return dup ? dup->form == Game::Form::Nsp : NspByLoader(game);
 }
 static const char* const kCompatFiles[] = {"/nx2-flow/compat/compat0.nso.zst", "/nx2-flow/compat/compat1.nso.zst", "/nx2-flow/compat/compat2.nso.zst"};
 
@@ -3554,7 +3570,7 @@ bool App::StartsLayered(const Game& game) const {
 
 // How a game starts when its options don't say: with the game loader, unless Settings say otherwise. (A 32-bit Switch game only has LayeredFS: ByLoader.)
 bool App::DefaultLayered(const Game& game) const {
-    return IsSwitch1(game) ? start1_layered : start_layered;
+    return LoaderIfAsked(game) || (IsSwitch1(game) ? start1_layered : start_layered);
 }
 
 // The console's modules for Switch games, which the game loader needs for one. Not on the card: taken out of this program's own
@@ -3789,12 +3805,14 @@ Request App::StartGame(Game& game) {
         Notice(_("Cannot start game: ") + game.error, true);
         return {};
     }
-    if ((!StartsLayered(game) || !lfs.usable) && AskBeforeLoader(game)) {
+    // (without LayeredFS the loader takes its place, but for a game it only runs when asked to)
+    const bool by_loader = !StartsLayered(game) || (!lfs.usable && !LoaderIfAsked(game));
+    if (by_loader && AskBeforeLoader(game)) {
         return {};
     }
     if (game.form == Game::Form::Folder) {
         // a game folder with its NUP or NSP file still here: the game loader runs that file where LayeredFS isn't to be used
-        if (const Game* nup = LoaderDup(game); nup && (!StartsLayered(game) || !lfs.usable)) {
+        if (const Game* nup = LoaderDup(game); nup && by_loader) {
             Game copy = *nup;
             return StartGame(copy);
         }
@@ -3816,7 +3834,7 @@ Request App::StartGame(Game& game) {
     }
     if (StartsLayered(game)) {
         if (!lfs.usable) {
-            if (game.form != Game::Form::Nup && !NspByLoader(game) && !FolderByLoader(game)) {
+            if (LoaderIfAsked(game) || (game.form != Game::Form::Nup && !NspByLoader(game) && !FolderByLoader(game))) {
 #ifdef NX2FLOW_SWITCH1
                 PutQuestion(Ask::Told, _("Atmosphère required"),
                             _("This is a 32-bit game, which the game loader can't run: it starts in place of an installed title through "
@@ -3852,7 +3870,7 @@ Request App::StartGame(Game& game) {
             Notice(std::string{_("Keys missing: ")} + kKeys + _(" (the game loader opens the file with them)"), true);
             return {};
         }
-        if (!CompatReady(game)) {
+        if (game.kind != 2 && !CompatReady(game)) {
             return {};
         }
         Finish();
@@ -3932,6 +3950,33 @@ bool App::AskBeforeLoader(const Game& game) {
     return true;
 }
 
+/// The console's language as far as a game has it, else the nearest it has (as the game loader's nx2_language_for picks it).
+/// Empty when the game's languages aren't known: the console's own answer is left then.
+static std::string LanguageFor(std::string console, std::uint32_t has) {
+    static const char* const codes[] = {"en-US", "en-GB", "ja", "fr", "de", "es-419", "es", "it", "nl",
+                                        "fr-CA", "pt", "ru", "ko", "zh-Hant", "zh-Hans", "pt-BR", "pl", "th"};
+    static const int near_to[] = {1, 0, -1, 9, -1, 6, 5, -1, -1, 3, 15, -1, -1, 14, 13, 10, -1, -1};
+    const std::string as_said = console;
+    console = console == "zh-CN" ? "zh-Hans" : console == "zh-TW" ? "zh-Hant" : console;
+    for (int k = 0; has && k < 18; ++k) {
+        if (console != codes[k]) {
+            continue;
+        }
+        if (has >> k & 1) {
+            return as_said;
+        }
+        if (near_to[k] >= 0 && has >> near_to[k] & 1) {
+            return codes[near_to[k]];
+        }
+        for (int j = 0; j < 18; ++j) {
+            if (has >> j & 1) {
+                return codes[j];
+            }
+        }
+    }
+    return {};
+}
+
 Platform::LayeredStart App::LayeredFor(const Game& game) const {
     const Settings cfg = ReadSettings(game.Folder() + "/game.cfg");
     Platform::LayeredStart s;
@@ -3985,6 +4030,10 @@ Platform::LayeredStart App::LayeredFor(const Game& game) const {
     s.ovl_counter = Value(cfg, "fps") == "on";
     s.ovl_keys = CombosText(overlay_combos);
     s.console_mode = Value(cfg, "mode") == "handheld" ? 1 : Value(cfg, "mode") == "docked" ? 2 : 0;
+    s.language = Value(cfg, "language").empty() ? game_language : Value(cfg, "language");
+    if (s.language.empty() || s.language == "system") {
+        s.language = LanguageFor(Platform::Language(), FolderLanguages(game)), s.language_auto = true;
+    }
     s.noaoc = Value(cfg, "aoc") == "off";  // (game.cfg's aoc=off: the title's add-on content, as before, not the game folder's aoc/)
     s.gpu_mb = static_cast<unsigned>(GpuForced(Value(cfg, "gpu")));  // (the game's options: Graphics memory)
     s.usb_image = game.usb_image, s.usb_code = game.usb_code;
@@ -5848,6 +5897,13 @@ std::vector<App::Row> App::SheetRows() {
     if (!lfs.usable) {
         start_help += " " + lfs.why;
     }
+    if (LoaderIfAsked(*game)) {
+        start_help = _("LayeredFS: in place of an installed title. Game loader: straight from the .nsp or .xci file, which has to stay on the "
+                       "card; hardly tried with Switch 2 games: go back to LayeredFS if it doesn't start. Each way keeps its own saves.");
+        if (!lfs.usable) {
+            start_help += " " + lfs.why;
+        }
+    }
     start_help += _(" The other options follow from this one.");
     add(kCatStart, kSheetStart, {_("Start with"), start, start_help, !only_layered && !game->Remote()});
     const bool standin_now = standin_on(Value(game_cfg, "standin"), game_kind);
@@ -5877,6 +5933,14 @@ std::vector<App::Row> App::SheetRows() {
              std::string{_("Installed donor title replaced at launch. With Saves on the card off, its saves are swapped with the game's "
                          "while it runs and restored when nx2-flow reopens. ")} + kind_rule,
              true});
+        if (game_kind != 4) {
+            const std::string lang = Value(game_cfg, "language");
+            add(kCatStart, kSheetLanguage,
+                {_("Game language"), lang.empty() ? _("Default (") + GameLanguageName(game_language) + ")" : GameLanguageName(lang),
+                 _("The language this game is told to use. Default: the one in Settings. Console's: the console's language if the game has "
+                   "it, otherwise the nearest one it has, or English. The game must have the language chosen."),
+                 true});
+        }
         add(kCatStart, kSheetSelf,
             {_("May replace its own copy"), Value(game_cfg, "self") == "off" ? _("No") : _("Yes"),
              _("Allow running over this game's own installed copy. It then uses the installed update, DLC and saves, which may not match "
@@ -6300,6 +6364,9 @@ void App::ChangeSheet(int row, int dir, bool press) {
         return;
     }
     if (row == kSheetLanguage) {
+        if (StartsLayered(*game) && game->kind == 4) {
+            return; // (a 32-bit game's sdk isn't patched)
+        }
         const int now = std::max(0, GameLanguageAt(Value(game_cfg, "language")));
         const int to = (now + (dir < 0 ? kGameLanguageCount - 1 : 1)) % kGameLanguageCount;
         if (to) {
@@ -7501,7 +7568,7 @@ std::vector<App::Row> App::SettingsRows() {
                     true});
 #endif
     rows.push_back({_("Game language"), GameLanguageName(game_language),
-                    _("The language games are told to use, with the game loader, unless a game's own options say another. Console's: the "
+                    _("The language games are told to use, unless a game's own options say another. Console's: the "
                     "console's language if the game has it, otherwise the nearest one it has, or English. Also for games opened from their "
                     "HOME icon."),
                     true});
@@ -8595,6 +8662,11 @@ void App::Draw(Canvas& c) {
     row_hits.clear();
     row_lists_active = 0;
     ++SwitchFrontend::Ui::g_draw_frame;
+    if (mode == Mode::Shelf && ask == Ask::None && StartShown() &&
+        DrawStartPicture(c, usb_scanning ? (source_pc ? _("Looking for the PC's games...") : _("Reading the USB drive...")) : "")) {
+        DrawNotice(c); // (its drive waited for: B gives up)
+        return;
+    }
     if (mode == Mode::Player) {
         DrawPlayer(c);
     } else if (mode == Mode::Transfer) {
@@ -12801,7 +12873,100 @@ bool App::Labels() {
     return show_labels && (styles.empty() || CurStyle().labels);
 }
 
+/// A game opened from its HOME icon is on its way: until it starts, a question is asked, or it can't be started.
+bool App::StartShown() {
+    return !start_icon.empty() && (!start_wanted.empty() || (layered_pending && Selected() && Selected()->id == start_icon));
+}
+
+/// A picture made `w` by `h`, smoothly: the canvas in software takes the nearest pixel, and small ones show as squares.
+static Image Smooth(const Image& from, int w, int h) {
+    Image out;
+    out.w = w;
+    out.h = h;
+    out.px.resize(static_cast<std::size_t>(w) * h);
+    for (int y = 0; y < h; ++y) {
+        const float v = std::clamp((y + 0.5f) * from.h / h - 0.5f, 0.0f, from.h - 1.0f);
+        const int y0 = static_cast<int>(v), y1 = std::min(y0 + 1, from.h - 1);
+        for (int x = 0; x < w; ++x) {
+            const float u = std::clamp((x + 0.5f) * from.w / w - 0.5f, 0.0f, from.w - 1.0f);
+            const int x0 = static_cast<int>(u), x1 = std::min(x0 + 1, from.w - 1);
+            const float fx = u - x0, fy = v - y0;
+            const u32 p[4] = {from.px[static_cast<std::size_t>(y0) * from.w + x0], from.px[static_cast<std::size_t>(y0) * from.w + x1],
+                              from.px[static_cast<std::size_t>(y1) * from.w + x0], from.px[static_cast<std::size_t>(y1) * from.w + x1]};
+            u32 color = 0xFF000000u;
+            for (int ch = 0; ch < 24; ch += 8) {
+                const float top = (p[0] >> ch & 0xFF) * (1 - fx) + (p[1] >> ch & 0xFF) * fx;
+                const float bottom = (p[2] >> ch & 0xFF) * (1 - fx) + (p[3] >> ch & 0xFF) * fx;
+                color |= static_cast<u32>(top * (1 - fy) + bottom * fy + 0.5f) << ch;
+            }
+            out.px[static_cast<std::size_t>(y) * w + x] = color;
+        }
+    }
+    return out;
+}
+
+/// The picture of the game opened from its HOME icon, alone on the screen. `line`: what is being done, said only when it takes
+/// long (saves being moved, a drive that isn't there yet). False when the game has no picture on the card.
+bool App::DrawStartPicture(Canvas& c, const std::string& line) {
+    if (!start_picture_read) {
+        start_picture_read = true;
+        start_since = std::chrono::steady_clock::now();
+        if (Images::LoadFile(OnCard(std::string{kCache} + "/" + start_icon + ".jpg"), start_picture, 512) && !start_picture.Empty()) {
+            constexpr int N = 32;
+            Image small;
+            small.w = small.h = N;
+            small.px.resize(N * N);
+            for (int y = 0; y < N; ++y) {
+                for (int x = 0; x < N; ++x) {
+                    small.px[y * N + x] = start_picture.px[static_cast<std::size_t>(y * start_picture.h / N) * start_picture.w + x * start_picture.w / N];
+                }
+            }
+            for (int pass = 0; pass < 4; ++pass) { // (each pixel the average of those round it)
+                const std::vector<u32> from = small.px;
+                for (int y = 0; y < N; ++y) {
+                    for (int x = 0; x < N; ++x) {
+                        unsigned sum[3] = {0, 0, 0}, n = 0;
+                        for (int v = std::max(0, y - 2); v <= std::min(N - 1, y + 2); ++v) {
+                            for (int u = std::max(0, x - 2); u <= std::min(N - 1, x + 2); ++u, ++n) {
+                                for (int ch = 0; ch < 3; ++ch) {
+                                    sum[ch] += from[v * N + u] >> (8 * ch) & 0xFF;
+                                }
+                            }
+                        }
+                        small.px[y * N + x] = 0xFF000000u | sum[2] / n << 16 | sum[1] / n << 8 | sum[0] / n;
+                    }
+                }
+            }
+            start_backdrop = Smooth(small, 640, 640);
+            if (start_picture.w == start_picture.h && start_picture.w < 360) {
+                start_picture = Smooth(start_picture, 360, 360);
+            }
+        }
+    }
+    if (start_picture.Empty()) {
+        return false;
+    }
+    const float W = static_cast<float>(c.Width()), H = static_cast<float>(c.Height());
+    const float seconds = std::chrono::duration<float>(std::chrono::steady_clock::now() - start_since).count();
+    FillGradientV(c, 0, 0, c.Width(), c.Height(), MakeColor(0, 0, 0), MakeColor(0, 0, 0));
+    DrawFitted(c, start_backdrop, 0, 0, W, H, 0.38f);
+    const float size = 360.0f, x = (W - size) / 2, y = (H - size) / 2 - 24;
+    DrawFitted(c, start_picture, x, y, x + size, y + size, 1.0f, false);
+    for (int k = 0; k < 8; ++k) {
+        const float a = seconds * 6.0f + k * 0.785398f;
+        FillDisc(c, W / 2 + std::cos(a) * 14.0f, y + size + 52 + std::sin(a) * 14.0f, 3.2f, MakeColor(255, 255, 255, static_cast<u8>(30 + 200 * k / 7)));
+    }
+    if (seconds > 4.0f && !line.empty()) {
+        const std::string said = font.Truncate(line, 16, c.Width() - 160);
+        font.Draw(c, (c.Width() - font.Measure(said, 16)) / 2, c.Height() - 40, said, 16, MakeColor(255, 255, 255, 0xB0));
+    }
+    return true;
+}
+
 void App::DrawProgress(Canvas& c, const std::string& title, const std::string& line, int files, float seconds) {
+    if (StartShown() && DrawStartPicture(c, title)) {
+        return;
+    }
     const int W = c.Width(), H = c.Height();
     FillGradientV(c, 0, 0, W, H, kColBg, kColBg);
     font.Draw(c, 48, 62, "nx2-flow", 26, kColText);

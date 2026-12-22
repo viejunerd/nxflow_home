@@ -98,9 +98,13 @@ static const char *const kSpanish[][2] = {
     {"Its icon is uninstalled. The game, its options and its saves stay in nx2-flow.",
      "Se desinstala su icono. El juego, sus opciones y sus partidas se quedan en nx2-flow."},
     {"Reading the SD card", "Leyendo la tarjeta SD"},
-    {"%s's permissions couldn't be read. A game card has to be in the console, and an archived game has to be downloaded again. "
+    {"The console refuses to read any game's permissions until it restarts (%s). Turn it off and on again, start kaiHEN and come "
+     "back here.",
+     "La consola se niega a leer los permisos de ningún juego hasta que se reinicie (%s). Apágala y enciéndela, inicia kaiHEN y "
+     "vuelve aquí."},
+    {"%s's permissions couldn't be read (%s). A game card has to be in the console, and an archived game has to be downloaded again. "
      "Otherwise, choose another game.",
-     "No se pudieron leer los permisos de %s. Una tarjeta de juego tiene que estar en la consola, y un juego archivado hay que "
+     "No se pudieron leer los permisos de %s (%s). Una tarjeta de juego tiene que estar en la consola, y un juego archivado hay que "
      "volver a descargarlo. Si no, elige otro juego."},
     {"The game", "este juego"},
     {"The SD card can't be written (%s).", "No se puede escribir en la tarjeta SD (%s)."},

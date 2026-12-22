@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <algorithm>
 #include <cstring>
+#include <ctime>
 #include <memory>
 #include <string>
 #include <vector>
@@ -190,9 +191,22 @@ bool Open(Line& line, const std::string& host, bool tls, std::string& error) {
     }
     line.connection_open = true;
     if (R_FAILED(sslConnectionSetSocketDescriptor(&line.connection, line.sock, &taken)) ||
-        R_FAILED(sslConnectionSetHostName(&line.connection, host.c_str(), static_cast<u32>(host.size()))) ||
-        R_FAILED(sslConnectionDoHandshake(&line.connection, nullptr, nullptr, nullptr, 0))) {
-        error = _("TLS handshake failed");
+        R_FAILED(sslConnectionSetHostName(&line.connection, host.c_str(), static_cast<u32>(host.size())))) {
+        error = _("TLS setup failed");
+        line.Close();
+        return false;
+    }
+    if (const Result rc = sslConnectionDoHandshake(&line.connection, nullptr, nullptr, nullptr, 0); R_FAILED(rc)) {
+        // (why: the certificate's own error when that is what was refused, as the console writes its codes)
+        const Result cert = sslConnectionGetVerifyCertError(&line.connection);
+        const Result said = R_FAILED(cert) ? cert : rc;
+        char code[32];
+        std::snprintf(code, sizeof code, " (%04u-%04u)", 2000u + R_MODULE(said), static_cast<unsigned>(R_DESCRIPTION(said)));
+        error = std::string{_("TLS handshake failed")} + code;
+        // (a clock behind this build, or years ahead: every certificate is out of its dates)
+        if (const std::time_t now = std::time(nullptr); now < 1796083200 || now > 1796083200 + 5ll * 365 * 86400) {
+            error += _(": the console's date is wrong, set it in System Settings");
+        }
         line.Close();
         return false;
     }
@@ -218,7 +232,10 @@ int Get(const std::string& url, const std::string& to_file, std::string& moved, 
     const std::string path = slash == std::string::npos ? "/" : url.substr(slash);
     Line line;
     if (!Open(line, host, tls, error)) {
-        return -1;
+        if (!tls || !Open(line, host, tls, error)) { // (once more: a first handshake may fail on a connection just woken)
+            return -1;
+        }
+        error.clear();
     }
     const std::string request =
         "GET " + path + " HTTP/1.0\r\nHost: " + host + "\r\nUser-Agent: covers/1.0\r\n" + headers + "Connection: close\r\n\r\n";
@@ -555,6 +572,8 @@ static LfsGame GameOf(const LayeredStart& start) {
     g.ovl_boost = start.ovl_boost ? 1 : 0;
     g.ovl_keys = start.ovl_keys.empty() ? nullptr : start.ovl_keys.c_str();
     g.console_mode = start.console_mode;
+    g.language = start.language.empty() ? nullptr : start.language.c_str();
+    g.language_auto = start.language_auto ? 1 : 0;
     return g;
 }
 

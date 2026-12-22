@@ -229,7 +229,7 @@ options its plugin gives it, and an installed title only its mods, saves, views 
 | Row | What it does |
 |---|---|
 | Start with | *Default* (the game loader, since 0.9.1), *LayeredFS* or *Game loader*. Choose LayeredFS if the game fails with the game loader. A 32-bit Switch game only has LayeredFS; a file on a USB drive or a PC only the game loader. |
-| Game language | (Game loader) The language this game is told the console has. The game must have it. |
+| Game language | The language this game is told the console has. The game must have it. |
 | Add-on content (DLC) | *Off* for a game that doesn't start with its DLC. Not for 32-bit games. |
 | In place of | (LayeredFS) The installed title the game runs in place of: *Automatic*, *The title the menu is opened over*, *At random*, or one title. |
 | May replace its own copy | (LayeredFS) *Yes*: the game may run in place of its own installed copy, with that copy's update, added content and saves. |

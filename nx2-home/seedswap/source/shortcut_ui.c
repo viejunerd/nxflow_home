@@ -339,6 +339,11 @@ static void ask_put(void) {
         return;
     }
     if (!S.donor) {
+        begin(_("Switch 2 games"), _("Reading the game's permissions"));
+        if (shortcut_donor_running(&S.lib)) S.donor = shortcut_donor(&S.lib, S.donor_name, sizeof(S.donor_name));
+        S.dlg = D_NONE;
+    }
+    if (!S.donor) {
         open_donors(true);
         return;
     }

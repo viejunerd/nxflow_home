@@ -14,6 +14,7 @@
 #include "lfs_core.h"
 #include "lfs_donor.h"
 #include "lfs_run.h"
+#include "lfs_lang.h"
 
 #ifndef NX2FLOW_VERSION
 #define NX2FLOW_VERSION "dev"
@@ -1579,6 +1580,24 @@ static int move_in(u64 folder_id, u64 donor, FlowState *s) {
             copy_tree(from, PATCHES, NULL, 0);
             say("the patches: %d files copied to " PATCHES "%s\n", mods_files, mods_errors ? " WITH ERRORS" : "");
         }
+    }
+    // (the language, a patch of the game's sdk beside them: lfs_lang.h)
+    if (G->language && G->language[0] && G->kind != 4 && !(G->language_auto && is_self(donor)) && is_dir(ex)) {
+        const char *why = "the patches' folder is in use";
+        int ok = s->patches[0] != 0;
+        if (!ok && !exists(PATCHES)) {
+            mkdir(PATCHES_ROOT, 0777);
+            snprintf(s->patches, sizeof s->patches, "(language)");  // (said first: whatever is there goes at the put back)
+            ok = !flow_state_write(s) && !mkdir(PATCHES, 0777);
+            if (!ok) {
+                why = "the patches' folder couldn't be made";
+                s->patches[0] = 0;
+                flow_state_write(s);
+            }
+        }
+        snprintf(sdk, sizeof sdk, "%s/sdk", ex);
+        if (ok && !lang_patch(sdk, G->language, PATCHES, &why)) say("language: the game is told \"%s\" (a patch of its sdk)\n", G->language);
+        else say("language: \"%s\" can't be told to the game (%s): it has the console's answer\n", G->language, why);
     }
     say("the game's code and files are in %s\n", at);
     return 0;

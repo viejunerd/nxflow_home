@@ -266,13 +266,28 @@ static int npdm_in(FsFileSystem *fs) {
 // gives each Switch 2 homebrew program a clone of the fsp-ldr root (hen/README.md), and its OpenCodeFileSystem (command 0) takes
 // the content attributes, the storage and the program id, and gives the program's code (its ExeFS) read-only. The request is built
 // here, so it doesn't hang on the libounce version's own fsldr call. The storages a game may be on, in the order HEN tries them.
+// Not fsldrInitialize: every clone shares the console's own Loader object, and libounce before 2026-11-17 sends SetCurrentProcess
+// on it, which makes that object this process's: from then on fs refuses everybody's requests on it (2002-6400) until the console
+// restarts, nx2-home's reading of a game's permissions among them.
 static int npdm_by_loader(u64 id) {
+#ifdef NX2FLOW_SWITCH1
     const Result init = fsldrInitialize();
     if (R_FAILED(init)) {
         say("  %016llx: fsp-ldr not given (result %x)\n", (unsigned long long)id, init);
         return -1;
     }
     Service *ldr = fsldrGetServiceSession();
+#else
+    const Handle given = smGetServiceOverride(smEncodeName("fsp-ldr"));
+    if (given == INVALID_HANDLE) {
+        say("  %016llx: fsp-ldr not given\n", (unsigned long long)id);
+        return -1;
+    }
+    Service session;
+    serviceCreate(&session, given);
+    session.own_handle = 0;  // (the loader's: not closed here)
+    Service *ldr = &session;
+#endif
     // (each storage with the content attributes HEN gives (1), then with none (0): a game card answered fs 2002-2998 with 1 and
     // opened with 0 (2026-11-29). Built-in and SD answer "not found" (lr 2008-0002) for a title that isn't there)
     static const u8 storages[6] = {NcmStorageId_BuiltInUser, NcmStorageId_BuiltInUser, NcmStorageId_SdCard, NcmStorageId_SdCard,
@@ -298,7 +313,9 @@ static int npdm_by_loader(u64 id) {
         last = rc;
     }
     if (out < 0) say("  %016llx: its code couldn't be opened through fsp-ldr (the last result %x)\n", (unsigned long long)id, last);
+#ifdef NX2FLOW_SWITCH1
     fsldrExit();
+#endif
     return out;
 }
 static int npdm_flags(u64 id) {
