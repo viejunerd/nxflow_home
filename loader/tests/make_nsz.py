@@ -209,7 +209,8 @@ with open(f'{out}/prod.keys', 'w') as f:
 
 # the tool, told not to compare the made-up keys with the real ones' checksums
 import subprocess
-run = "import sys; from nsz.nut import Keys; Keys.crc32_checksum.clear(); import nsz; sys.argv[0] = 'nsz'; nsz.main()"
+# (its own processes forked, for the made-up keys to be taken there too: Python 3.14 starts them anew)
+run = "import sys, multiprocessing; multiprocessing.set_start_method('fork'); from nsz.nut import Keys; Keys.crc32_checksum.clear(); import nsz; sys.argv[0] = 'nsz'; nsz.main()"
 for folder, how in (('block', ['-B']), ('block14', ['-B', '-s', '14']), ('solid', ['-S'])):
     os.makedirs(f'{out}/{folder}', exist_ok=True)
     said = subprocess.run([sys.executable, '-c', run, '-C', '-l', '3', *how, '-t', '2', '--keys', f'{out}/prod.keys', '-o', f'{out}/{folder}', f'{out}/nsp'],
