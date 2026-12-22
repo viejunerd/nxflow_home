@@ -30,7 +30,7 @@ endif
 
 TARGET   := nx2-flow
 TITLE    := nx2-flow
-VERSION  := 0.9.1-home.11-pc1
+VERSION  := 0.9.1-home.11-pc2
 OUT      := out
 SOURCES  := app copyin covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr update bundled nsz_blocks
 # The rules for a NUP file kept in parts are the game loader's own header: one place for both.

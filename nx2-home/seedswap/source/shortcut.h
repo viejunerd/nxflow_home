@@ -43,5 +43,11 @@ bool shortcut_donor_running(Library *L);
 uint64_t shortcut_app_id(const char *id, unsigned salt, uint64_t lo, uint64_t hi);
 bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb, char *err, size_t errn);
 bool shortcut_take_off(Shortcut *s, char *err, size_t errn);
+// Every file of a launcher whose icon is off HOME: its game is gone (SHORTCUT_DIR/<id>.*).
+void shortcut_forget(const char *id);
+// One launcher, by its game's id, even with its .nro lost or damaged: false when it has no title recorded.
+bool shortcut_find(const char *id, Shortcut *out);
 
 int shortcut_run(const char *ids, const char *menu);
+// Takes one icon off (nx2-flow deleted its game and asked already), says how it went and leaves.
+int shortcut_run_remove(const char *id, const char *menu);

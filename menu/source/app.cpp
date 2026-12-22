@@ -2712,6 +2712,9 @@ Request App::Update(const Input& in, float dt) {
 Request App::UpdateInner(const Input& in, float dt) {
     time += dt;
     last_dt = dt;
+    if (mode != Mode::Shelf || ask != Ask::None) {
+        x_armed = false;
+    }
     if (compat_running) { // (the Switch modules being taken out: nothing else until then)
         const CompatExtract::State now = CompatExtract::Look();
         if (!now.finished) {
@@ -2883,8 +2886,7 @@ Request App::UpdateInner(const Input& in, float dt) {
         return {};
     }
     if (removal_pending) {
-        DoDeleteGame(); // (the frame that says "deleting" has been shown)
-        return {};
+        return DoDeleteGame(); // (the frame that says "deleting" has been shown)
     }
     if (source_pending) {
         FinishSource(); // (the frame that says "reading" has been shown)
@@ -3118,9 +3120,34 @@ Request App::UpdateShelf(const Input& in) {
         }
         return {};
     }
+    // X: let go soon, its action (the options); held on a game, the question that deletes it, with its HOME icon
+    bool x_now = in.x;
+    if (carry < 0) {
+        // (an arranged style's places are made as it is first moved in or drawn: until then, on no game)
+        const int at = !Arranged() ? selected : slot_sel >= 0 && slot_sel < static_cast<int>(slots.size()) ? slots[slot_sel] : -1;
+        const Game* on = at >= 0 && at < count ? &games[at] : nullptr;
+        if (x_armed) {
+            if (!on || on->path != x_path || dx || dy || in.a || in.b || in.y || in.zl || in.zr) {
+                x_armed = false; // (another thing was done meanwhile: neither)
+            } else if (!in.hold_x) {
+                x_armed = false;
+                x_now = true;
+            } else if ((x_hold += last_dt) >= 0.6f) {
+                x_armed = false;
+                selected = at;
+                AskDeleteGame(games[at]);
+                return {};
+            }
+        } else if (in.x && in.hold_x && on && on->IsGame()) {
+            x_armed = true;
+            x_hold = 0.0f;
+            x_path = on->path;
+            x_now = false;
+        }
+    }
     const int was_selected = selected, was_lap = lap, was_slot = slot_sel;
-    if (Arranged() && carry < 0 && (in.x || in.y)) {
-        const std::string act = in.x ? CurStyle().key_x : CurStyle().key_y;
+    if (Arranged() && carry < 0 && (x_now || in.y)) {
+        const std::string act = x_now ? CurStyle().key_x : CurStyle().key_y;
         if (slots[slot_sel] >= 0) {
             return DoAction(act);
         }
@@ -3171,9 +3198,9 @@ Request App::UpdateShelf(const Input& in) {
             const int page = nav == "grid" ? columns * 3 : nav == "vertical" ? 6 : 5;
             Jump(in.zr ? page : -page);
         }
-        if (in.x || in.y) {
-            const std::string act = styles.empty() ? std::string{in.x ? "options" : "flip"}
-                                                   : (in.x ? CurStyle().key_x : CurStyle().key_y);
+        if (x_now || in.y) {
+            const std::string act = styles.empty() ? std::string{x_now ? "options" : "flip"}
+                                                   : (x_now ? CurStyle().key_x : CurStyle().key_y);
             return DoAction(act);
         }
         if (in.a) {
@@ -5633,15 +5660,6 @@ Request App::UpdateAsk(const Input& in) {
         removal_keep_saves = false;
         AskDeleteGameSure();
         break;
-    case Ask::HomeOff: { // (nx2-home, with no game to put there: the list of those that are)
-        std::string why;
-        if (!HomeIcon::WriteInstaller(why)) {
-            Notice(_("HOME icons can't be installed: ") + why, true);
-            break;
-        }
-        const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
-        return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs({}, menu, home_badges, HomeIcon::MarkKey(home_marks))};
-    }
     case Ask::DeleteFile:
         PutQuestion(Ask::DeleteFileSure, _("Sure? This can't be undone"),
                     _("The file is deleted for good: there is no bin to take it back from. Its saves and settings stay."), "", _("No, keep it"), true);
@@ -6109,7 +6127,10 @@ void App::AskDeleteGame(const Game& game) {
     text += removal_shared ? _("Its settings, mods and saves stay: the same game is also installed, or on the USB drive or PC.")
             : saves        ? _("Its settings, mods, covers and SAVES on the card go too. X deletes the game and keeps its saves.")
                            : _("Its settings, mods and covers go too. It has no saves in /nx2-flow.");
-    PutQuestion(Ask::DeleteGame, _("Delete ") + game.title + "?", text, saves ? _("Delete all, saves too") : _("Delete"), _("Back"), true);
+    if (!removal_shared && HomeIcon::OnHome(removal.id)) {
+        text += std::string{" "} + _("Its icon is taken off the HOME menu too.");
+    }
+    PutQuestion(Ask::DeleteGame, Lang::Fill(_("Delete {game}?"), {{"game", game.title}}), text, saves ? _("Delete all, saves too") : _("Delete"), _("Back"), true);
     if (saves) {
         ask_x = _("Keep its saves");
     }
@@ -6124,12 +6145,12 @@ void App::AskDeleteGameSure() {
     ask_x = _("Yes, delete it");
 }
 
-void App::DoDeleteGame() {
+Request App::DoDeleteGame() {
     removal_pending = false;
     busy.clear();
     const std::vector<std::string> keep = KeptFolders();
     bool ok = RemoveFiles(removal, removal_keep_saves || removal_shared, keep);
-    const bool on_home = Exists(std::string{HomeIcon::kFolder} + "/" + removal.id + ".ini");
+    const bool on_home = HomeIcon::OnHome(removal.id);
     // (its settings and saves only once its files are gone: with one left, the game is still there to be played)
     if (ok && !removal_shared && removal.id.size() == 16) {
         Game of;
@@ -6186,11 +6207,16 @@ void App::DoDeleteGame() {
     mode = Mode::Shelf;
     Notice(ok ? _("Deleted ") + removal_title : _("Not all of it could be deleted"), !ok);
     if (ok && on_home && !removal_shared) {
-        PutQuestion(Ask::HomeOff, _("Its HOME icon is still there"),
-                    _("The game is gone, but its icon is still installed on the HOME menu and would open nothing. Open the list of HOME icons to "
-                    "take it off?"),
-                    _("Open the list"), _("Later"));
+        // (its icon would open nothing: nx2-home takes it off, already said yes to, and comes back here)
+        std::string why;
+        if (!HomeIcon::WriteInstaller(why)) {
+            Notice(_("The game is deleted, but its HOME icon can't be taken off: ") + why, true);
+            return {};
+        }
+        const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
+        return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::RemoverArgs(removal.id, menu)};
     }
+    return {};
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -6800,7 +6826,8 @@ std::vector<App::Row> App::SheetRows() {
         add(kCatLibrary, kSheetDelete,
             {_("Delete the game"), "A",
              _("Deletes it from the card with everything of its own: its files (NUP, NSP, NSZ, XCI, in parts or not), its game folder, its "
-             "updates and DLC, its settings, mods, covers and saves. What goes is listed first, and its saves can be kept."),
+             "updates and DLC, its settings, mods, covers, saves and HOME icon. What goes is listed first, and its saves can be kept. "
+             "Quicker: hold X on the game, on the shelf."),
              false});
     }
     return rows;

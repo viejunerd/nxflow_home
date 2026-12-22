@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **This is a modified copy of [SeedSwap](https://github.com/Hinoaaaaaf212/SeedSwap) 1.11.0 (`cc9a33c`)**, changed by viejunerd on
-> 2026-12-20 (and 2026-12-21: the icons' screens in Spanish, and the place drawn on them smaller and see-through) to build `nx2-home.nro`, the program in nx2-flow that puts the games' icons on the HOME menu
+> 2026-12-20 (2026-12-22: `remove=<id>`, one icon taken off when nx2-flow deletes its game; 2026-12-21: the icons' screens in Spanish, and the place drawn on them smaller and see-through) to build `nx2-home.nro`, the program in nx2-flow that puts the games' icons on the HOME menu
 > ([what it is](../menu/homeput/README.md)). For SeedSwap itself, go to its own repository.
 >
 > - Added: `forwarder/` (the package maker of [SW2 NRO Forwarder](https://github.com/ImDella/sw2-nro-forwarder), GPL-2.0-only, and

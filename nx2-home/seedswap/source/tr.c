@@ -92,6 +92,13 @@ static const char *const kSpanish[][2] = {
     {"Taken off the HOME menu", "Quitado del menú HOME"},
     {"%s is no longer on the HOME menu. The game is still in nx2-flow.", "%s ya no está en el menú HOME. El juego sigue en nx2-flow."},
     {"Still on the HOME menu", "Sigue en el menú HOME"},
+    {"Game deleted", "Juego borrado"},
+    {"%s is no longer on the card nor on the HOME menu.", "%s ya no está en la tarjeta ni en el menú HOME."},
+    {"The game is deleted, but nx2-flow is open from its icon now, and the console can't take off what is open. Close it, open nx2-flow "
+     "another way and take it off there: any game's options, Library, HOME icons of all games, and the minus button on it.",
+     "El juego está borrado, pero ahora mismo nx2-flow está abierto desde su icono, y la consola no puede quitar lo que está abierto. "
+     "Ciérralo, abre nx2-flow de otra forma y quítalo ahí: opciones de cualquier juego, Biblioteca, Iconos en HOME de todos los juegos, "
+     "y el botón menos sobre él."},
     {"Reading the game's permissions", "Leyendo los permisos del juego"},
     {"That game can't be used", "Ese juego no se puede usar"},
     {"Take %s off HOME?", "¿Quitar %s de HOME?"},

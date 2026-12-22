@@ -1933,6 +1933,12 @@ es "También se borran sus ajustes, mods, carátulas y PARTIDAS GUARDADAS de la 
 en "Its settings, mods and covers go too. It has no saves in /nx2-flow."
 es "También se borran sus ajustes, mods y carátulas. No tiene partidas guardadas en /nx2-flow."
 
+en "Its icon is taken off the HOME menu too."
+es "También se quita su icono del menú HOME."
+
+en "Delete {game}?"
+es "¿Borrar {game}?"
+
 en "Delete all, saves too"
 es "Borrar todo, partidas también"
 
@@ -1948,14 +1954,8 @@ es "Sus partidas se conservan."
 en "ITS SAVES ARE DELETED TOO."
 es "SUS PARTIDAS TAMBIÉN SE BORRAN."
 
-en "Its HOME icon is still there"
-es "Su icono de HOME sigue ahí"
-
-en "The game is gone, but its icon is still installed on the HOME menu and would open nothing. Open the list of HOME icons to take it off?"
-es "El juego ya no está, pero su icono sigue instalado en el menú HOME y no abriría nada. ¿Abrir la lista de iconos de HOME para quitarlo?"
-
-en "Open the list"
-es "Abrir la lista"
+en "The game is deleted, but its HOME icon can't be taken off: "
+es "El juego está borrado, pero no se puede quitar su icono de HOME: "
 
 en "Unreadable game file"
 es "Archivo de juego ilegible"
@@ -2395,8 +2395,8 @@ es "Lo copia del PC a la carpeta de juegos de la tarjeta, con su actualización 
 en "Delete the game"
 es "Borrar el juego"
 
-en "Deletes it from the card with everything of its own: its files (NUP, NSP, NSZ, XCI, in parts or not), its game folder, its updates and DLC, its settings, mods, covers and saves. What goes is listed first, and its saves can be kept."
-es "Lo borra de la tarjeta con todo lo suyo: sus archivos (NUP, NSP, NSZ, XCI, en partes o no), su carpeta, sus actualizaciones y DLC, sus ajustes, mods, carátulas y partidas. Antes se muestra lo que se va a borrar, y se pueden conservar las partidas."
+en "Deletes it from the card with everything of its own: its files (NUP, NSP, NSZ, XCI, in parts or not), its game folder, its updates and DLC, its settings, mods, covers, saves and HOME icon. What goes is listed first, and its saves can be kept. Quicker: hold X on the game, on the shelf."
+es "Lo borra de la tarjeta con todo lo suyo: sus archivos (NUP, NSP, NSZ, XCI, en partes o no), su carpeta, sus actualizaciones y DLC, sus ajustes, mods, carátulas, partidas e icono de HOME. Antes se muestra lo que se va a borrar, y se pueden conservar las partidas. Más rápido: mantén pulsado X sobre el juego, en la estantería."
 
 en "Name"
 es "Nombre"

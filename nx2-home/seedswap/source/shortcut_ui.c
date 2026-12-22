@@ -56,6 +56,7 @@ static struct {
     char donor_name[64];
     bool put_after_donor;
     bool leave_after;
+    bool alone; // (one icon taken off for nx2-flow: its message only, no list behind)
     bool keys, klfs;
     const char *menu;
 } S;
@@ -222,6 +223,11 @@ static void draw(void) {
     gfx_begin(c);
     gfx_clear_gradient(C_TOP, C_BOTTOM);
     gfx_text(FONT_HEAD, LIST_X, 34, C_TEXT, _("Icons on the HOME menu"));
+    if (S.alone) {
+        draw_dialog();
+        plat_frame_end();
+        return;
+    }
     int n = ticked();
     if (n) snprintf(t, sizeof(t), _("%d of %d chosen"), n, S.count);
     else snprintf(t, sizeof(t), _("%d made by nx2-flow"), S.count);
@@ -511,5 +517,34 @@ int shortcut_run(const char *ids, const char *menu) {
     free(S.list);
     free(S.apps);
     lib_free(&S.lib);
+    return 0;
+}
+
+int shortcut_run_remove(const char *id, const char *menu) {
+    char err[400] = "";
+    Shortcut s;
+    memset(&S, 0, sizeof(S));
+    S.menu = menu;
+    S.alone = true;
+    S.leave_after = true;
+    plat_loop();
+    bool known = shortcut_find(id, &s);
+    begin(_("Taking it off the HOME menu"), s.name);
+    if (known && s.on_home && (plat_running_program() & ~0xfffull) == s.app) {
+        // (the console has it open: nx2-flow was opened from this very icon)
+        say(C_WARN, _("Still on the HOME menu"), _("The game is deleted, but nx2-flow is open from its icon now, and the console can't take off "
+            "what is open. Close it, open nx2-flow another way and take it off there: any game's options, Library, HOME icons of all "
+            "games, and the minus button on it."));
+    } else if (!known || !s.on_home || shortcut_take_off(&s, err, sizeof(err))) {
+        shortcut_forget(id); // (or it was off already: only its files were left)
+        say(C_ACCENT, _("Game deleted"), _("%s is no longer on the card nor on the HOME menu."), s.name);
+    } else {
+        app_log("ERROR icons: %s: %s", s.name, err);
+        say(C_BAD, _("Still on the HOME menu"), "%s", err);
+    }
+    while (plat_loop()) {
+        if (!input(plat_buttons_down())) break;
+        draw();
+    }
     return 0;
 }

@@ -26,6 +26,7 @@ On a Switch 1 the menu is called nxflow, and both programs go in `/switch/nxflow
 /switch/nx2-icons/<title id>.from  where its game was the last time: sd, usb or pc. Its icon looks there first, then in the others
 /nx2-flow/nx2-home.nro             the program that installs them (menu/homeput), written by the menu. Started with
                                    "icons=<title id>,..." (may be empty) and "menu=<the menu's path>", which it starts as it ends.
+                                   "remove=<title id>" in place of "icons=": takes that icon off, its game being deleted
                                    Its settings and log are SeedSwap's: /switch/seedswap, /config/seedswap
 /nx2-flow/menu.cfg                 the menu's settings, lines of key=value
 /nx2-flow/games/                   the games (the default; menu.cfg's "games" names another folder): NUP files, NSP files,

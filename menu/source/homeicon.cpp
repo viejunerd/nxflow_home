@@ -500,6 +500,14 @@ std::string InstallerArgs(const std::vector<std::string>& ids, const std::string
            (Lang::IsSpanish() ? " \"lang=es\"" : "");
 }
 
+bool OnHome(const std::string& id) {
+    return IsHex16(id) && Exists(std::string{kFolder} + "/" + id + ".ini");
+}
+
+std::string RemoverArgs(const std::string& id, const std::string& menu) {
+    return " \"remove=" + id + "\" \"menu=" + menu + "\"" + (Lang::IsSpanish() ? " \"lang=es\"" : "");
+}
+
 std::string Asked(const std::string& argument) {
     constexpr const char* kKey = "start=";
     if (argument.rfind(kKey, 0) != 0) {

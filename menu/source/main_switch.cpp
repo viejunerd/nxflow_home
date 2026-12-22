@@ -1216,6 +1216,7 @@ int main(int argc, char** argv) {
         in.plus = pressed & HidNpadButton_Plus;
         in.minus = pressed & HidNpadButton_Minus;
         in.hold_a = held & HidNpadButton_A;
+        in.hold_x = held & HidNpadButton_X;
         in.lstick = pressed & HidNpadButton_StickL;
         in.rstick = pressed & HidNpadButton_StickR;
         HidTouchScreenState touch{};

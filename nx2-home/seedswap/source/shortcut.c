@@ -544,3 +544,28 @@ bool shortcut_take_off(Shortcut *s, char *err, size_t errn) {
     s->on_home = false;
     return true;
 }
+
+void shortcut_forget(const char *id) {
+    static const char *const EXTS[] = {".ini", ".badge", ".from", ".later", ".nro"};
+    if (!shortcut_id_ok(id)) return;
+    for (size_t i = 0; i < sizeof(EXTS) / sizeof(EXTS[0]); i++) {
+        char p[96];
+        sc_path(id, EXTS[i], p, sizeof(p));
+        if (vfs_stat(VFS_SD, p, NULL, NULL) == 0 && vfs_delete(VFS_SD, p)) app_log("ERROR icons: %s stays", p);
+    }
+}
+
+bool shortcut_find(const char *id, Shortcut *out) {
+    memset(out, 0, sizeof(*out));
+    if (!shortcut_id_ok(id)) return false;
+    char p[96], fs[700], err[200];
+    NspNroMeta m;
+    snprintf(out->id, sizeof(out->id), "%s", id);
+    snprintf(out->name, sizeof(out->name), "%s", id);
+    sc_path(id, ".nro", p, sizeof(p));
+    plat_sd_path(p, fs, sizeof(fs));
+    if (nsp_parse_nro_file(fs, p, &m, NULL, NULL, err, sizeof(err))) snprintf(out->name, sizeof(out->name), "%s", m.name);
+    out->app = sc_recorded(id);
+    out->on_home = out->app && home_is_ours(out->app);
+    return out->app != 0;
+}

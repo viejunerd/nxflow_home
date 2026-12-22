@@ -8,6 +8,7 @@
 #include <cstring>
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -274,6 +275,16 @@ int main(int argc, char** argv) {
     Check(Flow::HomeIcon::InstallerArgs({"0400f00000001000", "0100f00000002000"}, "sdmc:/a b/m.nro") ==
               " \"icons=0400f00000001000,0100f00000002000\" \"menu=sdmc:/a b/m.nro\"", "the installer's arguments: two games");
     Check(Flow::HomeIcon::InstallerArgs({}, "sdmc:/m.nro") == " \"icons=\" \"menu=sdmc:/m.nro\"", "none: only the list");
+    Check(Flow::HomeIcon::RemoverArgs("0400f00000001000", "sdmc:/a b/m.nro") == " \"remove=0400f00000001000\" \"menu=sdmc:/a b/m.nro\"",
+          "its arguments to take a deleted game's icon off");
+    {
+        const std::string ini = Flow::OnCard(std::string{Flow::HomeIcon::kFolder} + "/0400f00000001000.ini");
+        std::filesystem::remove(ini);
+        Check(!Flow::HomeIcon::OnHome("0400f00000001000") && !Flow::HomeIcon::OnHome(""), "not on HOME");
+        std::filesystem::create_directories(std::filesystem::path{ini}.parent_path());
+        std::ofstream{ini} << "home=0400123400000000\n";
+        Check(Flow::HomeIcon::OnHome("0400f00000001000") && !Flow::HomeIcon::OnHome("0400f0000000100"), "on HOME, by its record");
+    }
 
     // the argument
     Check(Flow::HomeIcon::Asked("start=0400F00000001000") == "0400f00000001000", "start=<id>, in lower case");

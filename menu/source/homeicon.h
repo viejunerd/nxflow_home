@@ -43,6 +43,8 @@ void SetWhere(const std::string& id, int where);
 /// The place its icon on HOME shows (the same numbers; 3: none drawn; -1: not known, an icon made before places were drawn),
 /// as nx2-home wrote it in <title id>.badge when it put the icon there.
 int BadgeOf(const std::string& id);
+/// Whether nx2-home put the game's icon on HOME (<title id>.ini, which it takes away with the icon).
+bool OnHome(const std::string& id);
 /// A place's name, as said to the player.
 const char* PlaceName(int where);
 
@@ -80,6 +82,9 @@ bool WriteInstaller(std::string& why);
 /// `badges`: whether the icons show where their games are.
 /// `marks`: the style of the place drawn (MarkKey), empty for nx2-home's default.
 std::string InstallerArgs(const std::vector<std::string>& ids, const std::string& menu, bool badges = true, const std::string& marks = {});
+
+/// Its arguments to take one game's icon off, already confirmed, the game being gone: it does it, says so and comes back.
+std::string RemoverArgs(const std::string& id, const std::string& menu);
 
 /// The game an argument of this menu asks to start ("start=<id>"): its id, lower case; empty when it isn't that.
 std::string Asked(const std::string& argument);

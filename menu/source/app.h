@@ -37,6 +37,7 @@ struct Input {
     bool l{}, r{}, zl{}, zr{};
     bool plus{}, minus{};
     bool hold_a{}; // A is held down (not only pressed this frame)
+    bool hold_x{}; // X too
     bool lstick{}, rstick{}; // a stick pressed in: the next style (L and R: the views)
     // (a Joy-Con 2 slid on a table as a mouse: where it points, its clicks and its wheel, this frame)
     bool pointer{};          // in use now
@@ -147,7 +148,7 @@ private:
                      DeleteFile, DeleteFileSure, Cut, Join, UsbSpeed, OverlaySure,
                      RestoreBackup, DeleteBackup, RestoreAside, NoCompat, StandInOn, StandInOff, DeleteNro, UngroupFolder,
                      HostSure, HostSysres, OldSaves, UseLayeredSaves, HomeMoved, HomeLook, Update, Blocks,
-                     DeleteGame, DeleteGameSure, HomeOff, Copy, StopCopy, Copied };
+                     DeleteGame, DeleteGameSure, Copy, StopCopy, Copied };
 
     struct Row {
         std::string label;
@@ -694,6 +695,9 @@ private:
     int carry{-1};            // (the place a game is being moved from, -1 none)
     float a_hold{};           // (how long A has been held, while it may still pick a game up)
     bool a_armed{};
+    float x_hold{};           // (the same of X, which held on a game asks to delete it: the game it was pressed on)
+    bool x_armed{};
+    std::string x_path;
     float last_dt{};
     bool Arranged() const;
     void MakeSlots();
@@ -842,7 +846,7 @@ private:
     bool removal_pending{};
     void AskDeleteGame(const Game& game);
     void AskDeleteGameSure();
-    void DoDeleteGame();
+    Request DoDeleteGame();
     std::vector<std::string> KeptFolders() const;
     bool source_pending{}; // (the games to be listed again from the source chosen, once "Reading ..." has been shown)
     void FinishSource();
