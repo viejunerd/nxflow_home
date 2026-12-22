@@ -9,7 +9,11 @@
 // Here those calls never reach the SDK. A pool is taken from the kernel's heap before the game starts, between the host's part and
 // the game's heap ([host][pool][game's heap]), and an address region is a stretch of that pool: real memory from the start, so
 // "mapping pages" into it has nothing to do but say yes. The cost is that a region's whole size is memory in use from the moment
-// it is reserved, not only the pages the game maps: <folder>/vam says how many MB the pool has (1024 when the file is empty).
+// it is reserved, not only the pages the game maps: <folder>/vam says how many MB the pool has at first (1024 when the file is empty).
+//
+// A pool that fills up grows: a second stretch, after the game's heap, out of what the game was told of and hasn't asked for
+// (nx2_heap_more, svc.c). A game of Unity's took the 1024 MB with 96 regions and ended itself, with 2 GB of its heap never asked for
+// (Neon Inferno over a Switch game; crash.txt, 2026-12-22).
 //
 // The calls run on the game's threads: no C library there (see log.c). nx2_vam_override runs as the modules are bound, where it may.
 #include <switch.h>
@@ -17,26 +21,29 @@
 #include <string.h>
 
 #include "nx2.h"
+#include "spinlock.h"
 
 // (Regions start on 64 KB, as the console's own do. 2 MB each, at first, made 296 of a game's small regions (64 KB the most of
 // them) fill a pool of 1024 MB, and the rest were refused; a report, 2026-11-26.)
-enum { VAM_MAX = 8192, VAM_ALIGN = 0x10000 };
+// (One of 256 KB or more starts on 256 KB: Unity asks for that much more than it needs, less a page, to find such an address in it, and
+// gives the region back by that address: where the region didn't start there it was "not a region of the pool", and never came back;
+// 2026-12-22. It takes no more room: those sizes come to whole 256 KB.)
+enum { VAM_MAX = 8192, VAM_ALIGN = 0x10000, VAM_LARGE = 0x40000, VAM_STEP = 256 << 20 };
 
 int nx2_vam;          // the pool is in use (<folder>/vam)
 int nx2_vam_none;     // the title this was started over has no system resource (main.c), pool or not
-static u64 pool_base, pool_size;
+static u64 pool_base, pool_size;  // the pool, taken before the game starts
+static u64 more_base, more_size;  // what it grew by, after the game's heap
 static struct {
     u64 at, size;     // a region: where it is in the pool, how large (rounded to VAM_ALIGN)
 } regions[VAM_MAX];
 static u32 count;     // regions in use, kept in the order of their addresses
 static u64 mapped;    // bytes the game has asked to be mapped, for the usage it may ask for
 u64 nx2_vam_mapped(void) { return __atomic_load_n(&mapped, __ATOMIC_RELAXED); }  // (the overlay's meters, svc.c)
-static int lock_word;
+static uint32_t lock_word;
 
-static void lock(void) {
-    while (__atomic_exchange_n(&lock_word, 1, __ATOMIC_ACQUIRE)) svcSleepThread(0);
-}
-static void unlock(void) { __atomic_store_n(&lock_word, 0, __ATOMIC_RELEASE); }
+static void lock(void) { nx2_spin_lock(&lock_word); }
+static void unlock(void) { nx2_spin_unlock(&lock_word); }
 
 static void zero(u64 at, u64 size) {
     for (u64 *p = (u64 *)at, *end = (u64 *)(at + size); p < end; p++) *p = 0;
@@ -65,54 +72,88 @@ u64 nx2_vam_init(u64 base, u64 host, u64 mb) {
     return want;
 }
 
-static u32 allocate_region(u64 *out, u64 size) {
-    if (!out || !size) return VAM_INVALID;
-    const u64 need = (size + VAM_ALIGN - 1) & ~(u64)(VAM_ALIGN - 1);
-    lock();
-    u64 at = pool_base;
+// A free stretch of [base, base + size) for `need` bytes: where, and its place among the regions; 0 when there is none. (Locked.)
+static u64 find_room(u64 base, u64 size, u64 need, u32 *place) {
+    const u64 align = need >= VAM_LARGE ? VAM_LARGE : VAM_ALIGN, end = base + size;
+    u64 at = (base + align - 1) & ~(align - 1);
     u32 k = 0;
-    for (; k < count; k++) {  // the first gap that is large enough
-        if (regions[k].at - at >= need) break;
-        at = regions[k].at + regions[k].size;
+    for (; k < count && regions[k].at < end; k++) {  // the first gap that is large enough
+        if (regions[k].at < base) continue;
+        if (regions[k].at >= at && regions[k].at - at >= need) break;
+        at = (regions[k].at + regions[k].size + align - 1) & ~(align - 1);
     }
-    const int fits = count < VAM_MAX && at + need <= pool_base + pool_size;
-    if (fits) {
+    *place = k;
+    return size && at < end && end - at >= need ? at : 0;
+}
+
+static u32 allocate_region(u64 *out, u64 size) {
+    if (!out || !size || size > (1ull << 40)) return VAM_INVALID;
+    const u64 need = (size + VAM_ALIGN - 1) & ~(u64)(VAM_ALIGN - 1);
+    u64 at = 0, grown = 0;
+    u32 k = 0;
+    lock();
+    if (count < VAM_MAX) {
+        at = find_room(pool_base, pool_size, need, &k);
+        if (!at) at = find_room(more_base, more_size, need, &k);
+        if (!at && need <= VAM_STEP / 2) {  // (no room: more of the heap, right after what it grew by before, or a first stretch of it.
+            // Not for a larger one: a game that tries for as much address space as it can get is refused, as it always was here)
+            u64 where = 0;
+            grown = nx2_heap_more(&where, VAM_STEP, need + VAM_LARGE);
+            if (grown) {
+                if (!more_size) more_base = where;
+                more_size += grown;
+                at = find_room(more_base, more_size, need, &k);
+            }
+        }
+    }
+    if (at) {
         for (u32 j = count; j > k; j--) regions[j] = regions[j - 1];
         regions[k].at = at, regions[k].size = need;
         count++;
     }
+    const u64 now = count, all = pool_size + more_size;
     unlock();
-    if (!fits) {
+    if (grown) nx2_log("[vam] the pool was full: %u MB more of the heap for it, %u MB in all\n", grown >> 20, all >> 20);
+    if (!at) {
         static u32 told;
         if (told++ < 8)
-            nx2_log("[vam] AllocateAddressRegion of %x bytes: the pool of %u MB has no room for it (%u regions); a larger number in <folder>/vam\n", size,
-                pool_size >> 20, (u64)count);
+            nx2_log("[vam] AllocateAddressRegion of %x bytes: the pool of %u MB has no room for it (%u regions), nor has the heap; over a title "
+                    "with a system resource there would be\n", size, all >> 20, now);
         return VAM_OUT_OF_MEMORY;
     }
     *out = at;
-    if (nx2_debug || count <= 16) nx2_log("[vam] AllocateAddressRegion of %x bytes: %x (region %u)\n", size, at, (u64)count);
+    if (nx2_debug || now <= 16) nx2_log("[vam] AllocateAddressRegion of %x bytes: %x (region %u)\n", size, at, now);
     return 0;
 }
 
 static u32 free_region(u64 address) {
+    u64 size = 0;
     lock();
-    u32 k = 0;
-    while (k < count && regions[k].at != address) k++;
-    if (k == count) {
-        unlock();
+    for (u32 k = 0; k < count && !size; k++)
+        if (regions[k].at == address) size = regions[k].size;
+    unlock();
+    if (!size) {
         nx2_log("[vam] FreeAddressRegion of %x: not a region of the pool\n", address);
         return VAM_INVALID;
     }
-    const u64 size = regions[k].size;
-    for (; k + 1 < count; k++) regions[k] = regions[k + 1];
-    count--;
+    // (cleared, as memory the kernel maps is, while it is still taken: cleared after, another thread could have been given it)
+    zero(address, size);
+    lock();
+    u32 k = 0;
+    while (k < count && regions[k].at != address) k++;
+    if (k < count) {
+        for (; k + 1 < count; k++) regions[k] = regions[k + 1];
+        count--;
+    }
     unlock();
-    zero(address, size);  // (as memory the kernel maps is: the next region here starts clear)
     if (nx2_debug) nx2_log("[vam] FreeAddressRegion of %x (%x bytes)\n", address, size);
     return 0;
 }
 
-static int in_pool(u64 address, u64 size) { return address >= pool_base && size <= pool_size && address - pool_base <= pool_size - size; }
+static int within(u64 base, u64 all, u64 address, u64 size) { return address >= base && size <= all && address - base <= all - size; }
+static int in_pool(u64 address, u64 size) {
+    return within(pool_base, pool_size, address, size) || (more_size && within(more_base, more_size, address, size));
+}
 
 static u32 allocate_pages(u64 address, u64 size) {
     if (!in_pool(address, size)) {
@@ -176,7 +217,7 @@ typedef struct {
     u64 assigned, used;
 } usage_t;
 static usage_t usage(void) {
-    usage_t u = {pool_size, __atomic_load_n(&mapped, __ATOMIC_RELAXED)};
+    usage_t u = {pool_size + more_size, __atomic_load_n(&mapped, __ATOMIC_RELAXED)};
     return u;
 }
 

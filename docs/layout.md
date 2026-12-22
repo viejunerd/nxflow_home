@@ -5,7 +5,14 @@ Two homebrew programs, both in one folder of the card so that the homebrew menu 
 ```
 /switch/nx2-flow/nx2-flow.nro      the menu: lists the games, starts one, receives files from a computer
 /switch/nx2-flow/nx2-game.nro      the game loader: runs the game of one NUP file. Started by the menu, not by hand
+/switch/nx2-flow/licenses.txt      the licenses of both
 ```
+
+On a Switch 2 `nx2-flow.nro` is the whole install. The game loader, the licenses, `/nx2-flow/standin.nso` and the plugins are built
+into it (`menu/source/bundled.cpp`), and each time it opens it writes the ones that are missing or aren't its own, so a file put there by hand
+in place of one of them doesn't last. The plugins are only written when there is no `/nx2-flow/plugins/`: one changed or deleted stays
+so. Opened from another folder of `/switch`, it moves itself to its place when there is none there or an older one; from anywhere
+else (`/hbmenu.nro`, say) it copies itself there.
 
 On a Switch 1 the menu is called nxflow, and both programs go in `/switch/nxflow/` instead: `/switch/nxflow/nxflow.nro` and `/switch/nxflow/nx2-game.nro`.
 
@@ -231,14 +238,14 @@ argv[2..] menu=sdmc:/switch/nx2-flow/nx2-flow.nro      (optional: what to start 
                                                         told when game.cfg and menu.cfg choose none, or the nearest the game has)
 ```
 
-`argv[1]` may also be an NSP or an XCI of a Switch game (`.nsp`, `.xci`, whole or in parts), or an unpacked folder (`exefs/` and
+`argv[1]` may also be an NSP or an XCI of a Switch game (`.nsp`, `.xci`, whole or in parts; `.nsz`, `.xcz` compressed in blocks), or an unpacked folder (`exefs/` and
 `romfs.bin`). Of an XCI with several games in it, the one meant is named after the path: `Some Card.xci#<its title id, 16
 digits>`. A game on a USB drive or on a PC, a file or a folder, is named as the drive or the PC has it, and the loader reads it
 itself (`loader/runtime/remote.c`):
 
 ```
 argv[1]   usb:/<folder>  or  net:/<folder>              (the folder with romfs.bin, one file or a folder of parts 00, 01, ...)
-          usb:/<file>    or  net:/<file>                (a .nup, .nsp or .xci; one file, or a folder of its name with the parts)
+          usb:/<file>    or  net:/<file>                (a .nup, .nsp, .nsz, .xci or .xcz; one file, or a folder of its name with the parts)
 argv[2..] home=sdmc:/nx2-flow/usb/<name>              (its folder on the card: info.txt, control.nacp, and exefs/ when the drive has none)
           pc=<address:port>                            (net: only; a private address)
           usb_urb=<bytes>  usb_urbs=<count>            (usb: only; the read form the menu measured, 4096 and 4 when absent)

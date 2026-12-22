@@ -104,7 +104,7 @@ shows only theirs:
 - They are read when the view is opened, on a thread of their own. Games are listed as they are found, while a line runs
   along the top of the screen and says what is being read. The menu keeps answering meanwhile.
 - Only what the view names is read: a view of SD card folders alone never waits for a USB drive or the network.
-- Each folder is read with the folders inside it, a few levels down.
+- Each folder is read with every folder inside it, however deep.
 - A folder that can't be reached (the drive taken out, the PC not answering, USB drives or the PC turned off in
   **Settings > USB drive and PC**) is said in a note; the rest are listed. Nothing stops.
 - A USB drive put in again is heard at once, and the view reads its folders again. A PC that didn't answer is asked again

@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "homeicon.h"
+#include "home_marks.h"
 #include "library.h"
 #include "lang.h"
 
@@ -200,13 +201,15 @@ int main(int argc, char** argv) {
         Check(Flow::HomeIcon::OldLook("default").size() == 1 && Flow::HomeIcon::BadgeOf(id) == 2, "look=1: listed, its place still read");
         Write(at + ".badge", text("pc\nlook=2\n"));
         Check(Flow::HomeIcon::OldLook("default").size() == 1, "0.9.1-home.5's: not the default");
-        Check(Flow::HomeIcon::OldLook("classic").empty() && Flow::HomeIcon::BadgeOf(id) == 2, "0.9.1-home.5's: the classic one");
+        Check(Flow::HomeIcon::OldLook("classic").size() == 1 && Flow::HomeIcon::BadgeOf(id) == 2, "0.9.1-home.5's, the classic one: its pictures are others now");
         Write(at + ".badge", text("pc\nlook=pixel\n"));
+        Check(Flow::HomeIcon::OldLook("pixel").size() == 1, "this style with its earlier pictures: listed");
+        Write(at + ".badge", text("pc\nlook=pixel\ndrawn=" MARK_DRAWN "\n"));
         Check(Flow::HomeIcon::OldLook("pixel").empty() && Flow::HomeIcon::BadgeOf(id) == 2, "this style: not listed, its place still read");
         Check(Flow::HomeIcon::OldLook("neon").size() == 1, "another style chosen: listed");
         Write(at + ".badge", text("none\n"));
         Check(Flow::HomeIcon::OldLook("default").empty(), "no place drawn: no style to change");
-        Write(at + ".badge", text("usb\nlook=default\n"));
+        Write(at + ".badge", text("usb\nlook=default\ndrawn=" MARK_DRAWN "\n"));
         Flow::HomeIcon::LookLater("crt");
         Check(Flow::HomeIcon::OldLook("crt").empty(), "Later: not asked again for that style");
         Check(Flow::HomeIcon::OldLook("lcd").size() == 1, "asked again for yet another");

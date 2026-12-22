@@ -26,6 +26,7 @@
 
 #include "lz4b.h"
 #include "zstd.h"
+#include "nsz_blocks.h"
 #include "kind.h"
 #include "lang.h" // (last: its _() is a macro)
 
@@ -1670,16 +1671,50 @@ bool Pfs0(const ReadFn& read, std::map<std::string, Pfs0Entry>& out) {
     return true;
 }
 
-/// A file read a stretch at a time (the NSP).
+#include "../../loader/runtime/nsz.h"
+
+/// A file read a stretch at a time (the NSP). An NSZ's NCAs, kept compressed (NCZ), are read as the NCAs they were, at places past
+/// any file's end (Uncompress).
 struct File {
     std::FILE* f{};
     std::function<bool(u64, void*, std::size_t)> source; // (a game card, in place of a file)
+    static constexpr u64 kNczAt = 1ull << 62;
+    static constexpr u64 kForwardMost = 64ull << 20; // (of a solid one, how far in is read: all before it is unpacked each time)
+    std::vector<std::unique_ptr<Ncz>> nczs;
+    NszCache cache{};
     ~File() {
+        for (auto& z : nczs) {
+            nsz_close(z.get());
+        }
+        nsz_cache_free(&cache);
         if (f) {
             std::fclose(f);
         }
     }
+    static int ReadFor(void* ctx, u64 at, void* to, u64 n) { return static_cast<File*>(ctx)->ReadAt(at, to, static_cast<std::size_t>(n)) ? 0 : -1; }
+    /// Every "<id>.ncz" of the files listed made "<id>.nca".
+    void Uncompress(std::map<std::string, Pfs0Entry>& files) {
+        std::map<std::string, Pfs0Entry> out;
+        for (const auto& [name, e] : files) {
+            if (name.size() > 4 && name.compare(name.size() - 4, 4, ".ncz") == 0) {
+                auto z = std::make_unique<Ncz>();
+                if (nsz_open(z.get(), ReadFor, this, e.offset, e.size) == 0 && nsz_cache_fit(&cache, z.get(), 8u << 20) == 0) {
+                    out[name.substr(0, name.size() - 1) + "a"] = {kNczAt | static_cast<u64>(nczs.size()) << 48, z->size};
+                    nczs.push_back(std::move(z));
+                    continue;
+                }
+                nsz_close(z.get());
+            }
+            out[name] = e;
+        }
+        files = std::move(out);
+    }
     bool ReadAt(u64 at, void* to, std::size_t n) {
+        if (at >> 62) {
+            const std::size_t k = static_cast<std::size_t>(at >> 48 & 0x3FFF);
+            const u64 in = at & ((1ull << 48) - 1);
+            return k < nczs.size() && (nsz_direct(nczs[k].get()) || in + n <= kForwardMost) && nsz_read(nczs[k].get(), &cache, in, to, n) == 0;
+        }
         if (source) {
             return source(at, to, n);
         }
@@ -2291,7 +2326,7 @@ bool OpenNsp(const std::string& path, const Keys& keys, Nsp& nsp, std::string& e
         auto reader = std::make_shared<Nup::Reader>(std::move(parts));
         nsp.file.source = [reader](u64 at, void* to, std::size_t n) { return reader->ReadAt(at, to, n); };
     } else {
-        nsp.file.f = std::fopen(path.c_str(), "rb");
+        nsp.file.f = std::fopen(parts.empty() ? path.c_str() : parts[0].path.c_str(), "rb"); // (a folder of one part: that part)
     }
     if (!nsp.file.f && !nsp.file.source) {
         error = _("could not open file");
@@ -2311,6 +2346,7 @@ bool OpenNsp(const std::string& path, const Keys& keys, Nsp& nsp, std::string& e
         error = _("invalid NSP archive (missing PFS0 header)");
         return false;
     }
+    nsp.file.Uncompress(files);
     std::map<std::string, std::vector<u8>> title_keys;
     for (const auto& [name, e] : files) {
         if (name.size() > 4 && name.compare(name.size() - 4, 4, ".tik") == 0 && e.size >= 0x2C0 && e.size < 0x10000) {
@@ -2608,8 +2644,8 @@ std::string Rom32Path(const std::string& path) {
         return {};
     }
     std::vector<Nup::Part> parts = Nup::PartsOf(path);
-    if (parts.size() > 1 || Nup::RemoteNamed(path)) {
-        return {};
+    if (parts.size() != 1 || parts[0].path != path || Nup::RemoteNamed(path) || NszBlocks::Named(path)) {
+        return {}; // (the modules read the file's own bytes: not a compressed one's)
     }
     return path.substr(5);
 }
@@ -3103,6 +3139,173 @@ bool StartPrepare(const std::string& nsp, const std::string& update, const std::
     return true;
 }
 
+namespace {
+
+/// A file read whole or by its parts, for nsz_blocks.h.
+NszBlocks::ReadFn ReadOf(const std::string& path) {
+    std::vector<Nup::Part> parts = Nup::PartsOf(path);
+    if (parts.empty()) {
+        return {};
+    }
+    auto reader = std::make_shared<Nup::Reader>(std::move(parts));
+    return [reader](u64 at, void* to, std::size_t n) { return reader->ReadAt(at, to, n); };
+}
+
+/// The console's own word for the last thing the card refused, to go after an error.
+std::string WhyLast() {
+#ifdef __SWITCH__
+    const Result rc = fsdevGetLastResult();
+    if (R_FAILED(rc)) {
+        return ResultText(rc);
+    }
+#endif
+    return {};
+}
+
+/// The files moved to their new names, all or none.
+bool RenameAll(const std::vector<std::pair<std::string, std::string>>& moves) {
+    for (std::size_t k = 0; k < moves.size(); ++k) {
+        struct stat st;
+        if (stat(moves[k].second.c_str(), &st) != 0 && std::rename(moves[k].first.c_str(), moves[k].second.c_str()) == 0) {
+            continue;
+        }
+        while (k--) {
+            std::rename(moves[k].second.c_str(), moves[k].first.c_str());
+        }
+        return false;
+    }
+    return true;
+}
+
+/// Each NSZ written again in blocks beside itself, then put in its place. One in parts is read as the one it is, and what is written
+/// is cut again by its own size: one file when it fits in one part. cut: one that is a whole file too (a card of the FAT32 kind).
+void RunBlocks(std::vector<std::string> files, bool cut, u64 part_size) {
+    std::string error;
+    u64 before = 0;
+    bool ok = true;
+    for (std::size_t k = 0; ok && k < files.size(); ++k) {
+        const std::vector<Nup::Part> parts = Nup::PartsOf(files[k]);
+        NszBlocks::ReadFn read = ReadOf(files[k]);
+        u64 bytes = 0, size = 0;
+        bool card = false;
+        for (const Nup::Part& part : parts) {
+            size += part.size;
+        }
+        ok = read && NszBlocks::Look(read, bytes, card, error);
+        if (!read) {
+            error = _("could not open file");
+        }
+        if (!ok || !bytes) {
+            continue;
+        }
+        const std::string dir = Parent(parts[0].path);
+        const auto base = [](const std::string& path) { return path.substr(path.rfind('/') + 1); };
+        // ("Game.nsz/00", "01": parts with no name of their own, in a folder that has it)
+        const bool nameless = Nup::NamelessPart(base(parts[0].path));
+        const std::string name = nameless ? base(dir) : base(parts.size() > 1 ? Nup::WholeName(parts) : parts[0].path);
+        const auto numbered = [](const std::string& before_it, const char* format, int number) {
+            char text[16];
+            std::snprintf(text, sizeof text, format, number);
+            return before_it + text;
+        };
+        const auto fresh = [&](int n) { return numbered(dir + "/." + name + ".blocks.", "%03d", n + 1); };
+        for (int n = 0; n < 64; ++n) {
+            std::remove(fresh(n).c_str()); // (of a work cut short, the console turned off)
+        }
+        const u64 free = FreeSpace(dir + "/");
+        // (level 3 in blocks takes some more room than the solid one's: a quarter more at the most, with room to spare)
+        const u64 need = size + size / 4 + (64ull << 20);
+        if (free && free < need) {
+            error = std::to_string(need >> 20) + _(" MB must be free on the card (") + std::to_string(free >> 20) + _(" MB are)");
+            ok = false;
+        }
+        Stage(_("Writing in blocks: ") + name);
+        bool checking = false;
+        int count = 0;
+        ok = ok && NszBlocks::Write(read, fresh, cut || nameless || parts.size() > 1 ? part_size : 0, count, [&](u64 done) {
+            g_done = before + done;
+            if (!checking && done > bytes) {
+                checking = true;
+                Stage(_("Checking what was written: ") + name);
+            }
+            return !g_cancel;
+        }, error);
+        if (!ok && error != "canceled") {
+            error += WhyLast();
+        }
+        read = {}; // (closed: the console renames no file that is open, 2026-12-22)
+        if (ok) {
+            std::vector<std::pair<std::string, std::string>> away, in;
+            for (const Nup::Part& part : parts) {
+                away.push_back({part.path, dir + "/." + base(part.path) + ".old"});
+            }
+            for (int n = 0; n < count; ++n) {
+                in.push_back({fresh(n), nameless ? numbered(dir + "/", "%02d", n) : count == 1 ? dir + "/" + name : numbered(dir + "/" + name + ".", "%03d", n + 1)});
+            }
+            ok = RenameAll(away);
+            std::string why = ok ? std::string{} : WhyLast();
+            if (ok && !RenameAll(in)) {
+                why = WhyLast();
+                for (const auto& [from, to] : away) {
+                    std::rename(to.c_str(), from.c_str());
+                }
+                ok = false;
+            }
+            for (int n = 0; !ok && n < count; ++n) {
+                std::remove(fresh(n).c_str());
+            }
+            for (std::size_t n = 0; ok && n < away.size(); ++n) {
+                std::remove(away[n].second.c_str());
+            }
+            if (!ok) {
+                error = _("the new file couldn't be put in the old one's place") + why;
+            }
+        }
+        before += 2 * bytes;
+    }
+    std::lock_guard lock{g_mutex};
+    g_progress.running = false;
+    g_progress.finished = true;
+    g_progress.error = ok ? "" : error;
+    g_progress.stage = ok ? _("Done") : _("Canceled");
+}
+
+} // namespace
+
+bool SolidNsz(const std::string& path, std::uint64_t& bytes, std::string& error) {
+    bytes = 0;
+    if (!NszBlocks::Named(path)) {
+        return true;
+    }
+    const NszBlocks::ReadFn read = ReadOf(path);
+    if (!read) {
+        error = _("could not open file");
+        return false;
+    }
+    bool card = false;
+    if (!NszBlocks::Look(read, bytes, card, error)) {
+        return false;
+    }
+    if (bytes && (card || Nup::RemoteNamed(path))) {
+        error = _("it is compressed in one piece (solid), and only an NSZ on the SD card can be written again in blocks here. On a "
+                  "computer: nsz -C -B");
+        return false;
+    }
+    return true;
+}
+
+bool StartBlocks(const std::vector<std::string>& files, std::uint64_t bytes, bool cut, std::string& error, std::uint64_t part) {
+    if (!Begin(error)) {
+        return false;
+    }
+    {
+        std::lock_guard lock{g_mutex};
+        g_progress.total = 2 * bytes;
+    }
+    g_thread = std::thread{RunBlocks, files, cut, part ? part : kRomfsPart};
+    return true;
+}
+
 bool CardLook(CardFacts& out, std::string& error) {
     std::lock_guard lock{g_card_mutex};
     if (!OpenCardLocked(error)) {
@@ -3178,10 +3381,11 @@ bool Peek(const std::string& path, const std::string& keys_path, ContainerFacts&
         if (!Pfs0(read, files) || !files.count("main.npdm")) {
             continue;
         }
-        u8 head[0x10];
+        u8 head[0x18];
         if (files["main.npdm"].size >= sizeof head && read(files["main.npdm"].offset, head, sizeof head) && Rd32(head) == 0x4154454D) {
             out.bits = head[0x0C] & 1 ? 64 : 32;
             out.aspace = out.bits == 32 ? (head[0x0C] >> 1) & 7 : -1;
+            out.sysres_kb = static_cast<int>(Rd32(head + 0x14) >> 10);
         }
         break;
     }

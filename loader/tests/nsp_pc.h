@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdarg.h>
 #include <stdbool.h>
+#include "../runtime/nupparts.h"
 typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef uint64_t u64; typedef int64_t s64;
 #ifndef S_ISDIR
 #define S_ISDIR(m) (((m)&S_IFMT)==S_IFDIR)
@@ -11,10 +12,29 @@ static void nx2_log(const char *f, ...) { // %x takes u64, %u u64
     for(;*f;f++){ if(*f!='%'){putchar(*f);continue;} f++; if(*f=='s')printf("%s",va_arg(a,const char*)); else if(*f=='u')printf("%llu",(unsigned long long)va_arg(a,u64)); else if(*f=='x')printf("%llx",(unsigned long long)va_arg(a,u64)); else if(*f=='0'){ while(*f!='x')f++; printf("%016llx",(unsigned long long)va_arg(a,u64)); } else putchar(*f);} va_end(a); }
 static void *nx2_big_alloc(u64 n,int low){(void)low;return malloc(n);}
 static void nx2_big_free(void*p){free(p);}
-typedef struct { FILE *f; u64 size; } PcFile;
-static int pc_open(PcFile *p,const char*path){ p->f=fopen(path,"rb"); if(!p->f)return -1; fseeko(p->f,0,SEEK_END); p->size=ftello(p->f); return 0;}
-static void pc_close(PcFile*p){ if(p->f)fclose(p->f); p->f=0;}
-static u32 pc_read(PcFile*p,u64 at,void*to,u64 n){ fseeko(p->f,at,SEEK_SET); return fread(to,1,n,p->f)==n?0:1;}
+typedef struct { FILE *f[NUP_PARTS_MAX]; u64 each[NUP_PARTS_MAX], size; int n; } PcFile;  // (a file, or its parts: nupparts.h)
+static void pc_close(PcFile *p) { for (int k = 0; k < p->n; k++) fclose(p->f[k]); p->n = 0; }
+static int pc_open(PcFile *p, const char *path) {
+    static NupPart found[NUP_PARTS_MAX];
+    const int count = nup_parts_find(path, found, NUP_PARTS_MAX);
+    p->n = 0, p->size = 0;
+    for (int k = 0; k < count; k++) {
+        if (!(p->f[k] = fopen(found[k].path, "rb"))) return pc_close(p), -1;
+        p->each[k] = found[k].size, p->size += found[k].size, p->n++;
+    }
+    return p->n ? 0 : -1;
+}
+static u32 pc_read(PcFile *p, u64 at, void *to, u64 n) {
+    char *o = (char *)to;
+    for (int k = 0; k < p->n && n; at -= at < p->each[k] ? at : p->each[k], k++) {
+        if (at >= p->each[k]) continue;
+        const u64 take = n < p->each[k] - at ? n : p->each[k] - at;
+        fseeko(p->f[k], at, SEEK_SET);
+        if (fread(o, 1, take, p->f[k]) != take) return 1;
+        o += take, n -= take, at += take;
+    }
+    return n != 0;
+}
 static int nx2_remote_named(const char*p){(void)p;return 0;}
 static int nx2_remote_open(const char*p,u64*s){(void)p;(void)s;return -1;}
 static u32 nx2_remote_read(int f,u64 a,void*t,u64 n){return 1;}

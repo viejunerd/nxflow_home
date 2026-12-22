@@ -103,12 +103,13 @@ def main():
         put(f'Bare Folder.nup/{k}', piece)
     listed('Bare Folder.nup', 3, plain_id, 'Bare Folder', len(plain))
 
-    # As deep as folders are looked into, and one deeper.
+    # Folders within folders: all of them are looked into.
     deep_id, deep_icon, deep = container(4, 'Deep Down')
     icon_of(deep_id, deep_icon)
     put('Deep/A/B/In.nup', deep)
     listed('Deep/A/B/In.nup', 1, deep_id, 'Deep Down', len(deep))
     put('Deep/A/B/C/Far.nup', deep)
+    listed('Deep/A/B/C/Far.nup', 1, deep_id, 'Deep Down', len(deep))
 
     # Called a container's parts and not one: listed, as a file that can't be started.
     put('Broken.nup.001', b'this is not a NUP container' * 8)

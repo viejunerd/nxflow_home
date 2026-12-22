@@ -259,8 +259,8 @@ bool Newest(const Fetch& fetch, const std::string& work_file, std::string& tag, 
 
 bool Install(const std::string& tag, const std::string& folder, const Fetch& fetch,
              const std::function<void(const std::string&, std::uint64_t, std::uint64_t)>& progress, std::string& error) {
-    // (the game loader first: a new menu may count on it, an older menu goes on with a newer one)
-    static const char* const kFiles[] = {"nx2-game.nro", "nx2-flow.nro"};
+    // (the game loader and the rest are in it: bundled.h)
+    static const char* const kFiles[] = {"nx2-flow.nro"};
     const std::string from = std::string{"https://github.com/"} + kRepo + "/releases/download/" + tag + "/";
     const std::string sums_file = folder + "/update-sums.txt";
     std::remove(sums_file.c_str());

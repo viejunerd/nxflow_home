@@ -28,6 +28,10 @@
 //
 // nx2_nsp_read runs on the game's threads: no C library there but memcpy/memset; reads are one at a time (a lock of its own).
 // Everything else runs as the loader opens the game, before the game runs.
+//
+// An NSZ or an XCZ (an NSP or an XCI whose larger NCAs are kept in Zstandard, as NCZ) is read the same way: container_list gives each
+// NCZ as the NCA it was, at a place past any file's end (NCZ_AT), and file_read unpacks what is asked of it there (nsz.h). Only
+// one kept in blocks: a solid one is refused, and the menu writes it again in blocks before it starts the game.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,6 +51,11 @@ void nx2_big_free(void *p);
 #endif
 #include "spinlock.h"
 #include "lz4b.h"
+#include <zstd.h>
+// (nx2_big_free gives back what is malloc's too; few pieces are had of the large memory: only what is large)
+#define NSZ_ALLOC(n) ((n) >= (1u << 20) ? nx2_big_alloc(n, 1) : malloc(n))
+#define NSZ_FREE(p) nx2_big_free(p)
+#include "nsz.h"
 
 #define NONE 0xFFFFFFFFu
 #define STREAM_SHIFT 40
@@ -63,7 +72,12 @@ typedef struct {
 #endif
     u64 size;
     u32 lock;
+    Ncz *ncz;  // (its NCAs kept compressed, as container_list met them)
+    u32 nncz;
 } NspFile;
+#define NCZ_AT(k) ((1ull << 62) | (u64)(k) << 48)
+#define NCZ_ROOM (8u << 20)  // (the blocks kept unpacked, of all the files together)
+static NszCache ncz_cache;
 #define AOC_MAX 128
 static NspFile files[2 + AOC_MAX];  // (0 the game's, 1 its update's, then the add-on content's NSPs)
 static int nfiles_open;
@@ -105,7 +119,13 @@ static int file_open(NspFile *f, const char *path) {
     return 0;
 #endif
 }
+static void ncz_forget(NspFile *f) {
+    for (u32 k = 0; k < f->nncz; k++) nsz_cache_drop(&ncz_cache, &f->ncz[k]), nsz_close(&f->ncz[k]);
+    if (f->ncz) NSZ_FREE(f->ncz);
+    f->ncz = NULL, f->nncz = 0;
+}
 static void file_close(NspFile *f) {
+    ncz_forget(f);
 #ifdef NX2_NSP_PC
     pc_close(&f->pc);
 #else
@@ -114,6 +134,10 @@ static void file_close(NspFile *f) {
 #endif
 }
 static u32 file_read(NspFile *f, u64 at, void *to, u64 size) {
+    if (at >> 62) {
+        const u32 k = (u32)(at >> 48 & 0x3FFF);
+        return k < f->nncz && !nsz_read(&f->ncz[k], &ncz_cache, at & ((1ull << 48) - 1), to, size) ? 0 : 0x2EE202u;
+    }
     if (at > f->size || size > f->size - at) return 0x2EE202u;
 #ifdef NX2_NSP_PC
     return pc_read(&f->pc, at, to, size);
@@ -162,6 +186,11 @@ static int keys_load(const char *path) {
     }
     fclose(f);
     return keys.have_header ? 0 : -1;
+}
+
+static int ends_with(const char *s, const char *end) {
+    const size_t n = strlen(s), e = strlen(end);
+    return n >= e && !strcmp(s + n - e, end);
 }
 
 // ---------------------------------------------------------------- PFS0 (an NSP, an ExeFS, a meta NCA's section)
@@ -219,7 +248,7 @@ static int hfs0_list(NspFile *f, u64 base, PfsEntry *out, int max) {
 }
 // The files of an NSP, or of a game card's image (XCI): those of its "secure" partition. (Some images have the card's 4 KB key
 // area first: everything is that much further on.)
-static int container_list(NspFile *f, PfsEntry *out, int max) {
+static int container_files(NspFile *f, PfsEntry *out, int max) {
     for (u64 from = 0; from <= 0x1000; from += 0x1000) {
         u8 magic[4];
         u64 root;
@@ -231,6 +260,38 @@ static int container_list(NspFile *f, PfsEntry *out, int max) {
         return -1;
     }
     return pfs0_list(rd_file, f, out, max);
+}
+static int rd_ncz(void *ctx, u64 at, void *to, u64 size) { return file_read((NspFile *)ctx, at, to, size) ? -1 : 0; }
+// The same, each NCZ given as its NCA. (The same places every time a file is listed.)
+static int container_list(NspFile *f, PfsEntry *out, int max) {
+    const int n = container_files(f, out, max);
+    u32 count = 0;
+    ncz_forget(f);
+    for (int k = 0; k < n; k++) count += ends_with(out[k].name, ".ncz");
+    if (!count) return n;
+    if (!(f->ncz = NSZ_ALLOC(count * sizeof *f->ncz))) return -1;
+    for (int k = 0; k < n; k++) {
+        if (!ends_with(out[k].name, ".ncz")) continue;
+        Ncz *z = &f->ncz[f->nncz];
+        if (nsz_open(z, rd_ncz, f, out[k].at, out[k].size)) {
+            nx2_log("[nsp] %s: compressed, and its tables don't read: left out\n", out[k].name);
+            continue;
+        }
+        if (!nsz_direct(z)) {
+            nx2_log("[nsp] %s: compressed in one piece (solid), which can't be read as a game runs: nx2-flow's menu writes it again in blocks\n",
+                    out[k].name);
+            nsz_close(z);
+            continue;
+        }
+        if (nsz_cache_fit(&ncz_cache, z, NCZ_ROOM)) {
+            nx2_log("[nsp] %s: no memory to unpack its blocks\n", out[k].name);
+            nsz_close(z);
+            continue;
+        }
+        out[k].at = NCZ_AT(f->nncz), out[k].size = z->size, f->nncz++;
+        out[k].name[strlen(out[k].name) - 1] = 'a';
+    }
+    return n;
 }
 
 // ---------------------------------------------------------------- NCAs and their sections
@@ -514,10 +575,6 @@ typedef struct {
     int games;  // (how many games were met that were each the largest so far: only for the log)
 } Opened;
 
-static int ends_with(const char *s, const char *end) {
-    const size_t n = strlen(s), e = strlen(end);
-    return n >= e && !strcmp(s + n - e, end);
-}
 // A container's tickets with a title key that isn't tied to one console: the rights id and the key, as nca_open takes them
 static int tickets_read(NspFile *f, const PfsEntry *list, int n, u8 (*out)[32], int max) {
     int count = 0;
@@ -907,10 +964,10 @@ static const char *base_name(const char *p) {
     const char *s = strrchr(p, '/');
     return s ? s + 1 : p;
 }
-static int named_nsp(const char *p) {  // ("Game.nsp", "Game.xci", or a part of one: "Game.nsp.001")
+static int named_nsp(const char *p) {  // ("Game.nsp", "Game.xci", compressed "Game.nsz", "Game.xcz", or a part of one: "Game.nsp.001")
     const char *b = base_name(p);
     for (const char *c = b; *c; c++)
-        if (c[0] == '.' && ((((c[1] | 32) == 'n' && (c[2] | 32) == 's' && (c[3] | 32) == 'p')) || ((c[1] | 32) == 'x' && (c[2] | 32) == 'c' && (c[3] | 32) == 'i')) &&
+        if (c[0] == '.' && ((((c[1] | 32) == 'n' && (c[2] | 32) == 's' && ((c[3] | 32) == 'p' || (c[3] | 32) == 'z'))) || ((c[1] | 32) == 'x' && (c[2] | 32) == 'c' && ((c[3] | 32) == 'i' || (c[3] | 32) == 'z'))) &&
             (c[4] == 0 || c[4] == '.'))
             return 1;
     return 0;
@@ -941,9 +998,17 @@ static struct {
 } beside;
 static void beside_one(const char *name, int dir, void *ctx) {
     (void)ctx;
-    if (dir || beside.n == BESIDE_MAX || strlen(name) >= sizeof *beside.names || !named_nsp(name)) return;
-    const char *dot = strrchr(name, '.');
-    if (dot && strcmp(dot, ".001") && dot[1] >= '0' && dot[1] <= '9') return;
+    if (beside.n == BESIDE_MAX || strlen(name) >= sizeof *beside.names || !named_nsp(name) || name[0] == '.') return;
+    if (nx2_remote_named(beside.dir)) {
+        const char *dot = strrchr(name, '.');
+        if (dir || (dot && strcmp(dot, ".001") && dot[1] >= '0' && dot[1] <= '9')) return;
+    } else {
+        // (the first part by nupparts.h's rules: "Game.nsp.001", "Game.nsp.00", "Game.nsp.part1"; or a folder "Game.nsp" of "00", "01")
+        static NupPart found[NUP_PARTS_MAX];
+        char path[1024];
+        int later = 0;
+        if (snprintf(path, sizeof path, "%s/%s", beside.dir, name) >= (int)sizeof path || nup_parts_find_(path, found, NUP_PARTS_MAX, &later) < 1 || later) return;
+    }
     snprintf(beside.names[beside.n++], sizeof *beside.names, "%s", name);
 }
 static void beside_listed(const char *game_path) {

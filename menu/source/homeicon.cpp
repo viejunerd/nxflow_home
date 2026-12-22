@@ -409,7 +409,7 @@ std::vector<std::uint32_t> MarkOver(const std::vector<std::uint32_t>& picture, i
 
 std::vector<std::string> OldLook(const std::string& key) {
     std::vector<std::string> out;
-    if (ReadLine(std::string{kFolder} + "/look.later") == "look=" + key) {
+    if (ReadLine(std::string{kFolder} + "/look.later") == "look=" + key + " " MARK_DRAWN) {
         return out;
     }
     std::vector<std::string> files;
@@ -431,7 +431,7 @@ std::vector<std::string> OldLook(const std::string& key) {
         if (look == "2") {
             look = "classic"; // (0.9.1-home.5 wrote its one look's number)
         }
-        if (look != key) {
+        if (look != key || !std::strstr(text, "\ndrawn=" MARK_DRAWN "\n")) { // (or its earlier pictures)
             out.push_back(id);
         }
     }
@@ -441,7 +441,7 @@ std::vector<std::string> OldLook(const std::string& key) {
 void LookLater(const std::string& key) {
     MakeFolders(kFolder);
     if (std::FILE* f = std::fopen(OnCard(std::string{kFolder} + "/look.later").c_str(), "wb")) {
-        std::fprintf(f, "look=%s\n", key.c_str());
+        std::fprintf(f, "look=%s " MARK_DRAWN "\n", key.c_str());
         std::fclose(f);
     }
 }

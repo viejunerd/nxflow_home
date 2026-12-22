@@ -22,6 +22,7 @@
 #include <switch.h>
 
 #include "app.h"
+#include "bundled.h"
 #include "gpu.h"
 #include "sound.h"
 #include "lfs/lfs_run.h"
@@ -530,12 +531,30 @@ static void ProgressEnd() {
     g_progress_on = false;
 }
 
+/// What couldn't be put back of an earlier start, and what to do about it, in place of a message that only names a log.
+static void SayBack(std::string& message) {
+    int busy = 0;
+    const std::string why = lfs_back_why(&busy);
+    if (why.empty()) {
+        return;
+    }
+    message = busy ? _("The last game started through LayeredFS is still in the place of a title that is running: the one the homebrew menu "
+                       "was opened over. Close it (HOME, then X), open the homebrew menu over ANOTHER title, and open nx2-flow there: it "
+                       "finishes by itself. If it doesn't, restart the console first.")
+                   : _("Some files of the last game started through LayeredFS couldn't be put back in their folder. Restart the console and "
+                       "open nx2-flow again.");
+    message += std::string{" "} + _("Details: ") + why;
+}
+
 bool PutBackLayered(std::string& message) {
     char msg[600];
     ProgressBegin(_("Restoring previous session..."));
     const bool ok = lfs_put_back(msg, sizeof msg) == 0;
     ProgressEnd();
     message = msg;
+    if (!ok) {
+        SayBack(message);
+    }
     return ok;
 }
 
@@ -648,6 +667,7 @@ int StartLayered(const LayeredStart& start, std::string& message) {
     lfs_usb_image = nullptr;
     lfs_net_host = nullptr;
     message = msg;
+    SayBack(message);
     return rc;
 }
 
@@ -1108,6 +1128,19 @@ int main(int argc, char** argv) {
         }
     }
     app->PreStart(); // (the settings: the renderer is one of them. Start, which may put back a start's work, once it can be shown)
+    // (what the game loader, LayeredFS and the shelf need beside this program, all of it built in: bundled.h. Before the menu
+    // starts: an icon's game may be started at once)
+    std::string bundled_why;
+    if (const std::vector<Flow::Bundled::File> files = Flow::Bundled::Files(); !files.empty()) {
+        self = Flow::OnCard(Flow::Bundled::Settle(self.rfind("sdmc:", 0) == 0 ? self.substr(5) : self, Flow::Updater::Version()));
+        std::string plugins_why;
+        const bool plugins = Flow::Bundled::WritePlugins(Flow::Bundled::Plugins(), plugins_why);
+        if (Flow::Bundled::Write(files, bundled_why) && !plugins) {
+            bundled_why = plugins_why;
+        }
+    }
+    app->SetSelf(self);
+    app->SetBundledWhy(bundled_why);
 
     // The GPU, unless the settings say software, or "Automatic" and it failed before. Anything wrong: software, as before.
     const std::string choice = app->RendererSetting(); // "auto", "gpu" or "software"
@@ -1234,7 +1267,7 @@ int main(int argc, char** argv) {
             break;
         }
         if (request.kind == Flow::Request::Kind::Update) {
-            // NXFlow Home's two programs from the release (update.h), a screen of how far each is, then the new menu started in
+            // NXFlow Home's program from the release (update.h), a screen of how far it is, then the new menu started in
             // this one's place. Anything wrong: said, and this one goes on as it was.
             const std::string self = Flow::OnCard(Flow::kMenuNro);
             const std::string folder = self.substr(0, self.rfind('/'));

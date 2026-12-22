@@ -11,7 +11,7 @@ time on, the homebrew menu opens. It opens over a Switch 2 game, a Switch 2 Edit
 ### The shelf says "No games here yet".
 
 - Your games must be in the games folder: `/nx2-flow/games/` unless you picked another in **Settings > Library > Games folder**.
-- Folders inside it are looked into, three levels deep.
+- Folders inside it are looked into, however deep.
 - After copying games with the card in a computer, use **Settings > Library > Rescan library**.
 - The view in use may hide them. Press **L** or **R** for another view, or see [Views and folders](Views-and-folders.md).
 
@@ -46,6 +46,19 @@ the game loader (the game's options > **Start with**) files are read as they are
 No. A prepared game reads its files from that NUP, NSP or XCI as it runs: moved, renamed or deleted, the game can't start. To have the
 room back, [unpack the game](Compatibility-and-LayeredFS.md#preparing-or-unpacking-nup-nsp-and-xci-files) instead.
 
+### Can I play from an NSZ?
+
+Yes, without turning it into an NSP: the game loader unpacks each piece as the game asks for it. That needs an NSZ compressed *in
+blocks* (`nsz -C -B` on a computer). The `nsz` tool compresses NSPs in a single piece (*solid*) unless told otherwise, and such a
+file can only be read from its start to its end. The first time you start a game from one, the menu asks to write it again in
+blocks: it stays an NSZ, a little larger, and it is done once. The card needs room for the second copy meanwhile; the original is
+deleted only after the new one has been read back and compared. An NSZ in one piece on a USB drive or a PC, and an XCZ in one piece,
+have to be compressed again on a computer.
+
+An NSZ in parts works the same: `Game.nsz.001`, `.002`..., or a folder `Game.nsz` with `00`, `01`... (NSP and XCI files too). When it
+is written in blocks, the parts are made again by the size it comes to: one whole file under 4 GB, else as many parts of 4 GB as it
+takes. A whole NSZ that would come to 4 GB on a FAT32 card is cut the same way.
+
 ### The same game is on the card twice.
 
 Its game folder and its file are shown as one game. Starting it asks whether to delete the file. **Settings > Library > Check for
@@ -71,8 +84,28 @@ start those games through LayeredFS; before 0.8.0, to list them at all. Restart 
 
 ### How do I delete a game?
 
-The menu doesn't delete games. Delete its file or folder from the games folder (with the card in a computer, or a file
-manager), then **Settings > Library > Rescan library**. Its saves and settings stay in `/nx2-flow/<title id>/`.
+In its options (X), **Library > Delete the game**. It shows what goes and how much it is, then asks once more. All of the game's own
+is deleted, whatever it is kept as: every NUP, NSP, NSZ or XCI file of it (in parts or not), its game folder, its updates and DLC,
+its settings, mods, logs, covers and cached data, and its saves on the card. **X** in the first question keeps the saves. Other
+games' files are left alone, in the same folder too.
+
+- A game installed on the console as well, or on the USB drive or PC, keeps its settings and saves; only its files on the card go.
+- A game card's dump that holds several games goes with all of them: it names the others first.
+- An icon it has on the HOME menu isn't taken off by itself: the list of HOME icons is offered, to take it off there.
+- Games on a USB drive or a PC, installed titles and a plugin's games aren't deleted from here.
+
+### "Could not restore previous session", and no game starts through LayeredFS.
+
+The last game is still in the place of the title it ran in, and has to go back to its own folder first. While that title runs, kaiHEN
+holds its folder. Close it (HOME, then X), open the homebrew menu over **another** title, and open the menu there: it finishes by
+itself. Restarting the console first helps too. The message says which file it was; all of it is in `/nx2-flow/layered-restore.txt`.
+
+### "This game may close as it starts".
+
+The game asks for system memory (*SysRes*) that the title you opened the homebrew menu over doesn't keep. Close that title (HOME, X)
+and hold **R** on a Switch 2 game that keeps more: **Settings** shows what the one in use keeps, in small letters at the bottom.
+The game loader makes up for it with a pool of its own, which grows as the game needs it, so *Start anyway* may well work; it isn't
+asked again for that game. If the game closes, its `crash.txt` says whether the memory ran out (`[vam]`).
 
 ### A game doesn't start, or the screen stays black.
 
@@ -120,7 +153,7 @@ See [Mods and patches](Mods-and-patches.md).
 
 ### The Nintendo logo stays over the game, or a game closes at its start with 2002-6400.
 
-Through LayeredFS, with a `standin.nso` older than 0.8.0. Copy the one of the latest release's zip to `/nx2-flow/`, and leave
+Through LayeredFS, with a `standin.nso` older than 0.8.0. Open the latest nx2-flow once, which writes its own to `/nx2-flow/`, and leave
 **Service stand-in** and **Saves on the card** on.
 
 ### Can I choose how a game starts?

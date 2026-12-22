@@ -132,7 +132,7 @@ in [Styles](Styles.md#sounds-and-music).
 3. **A** opens the selected folder. **B** goes up a folder (or closes the picker at the top).
 4. **X** uses the folder you are in. The games are looked for again.
 
-Folders inside the games folder are looked into too, three levels deep. nx2-layered's game folders in `/nx2/` are always
+Folders inside the games folder are looked into too, and the ones inside those, however deep. nx2-layered's game folders in `/nx2/` are always
 listed, whatever the games folder is.
 
 ## Renderer

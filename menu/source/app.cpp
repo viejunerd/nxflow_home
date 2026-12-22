@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "app.h"
+#include "nsz_blocks.h"
 #include "homeicon.h"
 #include "standin.h"
 #include "banner.h"
@@ -321,13 +322,14 @@ constexpr int kSheetStandin = 151;  // (the service stand-in module, put in the 
 constexpr int kSheetLanguage = 153;  // (the language the game is told of, game.cfg's language=; the game loader)
 constexpr int kSheetDlc = 154;       // (its add-on content, given to it or not)
 constexpr int kSheetPerfReset = 155; // (the performance options back to their defaults)
+constexpr int kSheetDelete = 159;    // (the game deleted from the card, with all that is its own)
 constexpr int kSheetGpu = 152;      // (graphics memory, main.npdm's word 0x10: the game's own, or forced; LayeredFS)
 // (each row of a game's options has a number of its own: two with the same one did each other's work, the overlay's
 // switch changing the game's language. The compiler checks it; the rows made in numbers are kSheetModItem and up)
 constexpr int kSheetIds[] = {kSheetLog, kSheetModsOn, kSheetMods, kSheetHooks, kSheetSaves, kSheetStart, kSheetDonor, kSheetSelf, kSheetWhole,
                              kSheetAdvanced, kSheetViewLog, kSheetPlace, kSheetGo, kSheetSdSaves, kSheetStandin, kSheetGpu, kSheetLanguage,
                              kSheetDlc, kSheetPerfReset, kSheetOverlay, kSheetCheck, kSheetNoPatches, kSheetName, kSheetCoverNow,
-                             kSheetCoverCode, kSheetCoverGet, kSheetCoverForce, kSheetHomeIcon, kSheetHomeIcons};
+                             kSheetCoverCode, kSheetCoverGet, kSheetCoverForce, kSheetHomeIcon, kSheetHomeIcons, kSheetDelete};
 constexpr bool SheetIdsApart() {
     for (int a : kSheetIds) {
         int same = 0;
@@ -747,6 +749,9 @@ void App::Start() {
             CheckUpdate(false); // (not when an icon's game is to start: that waits for nothing)
         }
     }
+    if (!bundled_why.empty()) {
+        Notice(_("nx2-flow's files: ") + bundled_why, true);
+    }
 }
 
 // The styles of the place on the HOME icons, by name, in home_marks.h's order (tools/make_marks.py).
@@ -767,7 +772,7 @@ void App::AskHomeLook() {
     }
     PutQuestion(Ask::HomeLook, _("The places drawn on the HOME icons"),
                 Lang::Fill(_("{count} of your HOME icons have their place drawn in another style than \"{style}\", the one chosen in "
-                             "Settings (Library, Icon marks). Reinstall their HOME shortcuts to give them this one? Their games and "
+                             "Settings (Library, Icon marks), or with its earlier pictures. Reinstall their HOME shortcuts to give them this one? Their games and "
                              "saves stay as they are."),
                            {{"count", std::to_string(home_moved.size())}, {"style", MarkName(home_marks)}}),
                 _("Reinstall"), _("Later"));
@@ -1192,14 +1197,17 @@ static void NspFacts(std::vector<Game>& games) {
         const std::string facts_at = std::string{kCache} + "/" + game.id + ".nspfacts";
         const std::string size = std::to_string(game.size);
         Settings facts = ReadSettings(facts_at);
-        if (Value(facts, "size") != size && keys) {
+        // (and once more for one read before 0.9.1-home.11, which didn't keep the system resource it asks)
+        if ((Value(facts, "size") != size || !facts.count("sysres")) && keys) {
             Extract::ContainerFacts read;
             std::string error;
             facts.clear();
             facts["size"] = size;
+            facts["sysres"] = "-1";
             if (Extract::Peek(FileOf(game), OnCard(kKeys), read, error, game.want)) {
                 facts["bits"] = std::to_string(read.bits);
                 facts["aspace"] = std::to_string(read.aspace);
+                facts["sysres"] = std::to_string(read.sysres_kb);
                 facts["publisher"] = read.publisher;
                 facts["version"] = read.version;
                 facts["title"] = read.title;
@@ -1216,6 +1224,9 @@ static void NspFacts(std::vector<Game>& games) {
             }
             MakeFolders(kCache);
             WriteSettings(facts_at, facts);
+        }
+        if (const std::string asks = Value(facts, "sysres"); !asks.empty()) {
+            game.sysres_kb = std::atoi(asks.c_str());
         }
         if (Value(facts, "bits") == "32") {
             game.kind = 4;
@@ -1401,7 +1412,9 @@ bool App::GiveName(const Game& game, const std::string& name) {
     }
     const std::string own = game.own_title.empty() ? game.title : game.own_title;
     if (name.empty() || name == own) {
-        g_names.erase(NameKey(game)); // (its own name back)
+        if (g_names.erase(NameKey(game)) == 0) { // (its own name back)
+            return true;
+        }
     } else {
         g_names[NameKey(game)] = name;
     }
@@ -1604,7 +1617,7 @@ UsbScanResult g_usb_result; // (the thread's; the menu reads it once g_usb_done 
 bool g_scan_pc = false;
 std::string g_scan_host;
 
-/// The games of a USB drive or a PC (open) under `roots` ("": its top) and a few folders down: folders with a romfs.bin
+/// The games of a USB drive or a PC (open) under `roots` ("": its top) and in every folder there: folders with a romfs.bin
 /// into r.found (what the shelf shows of each copied to the card), NUP, NSP and XCI files into r.files. `step` is told each
 /// root as it is read.
 // The first line of a small file of the card, its end of line taken off ("" when it isn't there).
@@ -1627,19 +1640,21 @@ void WalkRemote(bool pc, const std::vector<std::string>& roots, UsbScanResult& r
                 const std::function<void(const std::string&)>& step) {
     const auto list_of = [pc](const std::string& path) { return pc ? Platform::PcList(path) : Platform::UsbList(path); };
     // the game folders: a romfs.bin (a file, or a folder of parts), with its exefs/ beside it or in its folder on the card
-    // (copied there by hand), at the drive's root and a few folders down
+    // (copied there by hand), at the drive's root and in every folder of it
+    constexpr std::size_t kMost = 5000; // (of each: a drive of thousands of files still ends)
+    constexpr int kDeepest = 32;
     std::vector<std::pair<std::string, bool>> found; // (the folder, and whether its exefs/ is there)
     std::vector<std::pair<std::string, std::uint64_t>> files;
     const auto is_container = [](const std::string& name) {
         const std::string end = name.size() > 4 ? LowerCase(name.substr(name.size() - 4)) : std::string{};
-        return name[0] != '.' && (end == ".nup" || end == ".nsp" || end == ".xci");
+        return name[0] != '.' && (end == ".nup" || end == ".nsp" || end == ".xci" || end == ".nsz" || end == ".xcz");
     };
     for (const std::string& root : roots) {
     if (step) {
         step(root);
     }
     std::vector<std::pair<std::string, int>> todo{{root, 0}};
-    while (!todo.empty() && found.size() < 300 && !cancel) {
+    while (!todo.empty() && found.size() < kMost && !cancel) {
         const auto [dir, depth] = todo.back();
         todo.pop_back();
         const std::vector<Platform::UsbEntry> list = list_of(dir.empty() ? "/" : dir);
@@ -1654,7 +1669,7 @@ void WalkRemote(bool pc, const std::vector<std::string>& roots, UsbScanResult& r
         }
         for (const Platform::UsbEntry& e : list) {
             // (one in parts is a folder of its name, with 00, 01... in it: read as one file, as a romfs.bin in parts is)
-            if (files.size() < 300 && !e.name.empty() && is_container(e.name)) {
+            if (files.size() < kMost && !e.name.empty() && is_container(e.name)) {
                 const std::string at = dir + "/" + e.name;
                 const std::uint64_t size = !e.folder ? e.size : pc ? Platform::PcImageSize(at) : Platform::UsbImageSize(at);
                 if (size) {
@@ -1662,12 +1677,13 @@ void WalkRemote(bool pc, const std::vector<std::string>& roots, UsbScanResult& r
                 }
             }
         }
-        if (depth < 4) {
+        if (depth < kDeepest) {
             for (const Platform::UsbEntry& e : list) {
                 if (e.folder && is_container(e.name.empty() ? std::string{"."} : e.name)) {
                     continue;
                 }
-                if (e.folder && !e.name.empty() && e.name[0] != '.' && e.name != "System Volume Information") {
+                if (e.folder && !e.name.empty() && e.name[0] != '.' && e.name != "System Volume Information" &&
+                    e.name != "$RECYCLE.BIN" && LowerCase(e.name) != "exefs" && LowerCase(e.name) != "romfs") {
                     todo.push_back({dir + "/" + e.name, depth + 1});
                 }
             }
@@ -1758,7 +1774,7 @@ void ScanUsbDrive() {
         }
         WalkRemote(pc, {std::string{}}, r, g_usb_cancel, {});
         if (r.found.empty() && r.files.empty() && !g_usb_cancel) {
-            r.why = _("no games on it (.nup, .nsp and .xci files, or folders with a romfs.bin and its exefs/)");
+            r.why = _("no games on it (.nup, .nsp, .nsz and .xci files, or folders with a romfs.bin and its exefs/)");
         }
         if (pc) {
             // how fast the PC serves, read as a game reads: of the first game's image
@@ -2817,6 +2833,10 @@ Request App::UpdateInner(const Input& in, float dt) {
         DoLayeredStart(); // (the frame that says "putting it in place" has been shown)
         return {};
     }
+    if (removal_pending) {
+        DoDeleteGame(); // (the frame that says "deleting" has been shown)
+        return {};
+    }
     if (source_pending) {
         FinishSource(); // (the frame that says "reading" has been shown)
         return {};
@@ -3570,6 +3590,10 @@ bool App::StartsLayered(const Game& game) const {
 
 // How a game starts when its options don't say: with the game loader, unless Settings say otherwise. (A 32-bit Switch game only has LayeredFS: ByLoader.)
 bool App::DefaultLayered(const Game& game) const {
+    // (an NSZ is read by the game loader where it is; LayeredFS can only have it unpacked whole: only when its options say so)
+    if (game.form == Game::Form::Nsp && NszBlocks::Named(game.File()) && NspByLoader(game)) {
+        return false;
+    }
     return LoaderIfAsked(game) || (IsSwitch1(game) ? start1_layered : start_layered);
 }
 
@@ -3873,6 +3897,9 @@ Request App::StartGame(Game& game) {
         if (game.kind != 2 && !CompatReady(game)) {
             return {};
         }
+        if (AskBlocks(game)) {
+            return {};
+        }
         Finish();
         return BuildLaunchRequest(game);
     }
@@ -3928,6 +3955,19 @@ bool App::AskBeforeLoader(const Game& game) {
         if (other_way) {
             ask_x = _("Use LayeredFS");
         }
+        return true;
+    }
+    // A game that maps memory as it runs needs its title's system resource: over a title that keeps less it may end itself as it starts
+    // (Neon Inferno, which asks for 16 MB, over a Switch game, which has none). Asked once a game: started anyway, it isn't again.
+    if (host.available && host.has_sysres && game.sysres_kb > 0 && host.sysres_memory < static_cast<std::uint64_t>(game.sysres_kb) << 10 &&
+        host_answered != game.id && Value(cfg, "low_sysres") != "on") {
+        PutQuestion(Ask::HostSysres, _("This game may close as it starts"),
+                    _("It asks for ") + HumanSize(static_cast<std::uint64_t>(game.sysres_kb) << 10) +
+                        _(" of system memory (SysRes), and the title the homebrew menu was opened over keeps ") +
+                        (host.sysres_memory ? HumanSize(host.sysres_memory) : std::string{"0 MB"}) +
+                        _(". Best: close that title (HOME, X) and hold R while you start a Switch 2 game that keeps more: Settings shows it "
+                          "at the bottom of the screen. If you start it anyway, this isn't asked again for this game."),
+                    _("Start anyway"), _("Back"), true);
         return true;
     }
 #endif
@@ -4290,7 +4330,71 @@ void App::DoLayeredStart() {
     }
 }
 
+bool App::AskBlocks(const Game& game) {
+    if (game.form != Game::Form::Nsp) {
+        return false;
+    }
+    std::vector<std::string> files;
+    if (NszBlocks::Named(game.File())) {
+        files.push_back(game.File());
+    }
+    if (NszBlocks::Named(game.update)) {
+        files.push_back(game.update);
+    }
+    if (!game.Remote() && game.addons) { // (its DLC, beside it: the game loader finds it there)
+        const std::string dir = game.path.substr(0, game.path.rfind('/'));
+        std::vector<std::string> names, in_parts = ListFolders(dir, &names);
+        names.insert(names.end(), in_parts.begin(), in_parts.end());
+        for (const std::string& name : names) {
+            const std::string at = dir + "/" + name;
+            if (!NszBlocks::Named(name) || name[0] == '.') {
+                continue;
+            }
+            // (one in parts once, by its first: "Game.nsz.001", or the folder "Game.nsz" with "00", "01")
+            const std::vector<Nup::Part> parts = Nup::PartsOf(OnCard(at));
+            std::vector<Nup::Part> as_first;
+            if (!parts.empty() && Nup::OtherEntry(OnCard(dir), name, as_first) >= 0 && (NspTitleId(at) & ~0xFFFull) == (game.title_id & ~0xFFFull) + 0x1000) {
+                files.push_back(at);
+            }
+        }
+    }
+    block_files.clear();
+    block_bytes = 0;
+    std::string names;
+    for (const std::string& file : files) {
+        std::uint64_t bytes = 0;
+        std::string error;
+        if (!Extract::SolidNsz(game.Remote() ? file : OnCard(file), bytes, error)) {
+            PutQuestion(Ask::Told, _("This NSZ can't be read"), file.substr(file.rfind('/') + 1) + ": " + error + ".", _("OK"), _("Back"), true);
+            return true;
+        }
+        if (bytes) {
+            block_files.push_back(OnCard(file));
+            block_bytes += bytes;
+            names += (names.empty() ? "" : ", ") + file.substr(file.rfind('/') + 1);
+        }
+    }
+    if (block_files.empty()) {
+        return false;
+    }
+    // (whether a file of 4 GB can be written: tried on the card now, as what was noted of it may be from before it was formatted)
+    if (const int kind = Parts::CardKind(OnCard(kCache)); kind > 0) {
+        card_kind = kind;
+    }
+    unpacking = game;
+    PutQuestion(Ask::Blocks, _("Make this NSZ readable in place? (only once)"),
+                _("It is compressed in one piece, which can only be read from its start: a game can't run from it. It is written again as "
+                  "an NSZ in blocks, still compressed (a little larger), and from then on the game is read straight from it. Each file is "
+                  "replaced only after the new one has been checked. One in parts is read as one, and what is written is cut only if it comes to "
+                  "4 GB. To do: ") + names + " (" + HumanSize(block_bytes) + _(" uncompressed)."),
+                _("Write in blocks"), _("Back"));
+    return true;
+}
+
 void App::AskUnpack(const Game& game) {
+    if (AskBlocks(game)) {
+        return;
+    }
     const bool nsp = game.form == Game::Form::Nsp;
     if (nsp && !Exists(kKeys)) {
         PutQuestion(Ask::Told, _("Console keys required"),
@@ -4497,7 +4601,9 @@ void App::UpdateUnpack(const Input& in) {
         return;
     }
     if (in.b) {
-        if (dumping) {
+        if (blocking) {
+            PutQuestion(Ask::StopUnpack, _("Cancel?"), _("The files stay as they were."), _("Cancel"), _("Continue"), true);
+        } else if (dumping) {
             PutQuestion(Ask::StopUnpack, _("Cancel backup?"), _("Partial files will be deleted."), _("Cancel backup"), _("Continue"), true);
         } else {
             PutQuestion(Ask::StopUnpack, _("Cancel unpacking?"), _("Partial files will be deleted and the source archive kept."), _("Cancel unpack"), _("Continue"), true);
@@ -4511,6 +4617,30 @@ void App::FinishUnpack(const Extract::Progress& p) {
     mode = Mode::Shelf;
     const bool prepared = unpack_prepare || unpack_prepare64;
     unpack_prepare = unpack_prepare64 = false;
+    if (blocking) {
+        blocking = false;
+        Rescan();
+        for (std::size_t k = 0; k < games.size(); ++k) {
+            // (by its id: one that was in parts may have another name now)
+            if (games[k].path == unpacking.path || (!unpacking.id.empty() && games[k].id == unpacking.id && games[k].form == Game::Form::Nsp)) {
+                selected = static_cast<int>(k);
+                position = static_cast<float>(selected);
+                lap = 0;
+            }
+        }
+        if (files_return) {
+            files_return = false;
+            OpenFiles();
+        }
+        if (p.error.empty()) {
+            Notice(_("Ready: the game is read straight from its NSZ. Press A to start."));
+        } else if (p.error == "canceled") {
+            Notice(_("Canceled: the NSZ stays as it was"));
+        } else {
+            PutQuestion(Ask::Told, _("The NSZ stays as it was"), p.error + ".", _("OK"), _("Back"), true);
+        }
+        return;
+    }
     if (dumping) {
         dumping = false;
         Extract::CardDone();
@@ -4888,7 +5018,7 @@ constexpr int kFilesTop = 2;
 
 /// The kind of file a game is, in a word.
 std::string FileKindName(const Game& g) {
-    return g.form == Game::Form::Nup ? "NUP" : g.card_dump ? "XCI" : "NSP";
+    return g.form == Game::Form::Nup ? "NUP" : g.card_dump ? "XCI" : NszBlocks::Named(g.path) ? "NSZ" : "NSP";
 }
 
 } // namespace
@@ -5301,6 +5431,12 @@ Request App::UpdateAsk(const Input& in) {
             Rescan();
             OpenFiles();
             Notice(ok ? _("Deleted") : _("Not all of it could be deleted"), !ok);
+        } else if (what == Ask::DeleteGame) {
+            removal_keep_saves = true;
+            AskDeleteGameSure();
+        } else if (what == Ask::DeleteGameSure) {
+            busy = _("Deleting. Do not power off...");
+            removal_pending = true;
         } else if (what == Ask::Enlarge) {
             busy = _("Expanding save data. Do not power off...");
             layered_pending = true;
@@ -5405,9 +5541,35 @@ Request App::UpdateAsk(const Input& in) {
     case Ask::Unpack:
         BeginUnpack();
         break;
+    case Ask::Blocks: {
+        std::string error;
+        if (!Extract::StartBlocks(block_files, block_bytes, card_kind != 2, error)) {
+            Notice(error, true);
+            break;
+        }
+        blocking = true;
+        unpack_into = block_files.front();
+        Platform::KeepAwake(true);
+        unpack_since = time;
+        mode = Mode::Unpack;
+        break;
+    }
     case Ask::Dump:
         BeginDump(false);
         break;
+    case Ask::DeleteGame:
+        removal_keep_saves = false;
+        AskDeleteGameSure();
+        break;
+    case Ask::HomeOff: { // (nx2-home, with no game to put there: the list of those that are)
+        std::string why;
+        if (!HomeIcon::WriteInstaller(why)) {
+            Notice(_("HOME icons can't be installed: ") + why, true);
+            break;
+        }
+        const std::string menu = self_nro.rfind("sdmc:/", 0) == 0 ? self_nro : "sdmc:" + std::string{kMenuNro};
+        return {Request::Kind::Homebrew, HomeIcon::kInstaller, {}, HomeIcon::InstallerArgs({}, menu, home_badges, HomeIcon::MarkKey(home_marks))};
+    }
     case Ask::DeleteFile:
         PutQuestion(Ask::DeleteFileSure, _("Sure? This can't be undone"),
                     _("The file is deleted for good: there is no bin to take it back from. Its saves and settings stay."), "", _("No, keep it"), true);
@@ -5526,6 +5688,16 @@ Request App::UpdateAsk(const Input& in) {
             return StartGame(*game);
         }
         break;
+    case Ask::HostSysres:
+        if (game) {
+            Settings cfg = ReadSettings(game->Folder() + "/game.cfg");
+            cfg["low_sysres"] = "on";
+            MakeFolders(game->Folder());
+            WriteSettings(game->Folder() + "/game.cfg", cfg);
+            host_answered = game->id;
+            return StartGame(*game);
+        }
+        break;
     case Ask::OldSaves:
         if (game) {
             const std::string slot = Value(ReadSettings(game->Folder() + "/game.cfg"), "save");
@@ -5588,6 +5760,7 @@ Request App::UpdateAsk(const Input& in) {
     case Ask::NoCompat:
     case Ask::Told:
     case Ask::BitsSure:
+    case Ask::DeleteGameSure:
     case Ask::DeleteFileSure:
     case Ask::DeleteMarkedSure:
     case Ask::CardOut:
@@ -5596,6 +5769,146 @@ Request App::UpdateAsk(const Input& in) {
         break;
     }
     return {};
+}
+
+// ---------------------------------------------------------------------------------------------
+// A game deleted from the card, with all that is its own
+
+std::vector<std::string> App::KeptFolders() const {
+    std::vector<std::string> keep{games_folder};
+    for (const ViewDef& v : views) {
+        for (const ViewDef::From& f : v.from) {
+            if (f.where == "sd") {
+                keep.push_back(f.path);
+            }
+        }
+    }
+    return keep;
+}
+
+void App::AskDeleteGame(const Game& game) {
+    if (game.Remote() || game.OnUsb()) {
+        Notice(_("It is on the USB drive or the PC, which nx2-flow only reads: delete it there"), true);
+        return;
+    }
+    removal = WhatToRemove(game, library, games_folder, KeptFolders());
+    if (removal.items.empty()) {
+        Notice(_("Nothing of it was found on the card"), true);
+        return;
+    }
+    removal_title = game.title;
+    removal_shared = false;
+    for (const std::vector<Game>* list : {&library, &view_games}) {
+        for (const Game& g : *list) {
+            removal_shared = removal_shared || (g.id == removal.id && (g.form == Game::Form::Installed || g.Remote() || g.OnUsb()));
+        }
+    }
+    constexpr std::size_t kListed = 6;
+    std::string text;
+    for (std::size_t k = 0; k < removal.items.size() && k < kListed; ++k) {
+        const Removal::Item& item = removal.items[k];
+        const char* what = item.what == Removal::Item::What::Folder ? _("Game folder") : item.what == Removal::Item::What::Update ? _("Update file")
+                           : item.what == Removal::Item::What::Dlc ? "DLC" : _("Game");
+        text += std::string{what} + ": " + font.TruncateFront(item.path, 18, 440) + " (" + HumanSize(item.size) +
+                (item.parts.size() > 1 ? ", " + std::to_string(item.parts.size()) + _(" parts") : std::string{}) + ")\n";
+    }
+    if (removal.items.size() > kListed) {
+        text += _("and more files: ") + std::to_string(removal.items.size() - kListed) + "\n";
+    }
+    text += _("In all: ") + HumanSize(removal.size) + ".\n";
+    if (!removal.also.empty()) {
+        text += _("The same file holds other games, which go with it: ");
+        for (std::size_t k = 0; k < removal.also.size(); ++k) {
+            text += (k ? ", " : "") + removal.also[k];
+        }
+        text += ".\n";
+    }
+    const bool saves = !removal_shared && HasSaves(removal.id);
+    text += removal_shared ? _("Its settings, mods and saves stay: the same game is also installed, or on the USB drive or PC.")
+            : saves        ? _("Its settings, mods, covers and SAVES on the card go too. X deletes the game and keeps its saves.")
+                           : _("Its settings, mods and covers go too. It has no saves in /nx2-flow.");
+    PutQuestion(Ask::DeleteGame, _("Delete ") + game.title + "?", text, saves ? _("Delete all, saves too") : _("Delete"), _("Back"), true);
+    if (saves) {
+        ask_x = _("Keep its saves");
+    }
+}
+
+void App::AskDeleteGameSure() {
+    const bool saves = !removal_shared && HasSaves(removal.id);
+    PutQuestion(Ask::DeleteGameSure, _("Sure? This can't be undone"),
+                removal_title + ": " + HumanSize(removal.size) + ". " + _("It is deleted for good: there is no bin to take it back from.") +
+                    (!saves ? std::string{} : std::string{" "} + (removal_keep_saves ? _("Its saves stay.") : _("ITS SAVES ARE DELETED TOO."))),
+                "", _("No, keep it"), true); // (yes is X alone, so that two presses of A don't delete)
+    ask_x = _("Yes, delete it");
+}
+
+void App::DoDeleteGame() {
+    removal_pending = false;
+    busy.clear();
+    const std::vector<std::string> keep = KeptFolders();
+    bool ok = RemoveFiles(removal, removal_keep_saves || removal_shared, keep);
+    const bool on_home = Exists(std::string{HomeIcon::kFolder} + "/" + removal.id + ".ini");
+    // (its settings and saves only once its files are gone: with one left, the game is still there to be played)
+    if (ok && !removal_shared && removal.id.size() == 16) {
+        Game of;
+        of.form = Game::Form::Nsp;
+        of.id = removal.id;
+        of.title_id = removal.base;
+        const std::string code = Covers::CodeFor(of);
+        if (!code.empty() && code != of.id) {
+            bool used = false; // (a cover named by GameTDB's code, when no other game is under it)
+            for (const Game& g : library) {
+                used = used || (g.id != of.id && g.form != Game::Form::Homebrew && Covers::CodeFor(g) == code);
+            }
+            for (const char* folder : {"/", "/full/"}) {
+                for (const char* ext : {".jpg", ".png", ".jpeg"}) {
+                    if (!used) {
+                        std::remove(OnCard(std::string{kCovers} + folder + code + ext).c_str());
+                    }
+                }
+            }
+            Covers::SetCode(of, {});
+        }
+        GiveName(of, {});
+        ok = RemoveData(removal.id, removal_keep_saves);
+        Covers::Reset();
+    }
+    // the views' own picks of what is gone, and the lists shown
+    const auto gone = [&](const std::string& path) {
+        return std::any_of(removal.items.begin(), removal.items.end(), [&](const Removal::Item& i) {
+            return (path == i.path || path.rfind(i.path + "#", 0) == 0) && !Exists(i.path);
+        });
+    };
+    bool views_changed = false;
+    const auto drop = [&](std::vector<std::string>& paths) {
+        const auto at = std::remove_if(paths.begin(), paths.end(), gone);
+        views_changed = views_changed || at != paths.end();
+        paths.erase(at, paths.end());
+    };
+    for (ViewDef& v : views) {
+        drop(v.picks);
+        for (ViewDef::Folder& fo : v.folders) {
+            drop(fo.members);
+        }
+    }
+    if (views_changed) {
+        SaveViews();
+    }
+    view_games.erase(std::remove_if(view_games.begin(), view_games.end(), [&](const Game& g) { return gone(g.path); }), view_games.end());
+    std::remove(OnCard(std::string{kCache} + "/library.txt").c_str());
+    const int was = selected;
+    Rescan();
+    selected = std::clamp(was, 0, std::max(0, static_cast<int>(games.size()) - 1));
+    position = static_cast<float>(selected);
+    slots_for.clear();
+    mode = Mode::Shelf;
+    Notice(ok ? _("Deleted ") + removal_title : _("Not all of it could be deleted"), !ok);
+    if (ok && on_home && !removal_shared) {
+        PutQuestion(Ask::HomeOff, _("Its HOME icon is still there"),
+                    _("The game is gone, but its icon is still installed on the HOME menu and would open nothing. Open the list of HOME icons to "
+                    "take it off?"),
+                    _("Open the list"), _("Later"));
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -6194,6 +6507,13 @@ std::vector<App::Row> App::SheetRows() {
     for (Row& row : NameAndCoverRows(*game)) {
         rows.push_back(std::move(row));
     }
+    if (game->IsGame()) {
+        add(kCatLibrary, kSheetDelete,
+            {_("Delete the game"), "A",
+             _("Deletes it from the card with everything of its own: its files (NUP, NSP, NSZ, XCI, in parts or not), its game folder, its "
+             "updates and DLC, its settings, mods, covers and saves. What goes is listed first, and its saves can be kept."),
+             false});
+    }
     return rows;
 }
 
@@ -6587,6 +6907,13 @@ void App::ChangeSheet(int row, int dir, bool press) {
     case kSheetPlace:
         if (press) {
             OpenPlace();
+        }
+        break;
+    case kSheetDelete:
+        if (press) {
+            if (Game* g = Selected()) {
+                AskDeleteGame(*g);
+            }
         }
         break;
     case kSheetName:
@@ -7531,7 +7858,7 @@ void App::UpdateBackups(const Input& in) {
 
 std::vector<App::Row> App::SettingsRows() {
     std::vector<Row> rows;
-    rows.push_back({_("Games folder"), games_folder, _("SD card folder scanned for games (.nup, .nsp, .xci, and unpacked folders)."), false});
+    rows.push_back({_("Games folder"), games_folder, _("SD card folder scanned for games (.nup, .nsp, .nsz, .xci, .xcz, and unpacked folders)."), false});
     rows.push_back({_("Games from"), source_pc ? _("PC (network)") : source_usb ? _("USB drive") : _("SD card"),
                     std::string{_("Where the games listed are: the card's games folder, or a USB drive or a PC turned on in "
                                 "USB drive and PC (the next row). Y anywhere in the settings goes to the next.")} +
@@ -11914,7 +12241,7 @@ std::string App::GameFact(const Game& game, const std::string& field) const {
     if (field == "kind") {
         const bool card = game.card_dump;
         return game.form == Game::Form::Folder ? _("Unpacked")
-               : game.form == Game::Form::Nsp  ? (card ? "XCI" : "NSP")
+               : game.form == Game::Form::Nsp  ? (card ? "XCI" : NszBlocks::Named(game.path) ? "NSZ" : "NSP")
                                                : "NUP";
     }
     if (field == "id") {
@@ -13729,8 +14056,8 @@ void App::DrawSheet(Canvas& c) {
                 head = _("No compatible donor title"), body = preview.why;
             } else if (preview.standin_old == 2) {
                 head = _("Outdated standin.nso on SD card");
-                body = _("The /nx2-flow/standin.nso on your SD card closes Switch 2 games on launch. Copy standin.nso from this release's zip "
-                       "(separate from nx2-flow.nro), or set Service stand-in to Off.");
+                body = _("The /nx2-flow/standin.nso on your SD card closes Switch 2 games on launch. nx2-flow writes its own as it opens: make "
+                       "room on the card and open nx2-flow again, or set Service stand-in to Off.");
             } else if (preview.small == 1) {
                 head = _("Donor save size too small");
                 body = _("Save data for ") + preview.name + " (" + kb(preview.save) + _(", journal ") + kb(preview.journal) + _(") is smaller than this game requires (") +
@@ -13752,7 +14079,7 @@ void App::DrawSheet(Canvas& c) {
                        _(" is 32-bit. Starting a 32-bit game over a 64-bit donor will close with an error on launch (nothing is damaged).");
             } else if (preview.standin_old) {
                 head = _("Outdated standin.nso on SD card");
-                body = _("Copy standin.nso from this release's zip to /nx2-flow/ (separate from nx2-flow.nro). This game can still start.");
+                body = _("nx2-flow writes its own as it opens: make room on the card and open nx2-flow again. This game can still start.");
             }
             if (!head.empty()) {
                 top += DrawBanner(c, font, rx, top, rw, head, body) + 10;
@@ -13844,7 +14171,7 @@ void App::DrawSheet(Canvas& c) {
     }
     const int id = help_at >= 0 ? rows[help_at].id : -1;
     const bool arrows = help_at >= 0 && rows[help_at].arrows;
-    const bool opens = id == kSheetAdvanced || id == kSheetViewLog || id == kSheetPlace || id == kSheetCheck || id == kSheetName ||
+    const bool opens = id == kSheetAdvanced || id == kSheetViewLog || id == kSheetPlace || id == kSheetCheck || id == kSheetName || id == kSheetDelete ||
                        id == kSheetCoverCode || id == kSheetCoverGet || id == kSheetCoverForce;
     if (id == kSheetGo) {
         hints.push_back({"A", _("Start game")});
@@ -14387,7 +14714,14 @@ void App::DrawAsk(Canvas& c) {
     Dim(c);
     const int W = c.Width(), H = c.Height();
     const int w = 680;
-    const std::vector<std::string> lines = WrapLines(font, ask_text, 18, w - 64);
+    std::vector<std::string> lines;
+    for (std::size_t at = 0; at <= ask_text.size();) { // (its own line breaks kept: a list of files)
+        const std::size_t end = std::min(ask_text.find('\n', at), ask_text.size());
+        for (std::string& line : WrapLines(font, std::string_view{ask_text}.substr(at, end - at), 18, w - 64)) {
+            lines.push_back(std::move(line));
+        }
+        at = end + 1;
+    }
     const int h = 84 + static_cast<int>(lines.size()) * 25 + 76;
     const int x = (W - w) / 2, y = (H - h) / 2;
     c.FillRoundRect(x - 2, y - 2, w + 4, h + 4, 18, ask_warning ? kColWarnText : kColLine);
@@ -14432,7 +14766,7 @@ void App::DrawUnpack(Canvas& c) {
     const int W = c.Width();
     const int w = 860, x = (W - w) / 2, y = 150, h = 330;
     c.FillRoundRect(x, y, w, h, 16, kColBg);
-    DrawGameHead(c, x, y, w, unpacking, !dumping ? unpack_prepare ? _("Preparing the 32-bit game") : unpack_prepare64 ? _("Preparing for LayeredFS") : _("Unpacking for LayeredFS") : dump_xci ? _("Backing up game card") : _("Backing up game card for LayeredFS"));
+    DrawGameHead(c, x, y, w, unpacking, blocking ? _("Making the NSZ readable in place") : !dumping ? unpack_prepare ? _("Preparing the 32-bit game") : unpack_prepare64 ? _("Preparing for LayeredFS") : _("Unpacking for LayeredFS") : dump_xci ? _("Backing up game card") : _("Backing up game card for LayeredFS"));
     const Extract::Progress p = Extract::Look();
     const double part = p.total ? std::min(1.0, static_cast<double>(p.done) / static_cast<double>(p.total)) : 0.0;
     int ty = y + 96 + 46;
@@ -14456,7 +14790,7 @@ void App::DrawUnpack(Canvas& c) {
     }
     font.Draw(c, x + 34, ty, said, 17, kColTextDim);
     ty += 30;
-    font.Draw(c, x + 34, ty, font.TruncateFront(unpack_into + (dumping && dump_xci ? "" : "/"), 15, w - 68), 15, kColTextDim);
+    font.Draw(c, x + 34, ty, font.TruncateFront(unpack_into + (blocking || (dumping && dump_xci) ? "" : "/"), 15, w - 68), 15, kColTextDim);
     DrawHints(c, {{"B", _("Cancel")}});
 }
 

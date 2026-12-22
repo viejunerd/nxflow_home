@@ -289,7 +289,7 @@ int OtherEntry(const std::string& dir, const std::string& name, std::vector<Part
         return 0;
     }
     const std::string stem = as.stem;
-    if (!EndsWithNoCase(stem, ".nsp") && !EndsWithNoCase(stem, ".xci")) {
+    if (!EndsWithNoCase(stem, ".nsp") && !EndsWithNoCase(stem, ".xci") && !EndsWithNoCase(stem, ".nsz") && !EndsWithNoCase(stem, ".xcz")) {
         return 0;
     }
     char path[NUP_PARTS_PATH];
@@ -353,7 +353,9 @@ std::string WholeName(const std::vector<Part>& parts) {
         return folder + "/" + as.stem + ".nup";
     case NUP_PART_BARE: {
         const std::string name = folder.substr(folder.find_last_of("/:") + 1);
-        return name.empty() ? std::string{} : folder + "/" + name + (EndsWithNoCase(name, ".nup") ? "" : ".nup");
+        const bool named = EndsWithNoCase(name, ".nup") || EndsWithNoCase(name, ".nsp") || EndsWithNoCase(name, ".nsz") || EndsWithNoCase(name, ".xci") ||
+                           EndsWithNoCase(name, ".xcz");
+        return name.empty() ? std::string{} : folder + "/" + name + (named ? "" : ".nup");
     }
     default:
         return {};

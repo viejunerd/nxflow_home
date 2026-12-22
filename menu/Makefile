@@ -17,7 +17,7 @@
 #   make clean
 
 # The PC programs and their tests build with the PC's compiler; only the console program needs devkitPro.
-HOST_GOALS := langtest clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest hometest font stylecheck
+HOST_GOALS := langtest clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest kindtest savetest hometest updatetest bundledtest nestedtest deletetest nsztest font stylecheck
 ifeq ($(strip $(DEVKITPRO)),)
 ifneq ($(filter-out $(HOST_GOALS),$(or $(MAKECMDGOALS),all)),)
 $(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>/devkitpro")
@@ -30,9 +30,9 @@ endif
 
 TARGET   := nx2-flow
 TITLE    := nx2-flow
-VERSION  := 0.9.1-home.7
+VERSION  := 0.9.1-home.11
 OUT      := out
-SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr update
+SOURCES  := app covers diagnostics images library nup transfer nup_health extract compat_extract main_switch gpu style sound parts usb_switch pc_switch media plugins standin homeicon banner ctr update bundled nsz_blocks
 # The rules for a NUP file kept in parts are the game loader's own header: one place for both.
 PARTS    := ../loader/runtime
 HEADERS  := $(wildcard source/*.h) $(PARTS)/nupparts.h $(PARTS)/nup_title.h $(PARTS)/lz4b.h $(PARTS)/nup_toc.h
@@ -93,12 +93,13 @@ USB_O    += $(foreach s,$(SHADERS),$(OUT)/shaders/$(s)_dksh.o)
 endif
 # (both consoles: the 32-bit module, rom32, put in a 32-bit game: its files from its NSP and its saves from the card)
 USB_O    += $(OUT)/rom32_nso.o $(OUT)/ovl32_nso.o
-HOMEPUT_O := $(if $(filter switch1,$(CONSOLE)),,$(OUT)/homeput_nro.o)
+HOMEPUT_O := $(if $(filter switch1,$(CONSOLE)),,$(OUT)/homeput_nro.o $(OUT)/bundled_files.o)
 OBJECTS  := $(foreach s,$(SOURCES),$(OUT)/$(s).o) $(OUT)/standin_nro.o $(OUT)/homeicon_nro.o $(HOMEPUT_O) $(OUT)/lfs_run.o $(OUT)/zbic.o $(OUT)/compat_core.o $(USB_O) $(foreach z,$(ZSTD_C),$(OUT)/zstd/$(z).o) $(foreach q,$(QJS_C),$(OUT)/qjs/$(q).o)
 HEADERS  += $(wildcard source/lfs/*.h) $(wildcard source/usb/*.h)
 .DEFAULT_GOAL := all
 
 $(OUT)/extract.o: CXXFLAGS += -I$(ZSTD)
+$(OUT)/nsz_blocks.o: CXXFLAGS += -I$(ZSTD)
 $(OUT)/banner.o: CXXFLAGS += -I$(ZSTD)
 $(OUT)/style.o: CXXFLAGS += -I$(QJS)
 $(OUT)/style.o: source/styles_builtin.h
@@ -126,6 +127,16 @@ $(OUT)/homeicon_nro.o: source/homeicon_nro.S $(HOMEICON_NRO) | $(OUT)
 # The program that puts those icons on the HOME menu (homeput/README.md says what it is made of and how), built in: Switch 2.
 $(OUT)/homeput_nro.o: source/homeput_nro.S homeput/nx2-home.nro | $(OUT)
 	$(CC) $(ARCH) -c $< -o $@
+
+# What nx2-flow writes on the card as it opens (bundled.cpp), built in, so that nx2-flow.nro alone is the whole install: the game
+# loader (../loader, built by its build_loader.py; GAME_NRO=<file> takes one already built), the service stand-in, the plugins
+# and the licenses. Switch 2.
+GAME_NRO ?= ../loader/out/nx2-game.nro
+../loader/out/nx2-game.nro: $(wildcard ../loader/runtime/* ../loader/tools/build*.py)
+	cd ../loader && $(PYTHON) tools/build_loader.py
+
+$(OUT)/bundled_files.o: source/bundled_files.S $(GAME_NRO) standin.nso bundled/licenses.txt $(wildcard ../docs/plugins/*.ini) | $(OUT)
+	$(CC) $(ARCH) -DGAME_NRO='"$(GAME_NRO)"' -c $< -o $@
 
 # (the 32-bit module that gives a 32-bit game its files from its NSP and its saves from the card, ../loader/rom32, built by its
 # build.py with devkitARM and built in: extract.cpp writes it into a prepared game's exefs/ (Switch 1), lfs_run.c into a 32-bit
@@ -195,7 +206,7 @@ $(OUT)/zstd/%.o: $(ZSTD)/%.c
 HOSTCXX  ?= g++
 PYTHON   ?= python
 
-.PHONY: langtest all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest hometest plugintest bannertest
+.PHONY: langtest all clean preview nettest partstest splittest nacptest copytest diagtest healthtest lz4btest nuptoctest initest font stylecheck kindtest savetest hometest plugintest bannertest updatetest bundledtest nestedtest deletetest nsztest
 all: $(OUT)/$(TARGET).nro
 
 # The test of the table of contents is built with the address and undefined-behaviour sanitizers, as the C side of the loader
@@ -332,6 +343,40 @@ updatetest:
 	mkdir -p $(OUT)/preview/update
 	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Wextra -pthread -Isource -DNX2FLOW_VERSION=\"0.9.1-home.5\" preview/update_test.cpp source/update.cpp -o $(OUT)/preview/update_test$(EXE)
 	$(OUT)/preview/update_test$(EXE) $(OUT)/preview/update
+
+# Host unit tests for the files built into the menu (source/bundled.cpp), written on a pretend card, and the menu in its place.
+bundledtest:
+	rm -rf $(OUT)/preview/bundled
+	mkdir -p $(OUT)/preview/bundled
+	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Wextra -pthread -Isource -I$(PARTS) preview/bundled_test.cpp source/bundled.cpp source/update.cpp source/library.cpp source/nup.cpp source/images.cpp -o $(OUT)/preview/bundled_test$(EXE)
+	$(OUT)/preview/bundled_test$(EXE) $(OUT)/preview/bundled
+
+# Host unit tests for finding games in folders within folders (source/library.cpp).
+nestedtest:
+	rm -rf $(OUT)/preview/nested
+	mkdir -p $(OUT)/preview/nested
+	$(HOSTCXX) -std=gnu++20 -O2 -Wall -Isource -I$(PARTS) preview/nested_test.cpp source/library.cpp source/nup.cpp source/images.cpp -o $(OUT)/preview/nested_test$(EXE)
+	$(OUT)/preview/nested_test$(EXE) $(OUT)/preview/nested
+
+# A game deleted whole from the card, and nothing of any other (source/library.cpp's WhatToRemove and the rest).
+deletetest:
+	rm -rf $(OUT)/preview/delete
+	mkdir -p $(OUT)/preview/delete
+	$(HOSTCXX) -std=gnu++20 -O1 -g -Wall -Isource -I$(PARTS) $(SANITIZE) preview/delete_test.cpp source/library.cpp source/nup.cpp source/images.cpp -o $(OUT)/preview/delete_test$(EXE)
+	$(OUT)/preview/delete_test$(EXE) $(OUT)/preview/delete
+
+# NSZs: a made-up game packed by the nsz tool itself (pip install nsz; loader/tests/make_nsz.py), read by the menu (source/extract.cpp,
+# source/nsz_blocks.cpp) and by the game loader (loader/runtime/nsp.c), which must give what the same game's NSPs give.
+NSZ_DIR ?= $(OUT)/preview/nsz
+NSZ_ZSTD := $(foreach z,$(ZSTD_C),$(OUT)/preview/zstd/$(z).o)
+nsztest: $(NSZ_ZSTD)
+	rm -rf $(NSZ_DIR)
+	$(PYTHON) ../loader/tests/make_nsz.py $(NSZ_DIR)
+	$(HOSTCXX) -std=gnu++20 -O2 -Wall -fpermissive -w -pthread -Ipreview/pc -Isource -I$(PARTS) -I$(ZSTD) preview/nsz_test.cpp source/extract.cpp source/nsz_blocks.cpp source/library.cpp source/nup.cpp source/images.cpp $(NSZ_ZSTD) -o $(OUT)/preview/nsz_test$(EXE)
+	$(HOSTCC) -O2 -w -I../loader/runtime -I../loader/tests -I$(ZSTD) ../loader/tests/nsz_test.c $(NSZ_ZSTD) -o $(OUT)/preview/nsz_loader_test$(EXE)
+	$(OUT)/preview/nsz_test$(EXE) $(NSZ_DIR)
+	for d in nsp block block14 card/Games/switch1 card/parts card/joined; do NXKEYS=$(NSZ_DIR)/prod.keys $(OUT)/preview/nsz_loader_test$(EXE) "$$(ls $(NSZ_DIR)/$$d/*0000]* | head -1)" 2>/dev/null | grep -v '^\[' | tee -a $(NSZ_DIR)/said.txt; done
+	test "$$(sort -u $(NSZ_DIR)/said.txt | wc -l)" -eq 1 && test "$$(wc -l < $(NSZ_DIR)/said.txt)" -eq 6
 
 # Plugins (source/plugins.cpp) on a pretend card: their files, their games' disc images in each form, their arguments.
 # A disc image's banner icon, on the computer: `make bannertest DISC_DIR=<folder> DISC=<file>` writes out/preview/banner.pam

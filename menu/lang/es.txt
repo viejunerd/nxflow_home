@@ -394,6 +394,9 @@ es "Atrás"
 en "No sound: "
 es "Sin sonido: "
 
+en "nx2-flow's files: "
+es "Archivos de nx2-flow: "
+
 en "Classic"
 es "Clásico"
 
@@ -424,8 +427,8 @@ es "CRT"
 en "The places drawn on the HOME icons"
 es "Las ubicaciones dibujadas en los iconos de HOME"
 
-en "{count} of your HOME icons have their place drawn in another style than \"{style}\", the one chosen in Settings (Library, Icon marks). Reinstall their HOME shortcuts to give them this one? Their games and saves stay as they are."
-es "{count} de tus iconos de HOME tienen su ubicación dibujada en otro estilo distinto de \"{style}\", el elegido en Ajustes (Biblioteca, Marcas de los iconos). ¿Reinstalar sus accesos directos de HOME para darles este? Sus juegos y partidas guardadas se quedan como están."
+en "{count} of your HOME icons have their place drawn in another style than \"{style}\", the one chosen in Settings (Library, Icon marks), or with its earlier pictures. Reinstall their HOME shortcuts to give them this one? Their games and saves stay as they are."
+es "{count} de tus iconos de HOME tienen su ubicación dibujada en otro estilo distinto de \"{style}\", el elegido en Ajustes (Biblioteca, Marcas de los iconos), o con sus dibujos anteriores. ¿Reinstalar sus accesos directos de HOME para darles este? Sus juegos y partidas guardadas se quedan como están."
 
 en "Reinstall"
 es "Reinstalar"
@@ -541,8 +544,8 @@ es "Bueno para juegos de la primera Switch; los de Switch 2 pueden cargar despac
 en "Good for games of both consoles."
 es "Bueno para juegos de las dos consolas."
 
-en "no games on it (.nup, .nsp and .xci files, or folders with a romfs.bin and its exefs/)"
-es "no hay juegos (archivos .nup, .nsp y .xci, o carpetas con un romfs.bin y su exefs/)"
+en "no games on it (.nup, .nsp, .nsz and .xci files, or folders with a romfs.bin and its exefs/)"
+es "no hay juegos (archivos .nup, .nsp, .nsz y .xci, o carpetas con un romfs.bin y su exefs/)"
 
 en "Looking for the PC's games..."
 es "Buscando los juegos del PC..."
@@ -949,6 +952,18 @@ es " O inicia este juego mediante LayeredFS, a partir de ahora."
 en "Start anyway"
 es "Iniciar de todos modos"
 
+en "This game may close as it starts"
+es "Este juego puede cerrarse al arrancar"
+
+en "It asks for "
+es "Pide "
+
+en " of system memory (SysRes), and the title the homebrew menu was opened over keeps "
+es " de memoria del sistema (SysRes), y el título sobre el que abriste el menú homebrew reserva "
+
+en ". Best: close that title (HOME, X) and hold R while you start a Switch 2 game that keeps more: Settings shows it at the bottom of the screen. If you start it anyway, this isn't asked again for this game."
+es ". Lo mejor: cierra ese título (HOME, X) y mantén R mientras inicias un juego de Switch 2 que reserve más: Ajustes lo muestra abajo en la pantalla. Si lo inicias de todos modos, no se volverá a preguntar para este juego."
+
 en "Bring your LayeredFS save?"
 es "¿Traer tu partida de LayeredFS?"
 
@@ -1108,6 +1123,21 @@ es "Iniciar desde el menú HOME"
 en "Could not start game"
 es "No se pudo iniciar el juego"
 
+en "This NSZ can't be read"
+es "No se puede leer este NSZ"
+
+en "Make this NSZ readable in place? (only once)"
+es "¿Preparar este NSZ para leerlo directamente? (solo una vez)"
+
+en "It is compressed in one piece, which can only be read from its start: a game can't run from it. It is written again as an NSZ in blocks, still compressed (a little larger), and from then on the game is read straight from it. Each file is replaced only after the new one has been checked. One in parts is read as one, and what is written is cut only if it comes to 4 GB. To do: "
+es "Está comprimido de una sola pieza, que solo se puede leer desde el principio: un juego no puede funcionar así. Se vuelve a escribir como NSZ en bloques, todavía comprimido (algo más grande), y desde entonces el juego se lee directamente de él. Cada archivo se sustituye solo tras comprobar el nuevo. Uno en partes se lee como uno solo, y lo que se escribe se parte solo si llega a 4 GB. Por hacer: "
+
+en " uncompressed)."
+es " sin comprimir)."
+
+en "Write in blocks"
+es "Pasar a bloques"
+
 en "Console keys required"
 es "Hacen falta las claves de la consola"
 
@@ -1261,6 +1291,15 @@ es "Desempaquetar"
 en "Could not unpack: "
 es "No se pudo desempaquetar: "
 
+en "Cancel?"
+es "¿Cancelar?"
+
+en "The files stay as they were."
+es "El archivo a medias se borra y su original se conserva."
+
+en "Continue"
+es "Continuar"
+
 en "Cancel backup?"
 es "¿Cancelar la copia?"
 
@@ -1270,9 +1309,6 @@ es "Se borrarán los archivos a medias."
 en "Cancel backup"
 es "Cancelar copia"
 
-en "Continue"
-es "Continuar"
-
 en "Cancel unpacking?"
 es "¿Cancelar el desempaquetado?"
 
@@ -1281,6 +1317,15 @@ es "Se borrarán los archivos a medias y se conservará el archivo original."
 
 en "Cancel unpack"
 es "Cancelar desempaquetado"
+
+en "Ready: the game is read straight from its NSZ. Press A to start."
+es "Listo: el juego se lee directamente de su NSZ. Pulsa A para iniciarlo."
+
+en "Canceled: the NSZ stays as it was"
+es "Cancelado: el NSZ se queda como estaba"
+
+en "The NSZ stays as it was"
+es "El NSZ se queda como estaba"
 
 en "Backup canceled"
 es "Copia cancelada"
@@ -1651,6 +1696,9 @@ es "Borrado"
 en "Not all of it could be deleted"
 es "No se pudo borrar todo"
 
+en "Deleting. Do not power off..."
+es "Borrando. No apagues la consola..."
+
 en "Expanding save data. Do not power off..."
 es "Ampliando los datos guardados. No apagues la consola..."
 
@@ -1743,6 +1791,63 @@ es "¿Borrar para siempre los archivos marcados de la tarjeta SD?"
 
 en "Could not delete all archive files"
 es "No se pudieron borrar todos los archivos"
+
+en "It is on the USB drive or the PC, which nx2-flow only reads: delete it there"
+es "Está en la unidad USB o en el PC, que nx2-flow solo lee: bórralo allí"
+
+en "Nothing of it was found on the card"
+es "No se ha encontrado nada suyo en la tarjeta"
+
+en "Game folder"
+es "Carpeta del juego"
+
+en "Update file"
+es "Actualización"
+
+en "Game"
+es "Juego"
+
+en "and more files: "
+es "y más archivos: "
+
+en "In all: "
+es "En total: "
+
+en "The same file holds other games, which go with it: "
+es "El mismo archivo contiene otros juegos, que se borran con él: "
+
+en "Its settings, mods and saves stay: the same game is also installed, or on the USB drive or PC."
+es "Sus ajustes, mods y partidas se conservan: el mismo juego también está instalado, o en la unidad USB o el PC."
+
+en "Its settings, mods, covers and SAVES on the card go too. X deletes the game and keeps its saves."
+es "También se borran sus ajustes, mods, carátulas y PARTIDAS GUARDADAS de la tarjeta. X borra el juego y conserva sus partidas."
+
+en "Its settings, mods and covers go too. It has no saves in /nx2-flow."
+es "También se borran sus ajustes, mods y carátulas. No tiene partidas guardadas en /nx2-flow."
+
+en "Delete all, saves too"
+es "Borrar todo, partidas también"
+
+en "Keep its saves"
+es "Conservar partidas"
+
+en "It is deleted for good: there is no bin to take it back from."
+es "Se borra para siempre: no hay papelera de la que recuperarlo."
+
+en "Its saves stay."
+es "Sus partidas se conservan."
+
+en "ITS SAVES ARE DELETED TOO."
+es "SUS PARTIDAS TAMBIÉN SE BORRAN."
+
+en "Its HOME icon is still there"
+es "Su icono de HOME sigue ahí"
+
+en "The game is gone, but its icon is still installed on the HOME menu and would open nothing. Open the list of HOME icons to take it off?"
+es "El juego ya no está, pero su icono sigue instalado en el menú HOME y no abriría nada. ¿Abrir la lista de iconos de HOME para quitarlo?"
+
+en "Open the list"
+es "Abrir la lista"
 
 en "Unreadable game file"
 es "Archivo de juego ilegible"
@@ -2173,6 +2278,12 @@ es "Iconos en HOME de todos los juegos"
 en "The list of every game here, to put several on the HOME menu at once, or take off those that are there. Nothing is installed until you say so."
 es "La lista de todos los juegos de aquí, para poner varios en el menú HOME a la vez, o quitar los que ya están. No se instala nada hasta que lo digas."
 
+en "Delete the game"
+es "Borrar el juego"
+
+en "Deletes it from the card with everything of its own: its files (NUP, NSP, NSZ, XCI, in parts or not), its game folder, its updates and DLC, its settings, mods, covers and saves. What goes is listed first, and its saves can be kept."
+es "Lo borra de la tarjeta con todo lo suyo: sus archivos (NUP, NSP, NSZ, XCI, en partes o no), su carpeta, sus actualizaciones y DLC, sus ajustes, mods, carátulas y partidas. Antes se muestra lo que se va a borrar, y se pueden conservar las partidas."
+
 en "Name"
 es "Nombre"
 
@@ -2602,8 +2713,8 @@ es "Borrarla"
 en "Games folder"
 es "Carpeta de juegos"
 
-en "SD card folder scanned for games (.nup, .nsp, .xci, and unpacked folders)."
-es "Carpeta de la tarjeta SD donde se buscan juegos (.nup, .nsp, .xci y carpetas desempaquetadas)."
+en "SD card folder scanned for games (.nup, .nsp, .nsz, .xci, .xcz, and unpacked folders)."
+es "Carpeta de la tarjeta SD donde se buscan juegos (.nup, .nsp, .nsz, .xci, .xcz y carpetas desempaquetadas)."
 
 en "Games from"
 es "Juegos de"
@@ -3934,8 +4045,8 @@ es "Ningún título donante compatible"
 en "Outdated standin.nso on SD card"
 es "standin.nso desactualizado en la tarjeta SD"
 
-en "The /nx2-flow/standin.nso on your SD card closes Switch 2 games on launch. Copy standin.nso from this release's zip (separate from nx2-flow.nro), or set Service stand-in to Off."
-es "El /nx2-flow/standin.nso de tu tarjeta SD cierra los juegos de Switch 2 al iniciarse. Copia standin.nso del zip de esta versión (aparte de nx2-flow.nro), o pon Sustituto del servicio en No."
+en "The /nx2-flow/standin.nso on your SD card closes Switch 2 games on launch. nx2-flow writes its own as it opens: make room on the card and open nx2-flow again, or set Service stand-in to Off."
+es "El /nx2-flow/standin.nso de tu tarjeta SD cierra los juegos de Switch 2 al iniciarse. nx2-flow escribe el suyo al abrirse: haz sitio en la tarjeta y vuelve a abrir nx2-flow, o pon Sustituto del servicio en No."
 
 en "Save data for "
 es "Datos guardados de "
@@ -3979,8 +4090,8 @@ es "No se pudo comprobar si "
 en " is 32-bit. Starting a 32-bit game over a 64-bit donor will close with an error on launch (nothing is damaged)."
 es " es de 32 bits. Iniciar un juego de 32 bits sobre un donante de 64 bits lo cerrará con un error al iniciarse (no se daña nada)."
 
-en "Copy standin.nso from this release's zip to /nx2-flow/ (separate from nx2-flow.nro). This game can still start."
-es "Copia standin.nso del zip de esta versión en /nx2-flow/ (aparte de nx2-flow.nro). Este juego aún puede iniciarse."
+en "nx2-flow writes its own as it opens: make room on the card and open nx2-flow again. This game can still start."
+es "nx2-flow escribe el suyo al abrirse: haz sitio en la tarjeta y vuelve a abrir nx2-flow. Este juego aún puede iniciarse."
 
 en "Runs in place of: "
 es "Se ejecuta en lugar de: "
@@ -4252,6 +4363,9 @@ es "Desplazar"
 en "Page"
 es "Página"
 
+en "Making the NSZ readable in place"
+es "Preparando el NSZ para leerlo directamente"
+
 en "Preparing the 32-bit game"
 es "Preparando el juego de 32 bits"
 
@@ -4386,6 +4500,12 @@ es "el banner de un disco de GameCube es su icono"
 
 en "its banner has no banner.bin"
 es "su banner no tiene banner.bin"
+
+en "couldn't write "
+es "no se pudo escribir "
+
+en " (is the card full?)"
+es " (¿está llena la tarjeta?)"
 
 en "they aren't in this game's memory"
 es "no están en la memoria de este juego"
@@ -4888,6 +5008,24 @@ es "Leyendo el archivo..."
 en "only a whole NSP or XCI file on the SD card can be prepared"
 es "solo se puede preparar un archivo NSP o XCI entero que esté en la tarjeta SD"
 
+en " MB must be free on the card ("
+es " MB libres necesarios en la tarjeta (hay "
+
+en " MB are)"
+es " MB)"
+
+en "Writing in blocks: "
+es "Escribiendo en bloques: "
+
+en "Checking what was written: "
+es "Comprobando lo escrito: "
+
+en "the new file couldn't be put in the old one's place"
+es "no se pudo poner el archivo nuevo en el lugar del antiguo"
+
+en "it is compressed in one piece (solid), and only an NSZ on the SD card can be written again in blocks here. On a computer: nsz -C -B"
+es "está comprimido de una sola pieza (solid), y aquí solo se puede pasar a bloques un NSZ de la tarjeta SD. En un ordenador: nsz -C -B"
+
 en "no program in it"
 es "no tiene ningún programa"
 
@@ -4948,12 +5086,6 @@ es "el lanzador de esta versión no tiene un único sitio para el id del juego"
 en "this build of nx2-flow doesn't have the launcher in it"
 es "esta versión de nx2-flow no lleva el lanzador"
 
-en "couldn't write "
-es "no se pudo escribir "
-
-en " (is the card full?)"
-es " (¿está llena la tarjeta?)"
-
 en "the microSD card"
 es "la tarjeta microSD"
 
@@ -4978,8 +5110,14 @@ es "cabecera de NSP no válida"
 en "invalid NSP (missing PFS0 header)"
 es "NSP no válido (falta la cabecera PFS0)"
 
+en "NSZ archive (compressed)"
+es "Archivo NSZ (comprimido)"
+
 en "NSP archive"
 es "Archivo NSP"
+
+en "NSZ + Update"
+es "NSZ + actualización"
 
 en "NSP + Update"
 es "NSP + Actualización"
@@ -5101,6 +5239,15 @@ es "sin red"
 en "not a secure address"
 es "no es una dirección segura"
 
+en "The last game started through LayeredFS is still in the place of a title that is running: the one the homebrew menu was opened over. Close it (HOME, then X), open the homebrew menu over ANOTHER title, and open nx2-flow there: it finishes by itself. If it doesn't, restart the console first."
+es "El último juego iniciado con LayeredFS sigue en el lugar de un título que está abierto: aquel sobre el que abriste el menú homebrew. Ciérralo (HOME y luego X), abre el menú homebrew sobre OTRO título y entra en nx2-flow desde ahí: se arregla solo. Si no, reinicia antes la consola."
+
+en "Some files of the last game started through LayeredFS couldn't be put back in their folder. Restart the console and open nx2-flow again."
+es "Algunos archivos del último juego iniciado con LayeredFS no se pudieron devolver a su carpeta. Reinicia la consola y vuelve a abrir nx2-flow."
+
+en "Details: "
+es "Detalles: "
+
 en "Restoring previous session..."
 es "Recuperando la sesión anterior..."
 
@@ -5190,6 +5337,27 @@ es "su vídeo ("
 
 en ") could not be decoded"
 es ") no se pudo descodificar"
+
+en "its header can't be read"
+es "no se puede leer su cabecera"
+
+en "{file} in it is damaged"
+es "{file}, dentro de él, está dañado"
+
+en "its blocks are too large"
+es "sus bloques son demasiado grandes"
+
+en "a game card's file (XCZ) can't be written again here: compress it in blocks on a computer (nsz -C -B)"
+es "el archivo de una tarjeta de juego (XCZ) no se puede reescribir aquí: comprímelo en bloques en un ordenador (nsz -C -B)"
+
+en "the file couldn't be written (is the card full?)"
+es "no se pudo escribir el archivo (¿tarjeta llena?)"
+
+en "the file couldn't be read"
+es "no se pudo leer el archivo"
+
+en "what was written doesn't read back the same: the original is kept"
+es "lo escrito no se lee igual: se conserva el original"
 
 en "invalid NUP archive"
 es "archivo NUP no válido"
@@ -5430,9 +5598,6 @@ es "Todas las partes menos la última deberían tener el mismo tamaño. Comprueb
 
 en "Container looks healthy"
 es "El contenedor parece estar bien"
-
-en "the file couldn't be read"
-es "no se pudo leer el archivo"
 
 en "the card couldn't be written (is it full?)"
 es "no se pudo escribir en la tarjeta (¿está llena?)"

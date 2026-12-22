@@ -528,7 +528,7 @@ static size_t cut_name(const char* name, unsigned* number) {
         *number = *number * 10 + (unsigned)(name[k] - '0');
     }
     const char* kind = name + n - 8;
-    return *number && (!strncasecmp(kind, ".nsp", 4) || !strncasecmp(kind, ".xci", 4) || !strncasecmp(kind, ".nup", 4)) ? n - 4 : 0;
+    return *number && (!strncasecmp(kind, ".nsp", 4) || !strncasecmp(kind, ".xci", 4) || !strncasecmp(kind, ".nsz", 4) || !strncasecmp(kind, ".xcz", 4) || !strncasecmp(kind, ".nup", 4)) ? n - 4 : 0;
 }
 
 UsbmsImage* usbms_image_open(const char* path, u64* size) {

@@ -16,6 +16,8 @@ static Nx2BcatState bcat_state;
 
 static u8 *heap_base;
 static u64 heap_max, heap_now;
+static u64 heap_more;       // what the pool of vam.c took after the game's heap (nx2_heap_more)
+static uint32_t heap_lock;  // (the kernel's heap being made larger)
 int nx2_accok;  // (<folder>/accok: game.c reads it; 0 in a port, which has no game folder)
 #ifdef NX2_LOADER
 extern int nx2_compat;
@@ -56,8 +58,29 @@ void nx2_heap_pool(u64 mb) {
 }
 
 u64 nx2_heap_left(void) {  // (vam.c)
-    const u64 all = heap_max + compat_block(), now = heap_now;
+    const u64 all = heap_max + compat_block(), now = heap_now + heap_more;
     return all > now ? all - now : 0;
+}
+// (vam.c, its pool full: more of the heap for it, after the game's own. The game's heap can't change its size from then on, as the
+// kernel's is one piece: it is told there is no more, which its SDK takes. A game sets it as it starts, long before the pool fills.)
+u64 nx2_heap_more(u64 *at, u64 want, u64 least) {
+    const u64 step = 0x200000;
+    u64 got = 0;
+    if (!live_base) return 0;
+    nx2_spin_lock(&heap_lock);
+    const u64 left = nx2_heap_left() & ~(step - 1);
+    want = (want + step - 1) & ~(step - 1), least = (least + step - 1) & ~(step - 1);
+    if (want > left) want = left;
+    for (; want >= least && want; want = want > least ? least : 0) {
+        void *base = NULL;
+        if (R_SUCCEEDED(svcSetHeapSize(&base, live_host + heap_now + heap_more + want))) {
+            *at = live_base + live_host + heap_now + heap_more;
+            heap_more += want, got = want;
+            break;
+        }
+    }
+    nx2_spin_unlock(&heap_lock);
+    return got;
 }
 
 static u32 counts[0xC0];
@@ -1755,13 +1778,16 @@ int nx2_svc(u64 *r, u32 n) {
             // and "out of memory" into a result its caller may get, and ends the program on any other: a game that grows its heap
             // until it is refused was ended by the 0xD201 this used to give, which is "out of handles"; reports, 2026-11-25.)
             const u64 most = heap_max + compat_block();  // (with the compat code, its own block as well: game.c)
-            const u32 rc = size > most ? 0x10801 : svcSetHeapSize(&at, live_host + size);
+            nx2_spin_lock(&heap_lock);
+            const u64 more = heap_more;  // (the pool's, after it: the game's heap stays as it is)
+            const u32 rc = more ? (size == heap_now ? 0 : 0x10801) : size > most ? 0x10801 : svcSetHeapSize(&at, live_host + size);
             nx2_log("[svc] SetHeapSize %x (%u MB): the kernel's heap made the host's %u MB and that: %x%s\n", size, size >> 20, live_host >> 20, (u64)rc,
-                    size > most ? " (more than the game was told of)" : rc ? " (REFUSED)" : "");
+                    size > most ? " (more than the game was told of)" : rc && more ? " (the pool of its address regions is after it)" : rc ? " (REFUSED)" : "");
 #ifdef NX2_LOADER
             if (!rc && size > heap_now) heap_look(live_base + live_host + heap_now, live_base + live_host + size);
 #endif
             if (!rc) heap_now = size;
+            nx2_spin_unlock(&heap_lock);
             __atomic_store_n(&heap_size_called, 1, __ATOMIC_RELEASE);
             r[0] = rc;
             r[1] = live_base + live_host;

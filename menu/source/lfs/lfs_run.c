@@ -204,7 +204,20 @@ static int moved_back;  // (how many things a put back found in the title's plac
 static int move_back(const char *from, const char *to, int *bad) {
     if (!to[0] || !exists(from)) return 0;
     moved_back++;
+    // (one in its place already: the game was unpacked or prepared again meanwhile. Neither is deleted: that one stays the game's,
+    // and this one goes beside it. Tried for ever, it kept every game from starting; 2026-12-22)
+    char beside[340];
+    if (exists(to) && rmdir(to)) {
+        int k = 1;
+        for (; k < 100; k++) {
+            snprintf(beside, sizeof beside, "%s.earlier%d", to, k);
+            if (!exists(beside)) break;
+        }
+        say("  %s is there already: the one from the title's place goes beside it, %s\n", to, beside);
+        to = beside;
+    }
     if (rename(from, to)) {
+        trouble("move", from);
         say("  %s not moved back to %s\n", from, to);
         *bad = 1;
         return -1;
@@ -217,6 +230,7 @@ static int flow_put_back(void) {
     const int got = flow_state_read(&s);
     if (got == 0) return 0;
     if (got < 0) {
+        trouble("read", FLOW_STATE);
         say("the state file " FLOW_STATE " can't be read: left as it is\n");
         return -1;
     }
@@ -233,6 +247,8 @@ static int flow_put_back(void) {
         remove(FLOW_STATE);
         return 0;
     }
+    snprintf(to, sizeof to, "%s/x", s.home), mkdirs_for(to);  // (its folder made again, when it was deleted meanwhile)
+    if (!is_dir(s.home)) trouble("folder", s.home);
     snprintf(from, sizeof from, "%s/exefs", at);
     stand_in_out(from, s.home);  // (what the start added to the game's code, out first: the name filter's sdk, the srs mark)
     snprintf(to, sizeof to, "%s/exefs", s.home), move_back(from, to, &bad);
@@ -244,16 +260,18 @@ static int flow_put_back(void) {
     snprintf(from, sizeof from, "%s/romfs.layer.bin", at), snprintf(to, sizeof to, "%s/romfs.layer.bin", s.home), move_back(from, to, &bad);
     // (kaiHEN 20261201's romfs.replace and the nx2 fork's nx2.ini: made by the start, only taken out)
     snprintf(from, sizeof from, "%s/romfs.replace", at);
-    if (exists(from) && remove(from)) say("  %s not removed\n", from), bad = 1;
+    if (exists(from) && remove(from)) trouble("remove", from), say("  %s not removed\n", from), bad = 1;
     snprintf(from, sizeof from, "%s/nx2.ini", at);
-    if (exists(from) && remove(from)) say("  %s not removed\n", from), bad = 1;
+    if (exists(from) && remove(from)) trouble("remove", from), say("  %s not removed\n", from), bad = 1;
     snprintf(from, sizeof from, "%s/romfs", at);
     if (s.romfs_dir) snprintf(to, sizeof to, "%s/romfs", s.home), move_back(from, to, &bad);
     else if (s.mods[0]) rm_tree(from);           // (a copy of the mods: the set itself was never moved)
     if (s.patches[0] && is_dir(PATCHES)) rm_tree(PATCHES);  // (a copy too)
-    if (s.mods[0] && !s.romfs_dir && exists(from)) say("  the copy of the mods, %s, couldn't all be deleted\n", from), bad = 1;
+    if (s.mods[0] && !s.romfs_dir && exists(from)) trouble("remove", from), say("  the copy of the mods, %s, couldn't all be deleted\n", from), bad = 1;
     // (anything of the game's still listed in the title's place: not moved, whatever a stat said)
     if (listed_in(at, "exefs") || listed_in(at, "romfs.bin") || listed_in(at, "exefs.nsp")) {
+        trouble("still in place", at);
+        back_busy = 1;
         say("  %s still holds the game's code or files\n", at);
         bad = 1;
     }
@@ -262,7 +280,7 @@ static int flow_put_back(void) {
         if (s.kept) {
             snprintf(from, sizeof from, "%s.kept", at);
             if (!exists(from) && !is_dir(from)) say("  the donor's own mods, %s, aren't there (put back already, or never set aside)\n", from);
-            else if (rename(from, at)) say("  the donor's own mods, %s, not put back as %s\n", from, at), bad = 1;
+            else if (rename(from, at)) trouble("move", from), say("  the donor's own mods, %s, not put back as %s\n", from, at), bad = 1;
         }
     }
     say("%s: its code and files %s from the place of %016llx\n", s.home, bad ? "NOT all moved back" : "moved back", (unsigned long long)s.folder);
@@ -277,6 +295,11 @@ static int flow_put_back(void) {
 void lfs_hooks(void (*said)(const char *line), void (*copied)(const char *path)) {
     lfs_said = said;
     lfs_copied = copied;
+}
+
+const char *lfs_back_why(int *busy) {
+    if (busy) *busy = back_busy;
+    return back_why;
 }
 
 int lfs_in_place(void) { return exists(FLOW_STATE) || state_left(); }
@@ -298,6 +321,7 @@ static int states_clash(u64 *folder) {
 
 int lfs_put_back(char *msg, size_t size) {
     msg[0] = 0;
+    back_why[0] = 0, back_busy = 0;
     if (!lfs_in_place()) return 0;
     u64 clash = 0;
     if (states_clash(&clash)) {
@@ -1432,7 +1456,7 @@ static int move_in(u64 folder_id, u64 donor, FlowState *s) {
                                : "a prepared game needs the stand-in module that reads its files from its NSP (" STANDIN_NSO
                                  ", from this release): it isn't there, or it is an earlier one. Nothing started\n");
         snprintf(move_why, sizeof move_why, !hen_serves_npdm() ? "a prepared game needs kaiHEN 20261201 or later"
-                                                               : "a prepared game needs /nx2-flow/standin.nso from this release");
+                                                               : "a prepared game needs this release's /nx2-flow/standin.nso: make room on the card and open nx2-flow again to write it");
         flow_put_back();
         return -1;
     }
@@ -1867,6 +1891,7 @@ int lfs_preview(const LfsGame *g, LfsPreview *o) {
 int lfs_launch(const LfsGame *g, char *msg, size_t size) {
     G = g;
     msg[0] = 0;
+    back_why[0] = 0, back_busy = 0;
     char path[300];
     mkdir(g->data, 0777);
     snprintf(path, sizeof path, "%s/layered-log.txt", g->data);
@@ -1881,7 +1906,9 @@ int lfs_launch(const LfsGame *g, char *msg, size_t size) {
     int result = -1;
     if (lfs_in_place()) {
         say("putting back what an earlier start moved\n");
-        if (flow_put_back() < 0 || put_back() < 0) {
+        const int a = flow_put_back(), b = put_back();
+        if (a >= 0 && b >= 0) back_why[0] = 0, back_busy = 0;
+        else {
             snprintf(msg, size, "Could not restore all files from the previous LayeredFS session. See layered-log.txt in the game's "
                      "data folder.");
             goto end;
@@ -1920,8 +1947,8 @@ int lfs_launch(const LfsGame *g, char *msg, size_t size) {
     if (!dname[0]) snprintf(dname, sizeof dname, "%016llx", (unsigned long long)donor);
     if (!g->installed && standin_old(donor) == 2) {
         say("the service stand-in on the card (" STANDIN_NSO ") is an earlier one, which closes a native game as it starts: not started\n");
-        snprintf(msg, size, "/nx2-flow/standin.nso is from an older release and closes Switch 2 games on launch. Copy standin.nso "
-                 "from this release's zip over it (separate from nx2-flow.nro), or set Service stand-in to Off.");
+        snprintf(msg, size, "/nx2-flow/standin.nso is from an older release and closes Switch 2 games on launch. nx2-flow writes "
+                 "its own as it opens: make room on the card and open nx2-flow again, or set Service stand-in to Off.");
         nsExit();
         goto end;
     }

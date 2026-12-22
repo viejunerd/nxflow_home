@@ -300,6 +300,14 @@ bool Peek(const std::string&, const std::string&, ContainerFacts&, std::string& 
     error = "not on a PC";
     return false;
 }
+bool SolidNsz(const std::string&, std::uint64_t& bytes, std::string&) {
+    bytes = 0;
+    return true;
+}
+bool StartBlocks(const std::vector<std::string>&, std::uint64_t, bool, std::string& error, std::uint64_t) {
+    error = "not on a PC";
+    return false;
+}
 Progress Look() {
     return {};
 }
@@ -1345,6 +1353,22 @@ int HomeIcons(const std::string& card, const std::string& out) {
     return failed;
 }
 
+/// A game deleted from its options (Library, Delete the game): the row, both questions, and the shelf after it.
+int DeletesAGame(Run& run) {
+    run.Press(Key('x'), 60);
+    run.ToRow("Delete the game", 30);
+    run.Shot("95a-delete-row");
+    run.Press(Key('a'), 30);
+    run.Shot("95b-delete-what");
+    run.Press(Key('a'), 30);
+    run.Shot("95c-delete-sure");
+    run.Press(Key('a'), 30); // (A twice deletes nothing)
+    run.Shot("95d-delete-a-does-nothing");
+    run.Press(Key('x'), 60);
+    run.Shot("95e-deleted");
+    return 0;
+}
+
 int main(int argc, char** argv) {
     if (argc != 3) {
         std::printf("preview <card folder> <output folder>\n");
@@ -1411,6 +1435,9 @@ int main(int argc, char** argv) {
     if (std::getenv("PREVIEW_WIKI")) {
         WikiPictures(run, argv[1]); // (that part alone)
         return 0;
+    }
+    if (std::getenv("PREVIEW_DELETE")) {
+        return DeletesAGame(run); // (that part alone)
     }
     if (std::getenv("PREVIEW_LOADER")) {
         LoaderQuestions(run, argv[1]); // (that part alone)

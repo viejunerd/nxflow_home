@@ -76,7 +76,7 @@ struct Game {
 
     /// What the game is on the card:
     ///   Nup     a NUP container (whole or in parts): the game loader runs it, or it is unpacked into a game folder for LayeredFS;
-    ///   Nsp     an NSP file: it is unpacked into a game folder (with the console's keys), and runs through LayeredFS only;
+    ///   Nsp     an NSP file, or an NSZ (nsz_blocks.h): it is unpacked into a game folder (with the console's keys), and runs through LayeredFS only;
     ///   Folder  a game folder (extract.h): exefs/ (or exefs.nsp) and romfs.bin (or romfs/), as kaiHEN's LayeredFS takes them,
     ///           unpacked here or copied from a computer. It runs through LayeredFS only.
     ///   Homebrew  a homebrew program (an NRO), as the homebrew menu lists them: started instead of the menu
@@ -89,6 +89,7 @@ struct Game {
     int kind{};                   // 1 a compatibility-mode game, 2 a native game, 3 an enhanced edition, 4 a 32-bit
                                   // compatibility-mode game; 0 not known yet.
     int aspace{-1};               // A 32-bit game's address space (its main.npdm's flags, bits 1-3); -1 not known.
+    int sysres_kb{-1};            // The system resource its main.npdm asks, in KB; -1 not known.
     std::uint64_t save_size{};    // A user's save, and its journal, as the game asks (its control data); 0 when not known.
     std::uint64_t journal_size{};
     std::string update;           // Nsp: its update's NSP beside it (a path of the card), when there is one.
@@ -175,7 +176,9 @@ bool CardTakesName(const std::string& card_path);
 
 /// A game folder read as the shelf shows it (its info.txt, else nx2-layered's direct.txt, else its program): its title id and name.
 Game FolderGame(const std::string& card_path);
-/// The games of a folder and of the folders in it (a few levels down), by title. What was read
+/// The title id of an NSP or an NSZ, from its ticket's name or its own (0: neither says).
+std::uint64_t NspTitleId(const std::string& card_path);
+/// The games of a folder and of every folder in it, however deep, by title. What was read
 /// of each container is kept in a small file under kCache, by the container's name, size and
 /// time: a library opens without reading the containers again.
 /// only_there: what that folder holds and nothing else (a view's folder, read on a thread): not nx2-layered's game folders,
@@ -208,6 +211,33 @@ bool NroFacts(const std::string& card_path, Game& out);
 bool RemoveGame(const Game& game);
 /// A file deleted, with its later parts when it is the first of a file in parts ("Game.nsp.001": .002, .003...).
 bool RemoveWithParts(const std::string& card_path);
+
+/// A game deleted whole from the card (its options, Library): what goes, found before it is asked.
+struct Removal {
+    struct Item {
+        std::string path;                // As a path of the card: a file, the first of a file in parts, or a folder.
+        std::vector<std::string> parts;  // (a file's: all of them; one for a whole file)
+        std::uint64_t size{};
+        enum class What { Game, Update, Dlc, Folder } what{What::Game};
+        bool whole{};                    // Folder: nothing else is in it, so all of it goes; else the game's own files there only.
+    };
+    std::vector<Item> items;
+    std::vector<std::string> also;       // The other games in one of those files (a game card's dump of several): gone with it.
+    std::uint64_t size{};
+    std::uint64_t base{};                // The game's title id (0: not known, or an update's or DLC's listed by itself: only its own file goes).
+    std::string id;                      // The same, as its folder in /nx2-flow is named.
+    std::vector<std::string> names;      // (what a folder of its own may be called: the game's names)
+};
+/// The files of `game` and of every other copy of it, its updates (older ones too) and its DLC: those `library` has, and those in
+/// the games folder, in nx2-layered's and beside the game. `keep`: folders never deleted (the games folder, the views' own).
+Removal WhatToRemove(const Game& game, const std::vector<Game>& library, const std::string& games_folder, const std::vector<std::string>& keep);
+/// Deletes them, and the folders of the game's own left empty. keep_saves: nx2-layered's saves in a game folder stay there.
+bool RemoveFiles(const Removal& removal, bool keep_saves, const std::vector<std::string>& keep);
+/// What the menu keeps of a game on the card, by its title id: its folder in /nx2-flow (settings, mods, logs, and its saves unless
+/// keep_saves), its covers, backgrounds and cached data, and its program for HOME when it isn't on HOME.
+bool RemoveData(const std::string& id, bool keep_saves);
+/// Whether there are saves of it on the card.
+bool HasSaves(const std::string& id);
 
 /// Decodes a game's icon if it hasn't been yet (from kCache/<id>.jpg). At most `budget` a call.
 void LoadIcon(Game& game, int& budget);

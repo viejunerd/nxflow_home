@@ -133,10 +133,10 @@ int main(int argc, char** argv) {
     release_sums(Sha256File((work / "m").string()));
     fresh_card();
     Check(Install("v0.9.1-home.6", card.string(), site.Get(), progress, error), "installed: " + error);
-    Check(Read(card / "nx2-flow.nro") == menu_new && Read(card / "nx2-game.nro") == game_new, "both programs are the release's");
+    Check(Read(card / "nx2-flow.nro") == menu_new && Read(card / "nx2-game.nro") == "old loader", "the menu is the release's, the loader left to it");
     Check(!fs::exists(card / "nx2-flow.nro.old") && !fs::exists(card / "nx2-flow.nro.new") && !fs::exists(card / "update-sums.txt"),
           "nothing left beside them");
-    Check(said == menu_new.size() + game_new.size(), "its progress told");
+    Check(said == menu_new.size(), "its progress told");
 
     // damaged: the menu's sum isn't its file's
     release_sums(std::string(64, 'd'));

@@ -1,5 +1,6 @@
-// NXFlow Home's updates: the newest release of its repository on GitHub, and its two programs, nx2-flow.nro and nx2-game.nro,
-// put in place of these. Only the programs: the rest of the release's zip (the plugins, the stand-in) is installed once by hand.
+// NXFlow Home's updates: the newest release of its repository on GitHub, and its nx2-flow.nro put in
+// place of this one. It has everything else in it, and writes it as it opens (bundled.h). (0.9.1-home.5 to home.7 update to a
+// release only when it has nx2-game.nro on its own too.)
 #pragma once
 
 #include <cstdint>
@@ -32,8 +33,8 @@ using Fetch = std::function<bool(const std::string& url, const std::string& to, 
 /// The newest release's tag (v0.9.1-home.6...), as GitHub says it: false, with why, when it can't be asked.
 bool Newest(const Fetch& fetch, const std::string& work_file, std::string& tag, std::string& error);
 
-/// The programs of that release in place of these, in `folder` (as fopen takes it: the folder of nx2-flow.nro): each
-/// downloaded beside its own, checked against the release's SHA256SUMS.txt, then put in its place (the old one back where a
+/// The program of that release in place of this one, in `folder` (as fopen takes it: the folder of nx2-flow.nro):
+/// downloaded beside it, checked against the release's SHA256SUMS.txt, then put in its place (the old one back where a
 /// step fails). progress: the file and its bytes so far, and the whole.
 bool Install(const std::string& tag, const std::string& folder, const Fetch& fetch,
              const std::function<void(const std::string&, std::uint64_t, std::uint64_t)>& progress, std::string& error);

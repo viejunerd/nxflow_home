@@ -72,7 +72,7 @@ A game folder is what nx2-flow makes when it unpacks a game for LayeredFS: `exef
 - Or copy game folders that are already on the SD card (`/nx2-flow/games/<game>/`) to the drive with a computer.
 
 On a FAT32 drive, a `romfs.bin` of 4 GB or more goes as a folder named `romfs.bin` with parts `00`, `01`, ... in it (the
-companion writes it so). The folders are looked for at the drive's root and a few folders down.
+companion writes it so). The folders are looked for at the drive's root and in every folder of it.
 
 ## Turning it on
 
@@ -131,7 +131,7 @@ The row **USB drive speed**, under Games from, says what was measured and what i
 |---|---|
 | **USB drive** can't be chosen; a notice about kaiHEN's files (before 0.8.0) | Update nx2-flow, or: the two files of the nx2 fork aren't both on the card, or the console wasn't restarted since. See [above](#the-nx2-forks-kaihen-files-needed-for-layeredfs). |
 | "No drive" | The drive isn't seen: plug it in again, try another port or cable, and see that it is FAT32 or exFAT. |
-| The drive is listed, with no games | It has no `.nup`, `.nsp` or `.xci` file, and no game folder (`exefs/` and `romfs.bin` together), in its first few folders. |
+| The drive is listed, with no games | It has no `.nup`, `.nsp`, `.nsz` or `.xci` file, and no game folder (`exefs/` and `romfs.bin` together), in any folder. |
 | The game closes or freezes while it loads | A read failed or took too long. `/kaihen/layeredfs/usb-status.txt` on the card says what the last game read, how fast, and what failed. Try a faster drive, or the SD card. |
 | A homebrew program that uses USB drives itself | kaiHEN lets the drive go when such a program asks for it. Don't run one while a game from the drive runs. |
 

@@ -87,9 +87,8 @@ What is not in nx2-flow:
   | ![Settings, in Spanish](docs/screenshots/spanish-settings.jpg) | ![The HOME icons, in Spanish](docs/screenshots/spanish-icons.jpg) |
 - **Updates from nx2-flow itself**: when the console is already online, it
   says as it opens that there is a newer NXFlow Home and, if you say so,
-  downloads its two programs (`nx2-flow.nro` and `nx2-game.nro`, about 40 MB)
-  from the release, checks them against its `SHA256SUMS.txt` and puts them in
-  place. It never connects the console by itself; *Settings → Library →
+  downloads its `nx2-flow.nro` (about 42 MB) from the release, checks it
+  against its `SHA256SUMS.txt` and puts it in place. It never connects the console by itself; *Settings → Library →
   Updates* turns it off, and **A** there looks at once.
 - **Games in the console's language**, also from their HOME icon (before, a
   game opened from its icon was told English). If a game doesn't have it, the
@@ -98,6 +97,18 @@ What is not in nx2-flow:
 - **Straight into the game**: the icon opens nx2-flow, which starts the game
   with the options, mods and saves it has there. Change them, or the file, and
   the icon still works.
+- **One file**: `nx2-flow.nro` has everything in it, and writes to the card what
+  it needs.
+- **NSZ games, read as they are**: listed with the rest, whole or in parts, and
+  never turned into an NSP. One compressed in a single piece is written again
+  *in blocks* once, still an NSZ. See the [FAQ](docs/wiki/FAQ.md#can-i-play-from-an-nsz).
+- **Games in folders inside folders** are all listed.
+- **Delete a game** from its options (*Library → Delete the game*): its files,
+  updates, DLC, folder and what nx2-flow kept of it. It shows what goes and asks
+  twice.
+- **Told before a game closes**: when the title nx2-flow is open over keeps less
+  system memory than the game asks for, it says so. The game loader's own memory
+  for such games grows as they need it.
 - **Nothing else to install**: what
   [SeedSwap](https://github.com/Hinoaaaaaf212/SeedSwap) and
   [SW2 NRO Forwarder](https://github.com/ImDella/sw2-nro-forwarder) do for this is
@@ -114,14 +125,15 @@ What is not in nx2-flow:
 ## Install
 
 1. From the [latest release](https://github.com/viejunerd/nxflow_home/releases/latest),
-   unzip `nxflow-home-<version>.zip` to the root of your SD card. If you have
-   nx2-flow already, let it replace its files: your games, saves and settings
-   stay as they are.
+   copy `nx2-flow.nro` to the `/switch/` folder of your SD card. That one file
+   is all: as it opens it moves itself to `/switch/nx2-flow/` and writes there,
+   and in `/nx2-flow/`, what it needs. If you have nx2-flow already, your games,
+   saves and settings stay as they are.
 2. Start kaiHEN, hold **R** while you open a Switch 2 game, and open
    **nx2-flow** in the homebrew menu.
 
 From `0.9.1-home.5` on, the next versions can be installed from nx2-flow itself
-(*Updates*, above): the zip is needed once.
+(*Updates*, above).
 
 ## Put a game on HOME
 

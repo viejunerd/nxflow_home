@@ -16,7 +16,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends g++ make python3 python3-pip python-is-python3
-          python3 -m pip install --break-system-packages pillow
+          python3 -m pip install --break-system-packages pillow nsz
 
       - name: Build and run the parts and receiver tests
         working-directory: menu
@@ -26,9 +26,13 @@ jobs:
         working-directory: menu
         run: make splittest
 
+      - name: Build and run the NSZ test
+        working-directory: menu
+        run: make nsztest
+
       - name: Build the other host tests
         working-directory: menu
-        run: make nacptest copytest diagtest healthtest lz4btest hometest
+        run: make nacptest copytest diagtest healthtest lz4btest hometest bundledtest nestedtest deletetest
 
       - name: Run the other host tests
         working-directory: menu
@@ -70,7 +74,7 @@ jobs:
 
       - name: Build the other host tests
         working-directory: menu
-        run: make nacptest copytest diagtest healthtest lz4btest hometest
+        run: make nacptest copytest diagtest healthtest lz4btest hometest bundledtest nestedtest deletetest
 
       - name: Run the other host tests
         working-directory: menu

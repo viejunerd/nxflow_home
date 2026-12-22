@@ -22,9 +22,8 @@ This page is about the Switch 2. For a Switch 1, see [On a Switch 1 (nxflow)](#o
 
 ## Put it on the card
 
-1. Download `nx2-flow-<version>.zip` from the [releases](https://github.com/Olmectron/nx2-flow/releases). 0.9.1 is a pre-release; the
-   [latest](https://github.com/Olmectron/nx2-flow/releases/latest) is the latest stable one.
-2. Unzip it onto the root of the SD card. You then have:
+1. Download `nx2-flow.nro` from the [latest release](https://github.com/viejunerd/nxflow_home/releases/latest).
+2. Copy it to `/switch/` on the SD card. The first time it opens it moves itself to its folder and writes the rest. You then have:
 
    ```
    /switch/nx2-flow/nx2-flow.nro      the menu (what the homebrew menu shows)
@@ -33,7 +32,7 @@ This page is about the Switch 2. For a Switch 1, see [On a Switch 1 (nxflow)](#o
    /nx2-flow/plugins/                 the plugins, for other programs' games (0.9.0)
    ```
 
-3. Copy your games to `/nx2-flow/games/`. Folders inside it are looked into too (three levels deep).
+3. Copy your games to `/nx2-flow/games/`. Folders inside it are looked into too, however deep.
 4. Put the card back in the console.
 
 The folder `/nx2-flow/games/` is made the first time the menu opens, if it isn't there.
@@ -82,6 +81,7 @@ and **Settings > Views** says which file goes where. All about it, and how to wr
 |---|---|---|
 | `Game.nup` | A NUP file (whole, or in parts) | With the game loader, as it is. Or prepared or unpacked once, then through LayeredFS. |
 | `Game.nsp` | An NSP file (a Switch game), with its update's NSP beside it if you have one | With the [game loader](Switch-games.md), as it is. Or prepared or unpacked once, then through LayeredFS. Both need `/switch/prod.keys`. |
+| `Game.nsz`, `Game.xcz` | An NSP or a game card's dump, compressed by [nsz](https://github.com/nicoboss/nsz), with its update's and DLC's NSZs or NSPs beside it | With the game loader, read straight from the compressed file ([one in a single piece](FAQ.md#can-i-play-from-an-nsz) is written again in blocks first, once). Through LayeredFS only unpacked. |
 | `Game.xci` | A game card's dump | The same as an NSP. A card of several games shows each one by itself. |
 | `Game/` with `exefs/` and `romfs.bin` | A game folder | As it is: with the game loader (0.8.0), or through LayeredFS. |
 | `/nx2/<name>/` | nx2-layered's game folders | Through LayeredFS, read where they are. |
@@ -147,7 +147,7 @@ A cover is a picture named by the game's title id (16 hex digits):
 ## Update
 
 1. Download the new release.
-2. Unzip it onto the root of the card, and replace **all** the files when asked: `standin.nso` changes too.
+2. Copy `nx2-flow.nro` over the one in `/switch/nx2-flow/`, and open it: it writes the rest of its files itself.
 
 Your games, saves, covers and settings in `/nx2-flow/` stay as they are.
 

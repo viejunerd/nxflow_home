@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "library.h"
+#include "nsz_blocks.h"
 
 #include <algorithm>
 #include <functional>
@@ -227,9 +228,29 @@ bool NewerUpdate(const std::string& had, const std::string& other) {
 
 namespace {
 
-// How far below the games folder a game is looked for: a folder of games in it, a folder in
-// that one. Not further: the folder chosen may be a large part of the card.
-constexpr int kDeepest = 3;
+// How far below the games folder a game is looked for: every folder in it, whatever its games are sorted in (a path of the card
+// ends well before this many).
+constexpr int kDeepest = 32;
+
+/// How far below a folder met on the way: the folders of the system's and of programs' own files, thousands of them, are looked
+/// into a little only, as the games folder may be the card itself.
+int DeeperIn(const std::string& folder, int deeper) {
+    if (Lower(folder) == kDefaultGames) {
+        return kDeepest;
+    }
+    for (const char* own : {"/nintendo", "/emummc", "/atmosphere", "/kaihen", "/config", "/nx2", kHome}) {
+        if (Lower(folder) == own) {
+            return std::min(deeper, 2);
+        }
+    }
+    return deeper;
+}
+
+/// A game's code, files or DLC unpacked: thousands of folders, and no game in them.
+bool GameInside(const std::string& name) {
+    const std::string low = Lower(name);
+    return low == "exefs" || low == "romfs" || low == "romfs.bin" || low == "aoc";
+}
 
 /// A container as it was found, with nothing of it read yet.
 struct Find {
@@ -253,6 +274,8 @@ bool EndsWith(const std::string& name, const char* end) {
 /// themselves. What a container is, whole or in parts, is for Nup::Entry to say.
 /// taken: the files of the containers found until now (a part is listed once, with its first).
 /// others: the game folders and NSP files met on the way.
+/// A folder that is one game (its parts, or its files unpacked) is looked into all the same: a folder of many games may have
+/// one's files loose in it, and the others were not listed (2026-12-22).
 void FindGames(const std::string& folder, int deeper, bool nameless_asked, std::vector<Find>& out, std::set<std::string>& taken,
                std::vector<Other>* others = nullptr) {
     std::vector<std::string> files;
@@ -261,7 +284,10 @@ void FindGames(const std::string& folder, int deeper, bool nameless_asked, std::
     const std::string here = folder == "/" ? std::string{} : folder;
     if (others) {
         for (const std::string& file : files) {
-            if (EndsWith(file, ".nsp") || EndsWith(file, ".xci")) {
+            if (Lower(file) == "exefs.nsp" || file[0] == '.') {
+                continue; // (an unpacked game's code: IsGameFolder; a hidden file, as a Mac's "._Game.nsp" or one being written)
+            }
+            if (EndsWith(file, ".nsp") || EndsWith(file, ".xci") || EndsWith(file, ".nsz") || EndsWith(file, ".xcz")) {
                 others->push_back({here + "/" + file, false, {}});
                 continue;
             }
@@ -303,22 +329,43 @@ void FindGames(const std::string& folder, int deeper, bool nameless_asked, std::
     }
     for (const std::string& name : folders) {
         const std::string inside = (folder == "/" ? std::string{} : folder) + "/" + name;
-        if (name[0] == '.' || inside == kCovers || inside == kCache) {
+        if (name[0] == '.' || inside == kCovers || inside == kCache || GameInside(name)) {
             continue; // (hidden, or the menu's own pictures: no game is there)
         }
         if (IsGameFolder(inside)) {
             if (others) {
-                others->push_back({inside, true});
+                others->push_back({inside, true, {}});
+            }
+            if (deeper > 0) {
+                FindGames(inside, DeeperIn(inside, deeper - 1), true, out, taken, others);
             }
             continue;
+        }
+        // (an NSP or a game card's dump as a folder of its name with the parts, "Game.nsp/00", "01": the folder is the game)
+        if (others && (EndsWith(name, ".nsp") || EndsWith(name, ".xci") || EndsWith(name, ".nsz") || EndsWith(name, ".xcz"))) {
+            std::vector<Nup::Part> parts = Nup::PartsOf(OnCard(inside));
+            if (!parts.empty() && Nup::NamelessPart(parts[0].path.substr(parts[0].path.rfind('/') + 1))) {
+                for (const Nup::Part& part : parts) {
+                    taken.insert(part.path);
+                }
+                others->push_back({inside, false, std::move(parts)});
+                continue;
+            }
         }
         Find one;
         const int n = Nup::Entry(dir, name, true, one.found);
         if (n > 0) {
-            one.own_folder = inside;
-            take(one);
-        } else if (n < 0 && deeper > 0) {
-            FindGames(inside, deeper - 1, true, out, taken, others);
+            // (files that only look like parts, "00" or an NSP's "Game.nsp.001", are no NUP container's: nothing of theirs is
+            // taken here, and an NSP's are met as the folder is looked into)
+            Nup::Info info;
+            std::string error;
+            if (one.found.called_nup || (Nup::Read(one.found.parts, info, error), info.container)) {
+                one.own_folder = inside;
+                take(one);
+            }
+        }
+        if (n != 0 && deeper > 0) {
+            FindGames(inside, DeeperIn(inside, deeper - 1), true, out, taken, others);
         }
     }
 }
@@ -441,6 +488,9 @@ Game ReadFolderGame(const std::string& card_path) {
         game.kind = 4;
         game.aspace = (npdm[0x0C] >> 1) & 7;
     }
+    if (npdm.size() >= 0x18 && std::memcmp(npdm.data(), "META", 4) == 0) {
+        game.sysres_kb = static_cast<int>((npdm[0x14] | npdm[0x15] << 8 | npdm[0x16] << 16 | static_cast<std::uint32_t>(npdm[0x17]) << 24) >> 10);
+    }
     if (game.title_id) {
         game.id = Hex16(game.title_id);
     } else {
@@ -541,7 +591,7 @@ Game ReadNspGame(const std::string& card_path, const std::vector<Nup::Part>& par
     game.form = Game::Form::Nsp;
     game.path = card_path;
     game.file = card_path.substr(card_path.rfind('/') + 1);
-    if (parts.size() > 1) {
+    if (!parts.empty()) {
         for (const Nup::Part& part : parts) {
             game.parts.push_back({CardPath(part.path), part.size});
             game.size += part.size;
@@ -559,7 +609,7 @@ Game ReadNspGame(const std::string& card_path, const std::vector<Nup::Part>& par
             game.mtime = st.st_mtime;
         }
     }
-    NspHead(game, ReadSmall(OnCard(card_path), 0x10000), parts.size());
+    NspHead(game, ReadSmall(parts.empty() ? OnCard(card_path) : parts[0].path, 0x10000), parts.size());
     return game;
 }
 
@@ -599,12 +649,13 @@ void NspHead(Game& game, const std::vector<unsigned char>& head, std::size_t par
     }
     game.kind = 1; // (an NSP is a Switch game's: it runs in the compatibility mode)
     // (of parts, "Game [id].nsp.001": the ending of the part first)
-    game.title = PlainName(parts > 1 ? game.file.substr(0, game.file.rfind('.')) : game.file);
+    const bool whole_name = EndsWith(game.file, ".nsp") || EndsWith(game.file, ".nsz") || EndsWith(game.file, ".xci") || EndsWith(game.file, ".xcz");
+    game.title = PlainName(parts > 1 && !whole_name ? game.file.substr(0, game.file.rfind('.')) : game.file);
     if (parts > 1) {
         game.note += " (" + std::to_string(parts) + _(" parts)");
     }
     if (game.note.empty()) {
-        game.note = _("NSP archive");
+        game.note = NszBlocks::Named(game.file) ? _("NSZ archive (compressed)") : _("NSP archive");
     }
 }
 
@@ -640,10 +691,10 @@ void TakeNsps(std::vector<Game>& nsps, std::vector<Game>& games) {
     }
     for (Game& nsp : nsps) {
         if (!nsp.update.empty()) {
-            nsp.note = _("NSP + Update");
+            nsp.note = NszBlocks::Named(nsp.file) ? _("NSZ + Update") : _("NSP + Update");
         }
         if (nsp.addons) {
-            nsp.note = (nsp.update.empty() ? std::string{"NSP"} : nsp.note) + " + " + std::to_string(nsp.addons) + " DLC";
+            nsp.note = (nsp.update.empty() ? std::string{NszBlocks::Named(nsp.file) ? "NSZ" : "NSP"} : nsp.note) + " + " + std::to_string(nsp.addons) + " DLC";
         }
         if ((nsp.title_id & 0xFFF) == 0x800) {
             nsp.error = _("update NSP (base game NSP missing)");
@@ -776,7 +827,396 @@ bool RemoveWithParts(const std::string& card_path) {
     for (const Nup::Part& part : parts) {
         ok = std::remove(part.path.c_str()) == 0 && ok;
     }
+    if (parts[0].path.rfind(OnCard(card_path) + "/", 0) == 0) {
+        rmdir(OnCard(card_path).c_str()); // (a folder of parts: with them, when nothing else is in it)
+    }
     return ok;
+}
+
+// ---- A game deleted whole
+namespace {
+
+/// The title id of the game an id is of: its own, its update's (800) or its DLC's (+ 0x1000 and an index).
+std::uint64_t GameOf(std::uint64_t id) {
+    const std::uint64_t kind = id & 0xFFF;
+    return kind == 0 ? id : kind == 0x800 ? id & ~0xFFFull : (id & ~0xFFFull) - 0x1000;
+}
+
+/// The files of a game folder that are the game's, as unpacked here, by nx2-layered or by hand.
+bool FolderOwnFile(const std::string& name) {
+    const std::string low = Lower(name);
+    for (const char* own : {"exefs", "exefs.nsp", "romfs", "romfs.bin", "romfs.map", "rom32.map", "romfs.whole", "romfs.layer.bin", "aoc", "control",
+                            "control.nacp", "info.txt", "direct.txt", "donor.cfg", "icon.jpg", "icon.png", "icon.dat"}) {
+        if (low == own) {
+            return true;
+        }
+    }
+    return low.rfind("romfs.extra", 0) == 0 || (low.rfind("icon_", 0) == 0 && EndsWith(low, ".dat"));
+}
+
+std::uint64_t TreeBytes(const std::string& card_path) {
+    std::vector<std::string> files;
+    std::uint64_t all = 0;
+    for (const std::string& f : ListFolders(card_path, &files)) {
+        all += TreeBytes(card_path + "/" + f);
+    }
+    for (const std::string& f : files) {
+        struct stat st;
+        all += stat(OnCard(card_path + "/" + f).c_str(), &st) == 0 ? static_cast<std::uint64_t>(st.st_size) : 0;
+    }
+    return all;
+}
+
+bool Within(const std::string& path, const std::string& folder) { // (in it, or it itself; the card's top holds everything)
+    const std::string a = Lower(path), b = Lower(folder);
+    return a == b || b == "/" || b.empty() || a.rfind(b + "/", 0) == 0;
+}
+
+/// A folder that isn't a game's, whatever is in it.
+bool KeptFolder(const std::string& folder, const std::vector<std::string>& keep) {
+    for (const char* own : {"/", kHome, "/nx2", "/switch", "/nintendo", "/kaihen", "/atmosphere", "/config", kDefaultGames}) {
+        if (Within(own, folder)) {
+            return true;
+        }
+    }
+    return std::any_of(keep.begin(), keep.end(), [&](const std::string& k) { return !k.empty() && Within(k, folder); });
+}
+
+std::string LettersOf(const std::string& name) {
+    std::string out;
+    for (const char ch : Lower(name)) {
+        if (static_cast<unsigned char>(ch) >= 0x80 || std::isalnum(static_cast<unsigned char>(ch))) {
+            out += ch;
+        }
+    }
+    return out;
+}
+
+/// Whether a folder is named as the game is ("Metroid Dread", for "Metroid Dread [0100...]").
+bool NamedAsGame(const std::string& folder, const Removal& removal) {
+    const std::string at = folder.substr(folder.rfind('/') + 1);
+    if (removal.base && GameOf(IdInName(at)) == removal.base) {
+        return true;
+    }
+    const std::string name = LettersOf(PlainName(at + ".x"));
+    return name.size() >= 3 && std::any_of(removal.names.begin(), removal.names.end(), [&](const std::string& n) {
+        return n.size() >= 3 && (n.rfind(name, 0) == 0 || name.rfind(n, 0) == 0);
+    });
+}
+
+bool RemoveOne(const std::string& card_path) {
+    const std::size_t slash = card_path.rfind('/');
+    std::remove(OnCard(card_path.substr(0, slash) + "/._" + card_path.substr(slash + 1)).c_str()); // (a Mac's companion of it)
+    return std::remove(OnCard(card_path).c_str()) == 0;
+}
+
+/// A folder deleted when nothing but a Mac's or a PC's own leavings is in it.
+bool RemoveIfEmpty(const std::string& card_path) {
+    std::vector<std::string> files;
+    if (!ListFolders(card_path, &files).empty()) {
+        return false;
+    }
+    for (const std::string& f : files) {
+        const std::string low = Lower(f);
+        if (low != ".ds_store" && low != "thumbs.db" && low != "desktop.ini" && f.rfind("._", 0) != 0) {
+            return false;
+        }
+    }
+    for (const std::string& f : files) {
+        std::remove(OnCard(card_path + "/" + f).c_str());
+    }
+    return rmdir(OnCard(card_path).c_str()) == 0;
+}
+
+/// Saves nx2-layered keeps in its game folders ("save-lfs", "save-lfs-2").
+bool FolderSaves(const std::string& name) {
+    return Lower(name).rfind("save", 0) == 0;
+}
+/// The folders of saves in /nx2-flow/<title id>.
+constexpr const char* kSaveFolders[] = {"save", "saves", "lfs-save", "lfs-saves", "save-backups"};
+
+} // namespace
+
+Removal WhatToRemove(const Game& game, const std::vector<Game>& library, const std::string& games_folder, const std::vector<std::string>& keep) {
+    Removal out;
+    out.base = (game.title_id & 0xFFF) == 0 ? game.title_id : 0; // (an update or DLC listed by itself: it alone, not its game)
+    out.id = game.id;
+    for (const std::string& name : {game.title, game.own_title, PlainName(game.file)}) {
+        if (const std::string letters = LettersOf(name); !letters.empty()) {
+            out.names.push_back(letters);
+        }
+    }
+    const auto what_of = [](std::uint64_t id) {
+        return (id & 0xFFF) == 0 ? Removal::Item::What::Game : (id & 0xFFF) == 0x800 ? Removal::Item::What::Update : Removal::Item::What::Dlc;
+    };
+    std::set<std::string> had;
+    std::map<std::string, std::uint64_t> ids; // (what the library knows of a file: read with the keys, for one that doesn't say)
+    const auto add_file = [&](const std::string& path, const std::vector<Game::Part>& parts, Removal::Item::What what) {
+        if (parts.empty() || !had.insert(parts[0].path).second) {
+            return;
+        }
+        Removal::Item item;
+        item.path = path;
+        item.what = what;
+        for (const Game::Part& part : parts) {
+            item.parts.push_back(part.path);
+            item.size += part.size;
+        }
+        out.items.push_back(std::move(item));
+    };
+    const auto add_folder = [&](const std::string& path) {
+        if (!had.insert(path).second) {
+            return;
+        }
+        Removal::Item item;
+        item.path = path;
+        item.what = Removal::Item::What::Folder;
+        out.items.push_back(std::move(item));
+    };
+    const auto add_path = [&](const std::string& path, Removal::Item::What what) { // (a file, its parts looked for)
+        std::vector<Game::Part> parts;
+        for (const Nup::Part& part : Nup::PartsOf(OnCard(path))) {
+            parts.push_back({CardPath(part.path), part.size});
+        }
+        add_file(path, parts, what);
+    };
+    const auto add_game = [&](const Game& g) {
+        if (g.form == Game::Form::Folder) {
+            add_folder(g.path);
+        } else {
+            add_file(g.File(), g.parts, what_of(g.title_id));
+        }
+        if (!g.update.empty()) {
+            add_path(g.update, Removal::Item::What::Update);
+        }
+    };
+    const auto here = [](const Game& g) { return g.IsGame() && !g.Remote() && !g.OnUsb(); };
+    const auto look = [&](const Game& g) {
+        if (!here(g)) {
+            return;
+        }
+        if (g.want || g.title_id) { // (0: an update or DLC gone with its game's, listed for its error: its file says whose)
+            ids[g.File()] = g.want ? 0 : g.title_id;
+        }
+        if (out.base && GameOf(g.title_id) == out.base) {
+            add_game(g);
+        }
+    };
+    add_game(game);
+    for (const Game& dup : game.dups) {
+        add_game(dup);
+    }
+    for (const Game& g : library) {
+        look(g);
+        for (const Game& dup : g.dups) {
+            look(dup);
+        }
+    }
+    // what isn't listed by itself: older updates, DLC, a prepared game's own file
+    if (out.base) {
+        std::vector<Find> finds;
+        std::set<std::string> taken;
+        std::vector<Other> others;
+        const std::string top = games_folder.empty() ? "/" : games_folder;
+        FindGames(top, kDeepest, false, finds, taken, &others);
+        const std::string beside = game.path.substr(0, std::max<std::size_t>(1, game.path.rfind('/')));
+        if (!Within(beside, top) && !Within(beside, "/nx2")) {
+            FindGames(beside, beside == "/" ? 0 : kDeepest, false, finds, taken, &others); // (a view's own folder)
+        }
+        if (top != "/" && !Within("/nx2", top)) {
+            FindGames("/nx2", 2, false, finds, taken, &others);
+        }
+        for (const Other& other : others) {
+            if (other.folder) {
+                if (GameOf(ReadFolderGame(other.path).title_id) == out.base) {
+                    add_folder(other.path);
+                }
+                continue;
+            }
+            const Game nsp = ReadNspGame(other.path, other.parts);
+            const auto it = ids.find(other.path);
+            const std::uint64_t id = it != ids.end() ? it->second : nsp.title_id;
+            if (id && GameOf(id) == out.base) {
+                add_file(other.path, nsp.parts, what_of(id));
+            }
+        }
+        for (const Find& find : finds) {
+            const std::string path = CardPath(find.found.given);
+            const auto it = ids.find(path);
+            std::uint64_t id = it != ids.end() ? it->second : 0;
+            if (it == ids.end()) {
+                Nup::Info info;
+                std::string error;
+                id = Nup::Read(find.found.parts, info, error) ? info.title_id : 0;
+            }
+            if (id && GameOf(id) == out.base) {
+                std::vector<Game::Part> parts;
+                for (const Nup::Part& part : find.found.parts) {
+                    parts.push_back({CardPath(part.path), part.size});
+                }
+                add_file(path, parts, what_of(id));
+            }
+        }
+    }
+    // a game folder goes whole when no other game is in it (a folder of many may have one's files loose in it)
+    for (Removal::Item& item : out.items) {
+        if (item.what != Removal::Item::What::Folder) {
+            continue;
+        }
+        item.whole = !KeptFolder(item.path, keep);
+        if (item.whole) {
+            std::vector<Find> finds;
+            std::set<std::string> taken;
+            std::vector<Other> others;
+            FindGames(item.path, kDeepest, false, finds, taken, &others);
+            const auto ours = [&](const std::string& path) {
+                return std::any_of(out.items.begin(), out.items.end(), [&](const Removal::Item& i) { return i.path == path; });
+            };
+            item.whole = std::all_of(others.begin(), others.end(), [&](const Other& o) { return ours(o.path); }) &&
+                         std::all_of(finds.begin(), finds.end(), [&](const Find& f) { return ours(CardPath(f.found.given)); });
+        }
+        if (item.whole) {
+            item.size = TreeBytes(item.path);
+            continue;
+        }
+        std::vector<std::string> files;
+        for (const std::string& f : ListFolders(item.path, &files)) {
+            item.size += FolderOwnFile(f) ? TreeBytes(item.path + "/" + f) : 0;
+        }
+        for (const std::string& f : files) {
+            struct stat st;
+            item.size += FolderOwnFile(f) && stat(OnCard(item.path + "/" + f).c_str(), &st) == 0 ? static_cast<std::uint64_t>(st.st_size) : 0;
+        }
+    }
+    // (what is in a folder that goes whole goes with it: said once)
+    std::vector<std::string> wholes;
+    for (const Removal::Item& item : out.items) {
+        if (item.whole) {
+            wholes.push_back(item.path);
+        }
+    }
+    out.items.erase(std::remove_if(out.items.begin(), out.items.end(), [&](const Removal::Item& item) {
+        return std::any_of(wholes.begin(), wholes.end(), [&](const std::string& w) { return item.path != w && Within(item.path, w); });
+    }), out.items.end());
+    for (const Removal::Item& item : out.items) {
+        out.size += item.size;
+        for (const Game& g : library) {
+            if (here(g) && item.what != Removal::Item::What::Folder && g.File() == item.path && g.title_id && GameOf(g.title_id) != GameOf(game.title_id) &&
+                std::find(out.also.begin(), out.also.end(), g.title) == out.also.end()) {
+                out.also.push_back(g.title);
+            }
+        }
+    }
+    return out;
+}
+
+bool RemoveFiles(const Removal& removal, bool keep_saves, const std::vector<std::string>& keep) {
+    bool ok = true;
+    std::vector<std::string> left; // (the folders something was deleted from)
+    const auto parent = [](const std::string& path) { return path.substr(0, path.rfind('/')); };
+    for (const Removal::Item& item : removal.items) {
+        left.push_back(parent(item.path));
+        if (item.what != Removal::Item::What::Folder) {
+            for (const std::string& part : item.parts) {
+                ok = RemoveOne(part) && ok;
+            }
+            if (!item.parts.empty() && parent(item.parts[0]) == item.path) { // (a folder of parts, "Game.nsp/00": it is the game)
+                RemoveIfEmpty(item.path);
+            } else if (!item.parts.empty()) {
+                left.push_back(parent(item.parts[0]));
+            }
+            continue;
+        }
+        std::vector<std::string> files;
+        const std::vector<std::string> folders = ListFolders(item.path, &files);
+        const bool saves = keep_saves && std::any_of(folders.begin(), folders.end(), FolderSaves);
+        if (item.whole && !saves) {
+            ok = RemoveFolder(item.path) && ok;
+            continue;
+        }
+        const auto goes = [&](const std::string& name) { return item.whole ? !FolderSaves(name) : FolderOwnFile(name); };
+        for (const std::string& f : files) {
+            if (goes(f)) {
+                ok = RemoveOne(item.path + "/" + f) && ok;
+            }
+        }
+        for (const std::string& f : folders) {
+            if (goes(f)) {
+                ok = RemoveFolder(item.path + "/" + f) && ok;
+            }
+        }
+    }
+    // the folders of the game's own that nothing is left in: from there up to the highest one named as the game
+    for (const std::string& from : left) {
+        std::string top;
+        for (std::string at = from; !at.empty() && !KeptFolder(at, keep); at = parent(at)) {
+            if (NamedAsGame(at, removal)) {
+                top = at;
+            }
+        }
+        for (std::string at = from; !top.empty() && Within(at, top); at = parent(at)) {
+            if (Exists(at) && !RemoveIfEmpty(at)) {
+                break;
+            }
+        }
+    }
+    return ok;
+}
+
+bool HasSaves(const std::string& id) {
+    for (const char* name : kSaveFolders) {
+        std::vector<std::string> files;
+        const std::string at = std::string{kHome} + "/" + id + "/" + name;
+        if (id.size() == 16 && (!ListFolders(at, &files).empty() || !files.empty())) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool RemoveData(const std::string& id, bool keep_saves) {
+    if (id.size() != 16 || id.find_first_not_of("0123456789abcdef") != std::string::npos) {
+        return false; // (never /nx2-flow itself)
+    }
+    bool ok = true;
+    const std::string folder = std::string{kHome} + "/" + id;
+    if (IsFolder(folder)) {
+        if (!keep_saves || !HasSaves(id)) {
+            ok = RemoveFolder(folder);
+        } else {
+            std::vector<std::string> files;
+            for (const std::string& f : ListFolders(folder, &files)) {
+                if (std::none_of(std::begin(kSaveFolders), std::end(kSaveFolders), [&](const char* s) { return Lower(f) == s; })) {
+                    ok = RemoveFolder(folder + "/" + f) && ok;
+                }
+            }
+            for (const std::string& f : files) {
+                ok = std::remove(OnCard(folder + "/" + f).c_str()) == 0 && ok;
+            }
+        }
+    }
+    const std::uint64_t base = std::strtoull(id.c_str(), nullptr, 16);
+    std::vector<std::string> places = {kCache, kCovers, std::string{kCovers} + "/full", std::string{kHome} + "/backgrounds"};
+    if (!Exists("/switch/nx2-icons/" + id + ".ini")) {
+        places.push_back("/switch/nx2-icons"); // (on HOME: its title there needs them to be taken off)
+    }
+    for (const std::string& place : places) {
+        std::vector<std::string> files;
+        ListFolders(place, &files);
+        for (const std::string& f : files) {
+            const std::string of = f.substr(0, 16);
+            if (f.size() > 16 && (f[16] == '.' || f[16] == '_') && of.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos &&
+                GameOf(std::strtoull(of.c_str(), nullptr, 16)) == base) {
+                ok = std::remove(OnCard(place + "/" + f).c_str()) == 0 && ok;
+            }
+        }
+    }
+    return ok;
+}
+
+std::uint64_t NspTitleId(const std::string& card_path) {
+    const std::vector<Nup::Part> parts = Nup::PartsOf(OnCard(card_path));
+    return parts.empty() ? 0 : ReadNspGame(card_path, parts).title_id;
 }
 
 Game FolderGame(const std::string& card_path) {
@@ -837,6 +1277,9 @@ std::vector<Game> ScanGames(const std::string& games_folder, bool only_there) {
     std::set<std::string> taken;
     std::vector<Other> others;
     FindGames(games_folder, kDeepest, false, finds, taken, &others);
+    if (IsGameFolder(games_folder)) { // (a game unpacked loose in the folder chosen)
+        others.push_back({games_folder, true, {}});
+    }
 
     // What was read before: a line for each container (name, size, time, then what it said).
     const std::string cache_path = std::string{kCache} + "/library.txt";
@@ -942,6 +1385,14 @@ std::vector<Game> ScanGames(const std::string& games_folder, bool only_there) {
             nsps.push_back(ReadNspGame(other.path, other.parts));
         }
     }
+    // (an unpacked game's update and DLC, kept in its folder, are its own: not listed by themselves)
+    nsps.erase(std::remove_if(nsps.begin(), nsps.end(), [&](const Game& nsp) {
+        const std::uint64_t kind = nsp.title_id & 0xFFF, base = nsp.title_id & ~0xFFFull;
+        return kind != 0 && std::any_of(games.begin(), games.end(), [&](const Game& g) {
+            return g.form == Game::Form::Folder && g.title_id && nsp.path.rfind(g.path + "/", 0) == 0 &&
+                   (kind == 0x800 ? base : base - 0x1000) == g.title_id;
+        });
+    }), nsps.end());
     // nx2-layered's game folders (/nx2/<name>/: exefs/ and romfs.bin, direct.txt), read where they are
     if (games_folder != "/nx2" && !only_there) {
         for (const std::string& name : ListFolders("/nx2")) {

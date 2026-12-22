@@ -87,6 +87,8 @@ public:
     void SetFrameRate(float fps) { frame_rate = fps; }
     /// This menu's own path (`sdmc:/...nro`), as the homebrew loader gave it: a plugin's {menu}.
     void SetSelf(const std::string& path) { self_nro = path; }
+    /// Why a file nx2-flow needs beside it couldn't be written (bundled.h), said once the menu is shown.
+    void SetBundledWhy(const std::string& why) { bundled_why = why; }
     /// A game to start as soon as the games are read, by its title id (its icon on the HOME menu: homeicon.h).
     void StartAtOnce(const std::string& id) { start_wanted = start_icon = id; }
     /// What the Joy-Con mouse is doing (main_switch.cpp), shown under the frame rate when that is shown.
@@ -143,7 +145,8 @@ private:
                      Enlarge, UseLoaderSaves, DeleteDups, DeleteMarked, DeleteMarkedSure, Bits, BitsSure, Services, Dump, Exit, ProgressOff, LeftGame,
                      DeleteFile, DeleteFileSure, Cut, Join, UsbSpeed, OverlaySure,
                      RestoreBackup, DeleteBackup, RestoreAside, NoCompat, StandInOn, StandInOff, DeleteNro, UngroupFolder,
-                     HostSure, OldSaves, UseLayeredSaves, HomeMoved, HomeLook, Update };
+                     HostSure, HostSysres, OldSaves, UseLayeredSaves, HomeMoved, HomeLook, Update, Blocks,
+                     DeleteGame, DeleteGameSure, HomeOff };
 
     struct Row {
         std::string label;
@@ -244,6 +247,12 @@ private:
     SoundState SoundNow() const;
     void SoundsFor(const SoundState& before, const Input& in);
     void ApplySound();
+    /// An NSZ kept in one piece (solid), its update's or its DLC's, can't be read as the game runs: asks to write them again in blocks.
+    /// True when there is a question, or a reason why not, on the screen.
+    bool AskBlocks(const Game& game);
+    std::vector<std::string> block_files; // (the ones to write again)
+    std::uint64_t block_bytes{};
+    bool blocking{};     // What Mode::Unpack shows is that.
     bool dumping{};      // What Mode::Unpack shows is the game card's backup.
     bool dump_xci{};     // ...into an XCI file (else a game folder).
     void DrawUnpack(SwitchFrontend::Ui::Canvas& c);
@@ -736,6 +745,7 @@ private:
     int console_savers{-1};               // (users with saved data of the selected game's title on the console; -1 not asked)
     bool ask_console{};                   // (Ask::MakeSlot: the slot is a copy of the console's saved data)
     std::vector<Game> installed;          // (the titles installed on the console, read once per run)
+    std::string bundled_why; // (SetBundledWhy)
     std::vector<Plugins::Plugin> plugins; // (/nx2-flow/plugins: other programs whose games the shelf shows, read at each scan)
     void AddPluginViews();                // (a view of its own for each plugin, once)
     bool installed_read{};
@@ -807,6 +817,17 @@ private:
     bool donors_asked{};
     // A start through LayeredFS about to be made: on the frame after the one that says so.
     bool layered_pending{};
+    // A game deleted whole, from its options: what goes, whether its saves stay, and that it is to be done (on the frame after
+    // the one that says so).
+    Removal removal;
+    std::string removal_title;
+    bool removal_keep_saves{};
+    bool removal_shared{};  // (the game is listed from elsewhere too, installed or on a USB drive: its settings and saves stay)
+    bool removal_pending{};
+    void AskDeleteGame(const Game& game);
+    void AskDeleteGameSure();
+    void DoDeleteGame();
+    std::vector<std::string> KeptFolders() const;
     bool source_pending{}; // (the games to be listed again from the source chosen, once "Reading ..." has been shown)
     void FinishSource();
     bool enlarge_pending{}; // The title's save is to be enlarged first (asked, in red).

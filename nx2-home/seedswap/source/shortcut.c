@@ -508,7 +508,7 @@ bool shortcut_put(const Library *L, Shortcut *s, const char *menu, ProgressFn cb
         snprintf(text, sizeof(text), "home=%s\n", hex);
         sc_path(s->id, ".ini", p, sizeof(p));
         if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
-        snprintf(text, sizeof(text), "%s\nlook=%s\n", sc_places[badge], mark_keys[shortcut_marks >= 0 && shortcut_marks < MARK_STYLES ? shortcut_marks : 0]);  // (its style: nx2-flow offers to redo the others)
+        snprintf(text, sizeof(text), "%s\nlook=%s\ndrawn=" MARK_DRAWN "\n", sc_places[badge], mark_keys[shortcut_marks >= 0 && shortcut_marks < MARK_STYLES ? shortcut_marks : 0]);  // (its style: nx2-flow offers to redo the others)
         sc_path(s->id, ".badge", p, sizeof(p));
         if (!write_text(VFS_SD, p, text)) app_log("ERROR icons: %s can't be written", p);
         sc_path(s->id, ".later", p, sizeof(p));

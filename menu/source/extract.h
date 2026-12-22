@@ -81,8 +81,18 @@ struct ContainerFacts {
     std::vector<std::uint8_t> icon;
     int bits{};
     int aspace{-1};
+    int sysres_kb{-1}; // (the system resource its main.npdm asks)
 };
 bool Peek(const std::string& path, const std::string& keys, ContainerFacts& out, std::string& error, std::uint64_t want = 0);
+
+/// Whether an NSZ (nsz_blocks.h) is to be written again in blocks before a game can be read from it: `bytes`, of what is solid in it (0:
+/// not needed, as with any other file). False, with `error`, when it can't be read, nor written again here.
+bool SolidNsz(const std::string& path, std::uint64_t& bytes, std::string& error);
+/// Those files (as the C library takes them), of `bytes` in all, written again in blocks, each put in its place once it has been read
+/// back whole: the one there is deleted only then. One in parts is written in parts again, by the size it has now (one file when it is
+/// under 4 GB); cut: a whole one too, when it comes to 4 GB or more (a card of the FAT32 kind takes no such file). part: a part's
+/// size, for the tests.
+bool StartBlocks(const std::vector<std::string>& files, std::uint64_t bytes, bool cut, std::string& error, std::uint64_t part = 0);
 
 Progress Look();
 /// Asks the one that runs to stop: what it made is deleted, the container stays.

@@ -46,6 +46,17 @@ static void say(const char *fmt, ...) {
     if (lfs_said) lfs_said(line);
 }
 
+// What a put back couldn't do, the first of it, for the message on screen; busy: the card said the thing is in use.
+static char back_why[400];
+static int back_busy;
+static void trouble(const char *what, const char *at) {
+    const Result rc = fsdevGetLastResult();
+    if (R_FAILED(rc) && R_MODULE(rc) == 2 && R_DESCRIPTION(rc) == 7) back_busy = 1;  // (fs: the target is locked)
+    if (back_why[0]) return;
+    if (R_FAILED(rc)) snprintf(back_why, sizeof back_why, "%s: %.300s (%04u-%04u)", what, at, 2000 + R_MODULE(rc), R_DESCRIPTION(rc));
+    else snprintf(back_why, sizeof back_why, "%s: %.300s", what, at);
+}
+
 static int exists(const char *path) {
     struct stat st;
     return stat(path, &st) == 0;
@@ -839,6 +850,7 @@ static int put_back_at(const char *state, const char *root) {
     const int got = fscanf(f, "%63s %llx %d %llx %d %d", game, &folder, &kept, &donor, &saves, &slot);
     fclose(f);
     if (got != 3 && got != 5 && got != 6) {
+        trouble("read", state);
         say("the state file %s can't be read: left as it is\n", state);
         return -1;
     }
@@ -847,34 +859,37 @@ static int put_back_at(const char *state, const char *root) {
     snprintf(at, sizeof at, CONTENTS "/%016llx", folder);
     snprintf(home, sizeof home, "%s/%s", root, game);
     int bad = 0;
+    snprintf(to, sizeof to, "%s/x", home), mkdirs_for(to);  // (its folder made again, when it was deleted meanwhile)
     // (the mods' files, back in their mods first: with any of them still in the title's place, nothing else is moved, or the rest
     // of them would go into the game's folder with its own files)
     if (mods_out(home, at) < 0) {
+        trouble("mods", at);
         say("  the mods' files couldn't all be moved back to their mods: nothing more is put back now (the state stays)\n");
         return -1;
     }
     snprintf(from, sizeof from, "%s/exefs", at), snprintf(to, sizeof to, "%s/exefs", home);
     stand_in_out(from, home);  // (the launcher's additions to the game's code, out first)
-    if (exists(from) && rename(from, to)) say("  %s not moved back to %s\n", from, to), bad = 1;
+    if (exists(from) && rename(from, to)) trouble("move", from), say("  %s not moved back to %s\n", from, to), bad = 1;
     snprintf(from, sizeof from, "%s/romfs.bin", at), snprintf(to, sizeof to, "%s/romfs.bin", home);
-    if (exists(from) && rename(from, to)) say("  %s not moved back to %s\n", from, to), bad = 1;
+    if (exists(from) && rename(from, to)) trouble("move", from), say("  %s not moved back to %s\n", from, to), bad = 1;
     snprintf(from, sizeof from, "%s/romfs.whole", at), snprintf(to, sizeof to, "%s/romfs.whole", home);  // (its mark, when it has one)
     // (an empty mark: when the game's folder has one already, the one in kaiHEN's folder is only taken out. Moved over it, the
     // rename failed and the mark stayed in the title's place, to be set aside as that title's own mods at the next start)
-    if (exists(from) && (exists(to) ? remove(from) : rename(from, to))) say("  %s not moved back to %s\n", from, to), bad = 1;
+    if (exists(from) && (exists(to) ? remove(from) : rename(from, to))) trouble("move", from), say("  %s not moved back to %s\n", from, to), bad = 1;
     // (romfs.replace, kaiHEN 20261201's name for the same mark: the launcher makes it anew at each start, so it is only taken out;
     // and nx2.ini, the nx2 fork's paths file, the same)
     snprintf(from, sizeof from, "%s/romfs.replace", at);
-    if (exists(from) && remove(from)) say("  %s not removed\n", from), bad = 1;
+    if (exists(from) && remove(from)) trouble("move", from), say("  %s not removed\n", from), bad = 1;
     snprintf(from, sizeof from, "%s/nx2.ini", at);
-    if (exists(from) && remove(from)) say("  %s not removed\n", from), bad = 1;
+    if (exists(from) && remove(from)) trouble("move", from), say("  %s not removed\n", from), bad = 1;
     snprintf(from, sizeof from, "%s/romfs.layer.bin", at), snprintf(to, sizeof to, "%s/romfs.layer.bin", home);  // (its layer)
-    if (exists(from) && rename(from, to)) say("  %s not moved back to %s\n", from, to), bad = 1;
+    if (exists(from) && rename(from, to)) trouble("move", from), say("  %s not moved back to %s\n", from, to), bad = 1;
     snprintf(from, sizeof from, "%s/romfs", at), snprintf(to, sizeof to, "%s/romfs", home);  // (its loose files)
-    if (is_dir(from) && rename(from, to)) say("  %s not moved back to %s\n", from, to), bad = 1;
+    if (is_dir(from) && rename(from, to)) trouble("move", from), say("  %s not moved back to %s\n", from, to), bad = 1;
     // (still listed there: in use. kaiHEN 20261130.1 and later holds the folder of the title the homebrew menu was opened over
     // while that title runs; nothing in it can be moved then)
     if (listed_in(at, "exefs") || listed_in(at, "romfs.bin")) {
+        back_busy = 1;
         say("  the game's code or files are still in %s: in use while that title runs (the homebrew menu opened over it). Close "
             "it (HOME, X), open the homebrew menu over another title, and put it back from there\n", at);
         bad = 1;
@@ -886,7 +901,7 @@ static int put_back_at(const char *state, const char *root) {
             // (gone: nothing of the donor's to give back, and nothing to wait for. Tried for ever, it kept a state that every start
             // tried to put back again; 2026-11-30)
             if (!exists(from)) say("  the donor's own mods, %s, aren't there: nothing of theirs to put back\n", from);
-            else if (rename(from, at)) say("  the donor's own mods, %s, not put back as %s\n", from, at), bad = 1;
+            else if (rename(from, at)) trouble("move", from), say("  the donor's own mods, %s, not put back as %s\n", from, at), bad = 1;
         }
     }
     say("%s's code and files %s from the place of %016llx\n", game, bad ? "NOT all moved back" : "moved back", folder);
@@ -1263,6 +1278,7 @@ static int swap_out_dir(u64 donor_folder, const char *home, const char *root) {
     static FsSaveDataInfo users[16];
     const int n = donor_saves(donor_folder, users, 16);
     if (n < 0) {
+        trouble("saves", "list");
         say("saves: the system's list of saves can't be read: the swap stays, to be undone on the next start\n");
         return -1;
     }
@@ -1278,9 +1294,10 @@ static int swap_out_dir(u64 donor_folder, const char *home, const char *root) {
         FsFileSystem fs;
         rm_tree(fresh);
         copy_errors = 0;
-        if (R_FAILED(open_save(&users[k], 0, &fs))) copy_errors++;
+        if (R_FAILED(open_save(&users[k], 0, &fs))) copy_errors++, back_busy = 1;  // (the title it is of is running)
         else copy_dir(&fs, "/", fresh, 0), fsFsClose(&fs);
         if (copy_errors) {
+            trouble("saves", to);
             say("saves: the game's save of a user couldn't be copied out whole: kept in the donor's for now\n");
             rm_tree(fresh);
             bad = 1;
@@ -1291,12 +1308,14 @@ static int swap_out_dir(u64 donor_folder, const char *home, const char *root) {
         snprintf(prev, sizeof prev, "%s.prev", to);
         rm_tree(prev);
         if (exists(to) && rename(to, prev)) {
+            trouble("saves", to);
             say("saves: %s couldn't be set aside as %s\n", to, prev);
             rm_tree(fresh);
             bad = 1;
             continue;
         }
         if (rename(fresh, to)) {
+            trouble("saves", to);
             say("saves: %s couldn't take the place of %s\n", fresh, to);
             if (exists(prev)) rename(prev, to);
             bad = 1;
@@ -1304,6 +1323,8 @@ static int swap_out_dir(u64 donor_folder, const char *home, const char *root) {
         }
         // the donor's own back (empty if the user had none before: the game made it)
         if (R_FAILED(open_save(&users[k], 1, &fs))) {
+            back_busy = 1;
+            trouble("saves", to);
             say("saves: the donor's save of a user can't be opened to write: its own isn't put back yet\n");
             bad = 1;
             continue;
@@ -1313,7 +1334,7 @@ static int swap_out_dir(u64 donor_folder, const char *home, const char *root) {
         if (exists(was)) copy_in(&fs, was, "/", 0);
         fsFsCommit(&fs);
         fsFsClose(&fs);
-        if (copy_errors) say("saves: the donor's own save of a user went back with %d errors (its copy is in %s)\n", copy_errors, was), bad = 1;
+        if (copy_errors) trouble("saves", was), say("saves: the donor's own save of a user went back with %d errors (its copy is in %s)\n", copy_errors, was), bad = 1;
     }
     say("saves: %s for %d user(s): the game's copied to %s, the donor's own put back\n", bad ? "NOT all done" : "done", n, home);
     return bad ? -1 : 0;

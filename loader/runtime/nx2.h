@@ -150,6 +150,9 @@ void nx2_heap_pool(u64 mb);  // svc.c: a pool for the game's address regions put
 // vam.c: the SDK's address regions answered from a pool of the heap, for a title with no system resource (<folder>/vam)
 extern int nx2_vam, nx2_vam_none;
 u64 nx2_heap_left(void);  // svc.c: what is left for the game's heap of what it was told of
+// svc.c: `want` bytes more of the kernel's heap, or what is left of what the game was told of (`least` at the least), after the game's
+// heap: how many, and where; each call's come right after the last one's. 0: there aren't
+u64 nx2_heap_more(u64 *at, u64 want, u64 least);
 u64 nx2_vam_init(u64 base, u64 host, u64 mb);  // the pool taken: its bytes, or 0
 void *nx2_vam_override(const char *name);       // the imports it answers, or null
 // peek.c: with <folder>/debug, the files the game opens and the strings it compares, said when it ends itself

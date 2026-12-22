@@ -167,6 +167,7 @@ from HOME for the console to know it).
 | a NUP file | as its own option says, else as Settings say: with the game loader as it is (default), or through LayeredFS, prepared or unpacked once |
 | a game folder | with the game loader (default), or through LayeredFS, as its own option or Settings say |
 | an NSP file, a game card dump (`.xci`) | with the game loader as it is (0.8.0); through LayeredFS once it is prepared (0.9.0) or unpacked |
+| a compressed one (`.nsz`, `.xcz`) | with the game loader as it is; through LayeredFS only if its own option says so, and unpacked (it can't be prepared: the modules that read a prepared game don't unpack) |
 | a 32-bit Switch game, of any kind | through LayeredFS only |
 | a game folder whose NUP file is still beside it | the NUP file with the game loader (default), or the folder through LayeredFS |
 
@@ -329,7 +330,7 @@ None of it is used in place of the game's own copy, where nothing is missing. If
 it with **Service stand-in** *Off*: then saves are swapped with the donor's.
 
 > [!IMPORTANT]
-> Copy the `standin.nso` of each release too, not only `nx2-flow.nro`. The menu says so when the one on the card is an older one.
+> `nx2-flow.nro` has its own `standin.nso` in it, and writes it to `/nx2-flow/` as it opens: there is nothing to copy.
 
 ## Services
 
