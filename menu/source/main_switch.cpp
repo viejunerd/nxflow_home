@@ -7,9 +7,11 @@
 #include <thread>
 #include <cstdio>
 #include <algorithm>
+#include <cerrno>
 #include <cstring>
 #include <ctime>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -140,8 +142,7 @@ struct Line {
 
     void Close() {
         if (connection_open) {
-            sslConnectionClose(&connection); // (the socket is the connection's from when it was given)
-            sock = -1;
+            sslConnectionClose(&connection); // (the socket is still ours: DoNotCloseSocket)
         }
         if (context_open) {
             sslContextClose(&context);
@@ -174,28 +175,44 @@ bool Open(Line& line, const std::string& host, bool tls, std::string& error) {
     if (!tls) {
         return true;
     }
-    static bool ssl_ready = false;
-    if (!ssl_ready) {
-        ssl_ready = R_SUCCEEDED(sslInitialize(3));
-    }
-    int taken = -1;
-    if (!ssl_ready || R_FAILED(sslCreateContext(&line.context, SslVersion_Auto))) {
-        error = _("TLS setup failed");
+    // (which step, and the console's own code for it: all of them say the same otherwise)
+    const auto setup_failed = [&](int step, Result rc) {
+        char code[40];
+        std::snprintf(code, sizeof code, " (%d: %04u-%04u)", step, 2000u + R_MODULE(rc), static_cast<unsigned>(R_DESCRIPTION(rc)));
+        error = std::string{_("TLS setup failed")} + code;
         line.Close();
         return false;
+    };
+    static std::mutex ssl_lock; // (the covers' thread and the downloads' may both be the first)
+    static bool ssl_ready = false;
+    {
+        std::lock_guard<std::mutex> hold{ssl_lock};
+        if (!ssl_ready) {
+            if (const Result rc = sslInitialize(3); R_FAILED(rc)) {
+                return setup_failed(1, rc);
+            }
+            ssl_ready = true;
+        }
+    }
+    if (const Result rc = sslCreateContext(&line.context, SslVersion_Auto); R_FAILED(rc)) {
+        return setup_failed(2, rc);
     }
     line.context_open = true;
-    if (R_FAILED(sslContextCreateConnection(&line.context, &line.connection))) {
-        error = _("TLS setup failed");
-        line.Close();
-        return false;
+    if (const Result rc = sslContextCreateConnection(&line.context, &line.connection); R_FAILED(rc)) {
+        return setup_failed(3, rc);
     }
     line.connection_open = true;
-    if (R_FAILED(sslConnectionSetSocketDescriptor(&line.connection, line.sock, &taken)) ||
-        R_FAILED(sslConnectionSetHostName(&line.connection, host.c_str(), static_cast<u32>(host.size())))) {
-        error = _("TLS setup failed");
-        line.Close();
-        return false;
+    // (the socket stays this side's to close; and it is given through libounce's wrapper: the number here is newlib's, not the
+    // one the console's services know it by)
+    if (const Result rc = sslConnectionSetOption(&line.connection, SslOptionType_DoNotCloseSocket, true); R_FAILED(rc)) {
+        return setup_failed(4, rc);
+    }
+    errno = 0;
+    if (socketSslConnectionSetSocketDescriptor(&line.connection, line.sock) < 0 && errno != ENOENT) { // (ENOENT: none given back, as asked)
+        return setup_failed(5, socketGetLastResult());
+    }
+    if (const Result rc = sslConnectionSetHostName(&line.connection, host.c_str(), static_cast<u32>(host.size())); R_FAILED(rc)) {
+        return setup_failed(6, rc);
     }
     if (const Result rc = sslConnectionDoHandshake(&line.connection, nullptr, nullptr, nullptr, 0); R_FAILED(rc)) {
         // (why: the certificate's own error when that is what was refused, as the console writes its codes)
